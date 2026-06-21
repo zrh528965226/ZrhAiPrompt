@@ -1,0 +1,70 @@
+{
+  "uuid": "89291ffe-ef4a-4375-b930-858a35ea44ee",
+  "historyId": "017ff51c29ca9441a6cf7aab4be06aed",
+  "testCaseId": "23acf8b396bd8adb3092ae50517892fd",
+  "name": "具备编辑权限账号批量导入非数组返回 400",
+  "fullName": "IndexView.API-Negative.user.具备编辑权限账号批量导入非数组返回 400",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "400; keys=error; body={\"error\":\"Expected an array\"}",
+    "trace": "Target: POST /api/prompts\nExpected: 400\nActual: 400; keys=error; body={\"error\":\"Expected an array\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Negative"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/prompts"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "89291ffe-ef4a-4375-b930-858a35ea44ee-details",
+      "source": "89291ffe-ef4a-4375-b930-858a35ea44ee-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284162466,
+  "stop": 1781284162466
+}

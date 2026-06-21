@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小说创作工作台</title>
+<script>
+    if (!localStorage.getItem('auth_token')) {
+        window.location.href = '../login.html';
+    } else {
+        const perms = JSON.parse(localStorage.getItem('auth_permissions') || '[]');
+        const role = localStorage.getItem('auth_role');
+        if (role !== 'admin' && !perms.includes('whiteboard.html') && !perms.includes('260508BaiBan/index.html')) {
+            window.location.href = perms.length > 0 ? '../' + perms[0] : '../login.html';
+        }
+    }
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="whiteboard.css">
+</head>
+<body>
+
+<div class="hd">
+    <div class="logo" onclick="location.href='../'">ZrhAi<em>Prompts</em></div>
+    <div class="nav-area" id="commonNavArea" data-prefix="../">
+        <!-- Common navigation will be injected here by nav-auth.js -->
+    </div>
+    
+    <div class="hd-right">
+        <div class="nav-tabs">
+            <button class="nav-tab" id="btnFetchData" title="从服务器同步最新数据"><span class="tab-icon">🔄</span> 请求</button>
+            <button class="nav-tab active" data-tab="novel"><span class="tab-icon">✒️</span> 小说</button>
+            <button class="nav-tab" data-tab="admin"><span class="tab-icon">⚙️</span> 管理</button>
+            <button class="nav-tab" data-tab="pageB"><span class="tab-icon">B</span></button>
+            <button class="nav-tab" data-tab="pageC"><span class="tab-icon">C</span></button>
+            <button class="nav-tab" data-tab="pageD"><span class="tab-icon">D</span></button>
+        </div>
+    </div>
+</div>
+
+<div class="topbar" id="toolbar">
+  <button class="btn btn-icon" id="btnToggleSidebar" title="显示/隐藏白板列表" style="margin-right: 8px; font-size: 16px;">☰</button>
+  <button class="btn" id="btnAdd">➕ 添加卡片</button>
+  <button class="btn" id="btnConnect">🔗 连线</button>
+  <button class="btn" id="btnBoxSelect" title="开启框选模式，可在空白处拖拽框选卡片">🔲 框选</button>
+  <select class="toolbar-select" id="relSelect" style="display:none">
+    <option value="related">关联</option><option value="lover">恋人</option><option value="enemy">敌对</option>
+    <option value="mentor">师徒</option><option value="family">亲属</option><option value="friend">友人</option>
+    <option value="belongs">归属</option>
+  </select>
+  <span class="spacer"></span>
+  <button class="btn disabled" id="btnAI">✨ AI 改写</button>
+  <button class="btn" id="btnTimeline">📖 时间线</button>
+  <button class="btn" id="btnExport">📄 导出</button>
+</div>
+
+<div class="board" id="board" style="display: flex;">
+  <div class="board-sidebar">
+    <div class="board-sidebar-header">
+      <span style="font-weight: 600; font-size: 14px; color: var(--text-primary);">📝 白板列表</span>
+      <button class="btn btn-icon" id="btnAddBoard" title="新建白板" style="padding: 4px 8px; border-radius: 6px;">➕</button>
+    </div>
+    <div id="boardTabs" class="board-list"></div>
+  </div>
+  <div style="flex: 1; position: relative; overflow: hidden;" id="boardArea">
+    <div class="selection-box" id="selectionBox"></div>
+    <div class="board-inner" id="boardInner">
+      <svg class="connections-svg" id="connSvg">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 7" refX="10" refY="3.5" markerWidth="10" markerHeight="8" orient="auto"><path d="M0,0 L10,3.5 L0,7" fill="#aaa"/></marker>
+          <filter id="glow"><feGaussianBlur stdDeviation="3.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+      </svg>
+    </div>
+    <div class="empty-state" id="emptyState">
+      <div class="big-icon">✒️</div>
+      <div class="main-text">右键点击空白处添加卡片</div>
+      <div class="sub-text">或使用顶部「添加卡片」按钮开始创作</div>
+    </div>
+  </div>
+</div>
+
+<!-- Tab Iframe Container -->
+<div id="page-container" class="page" style="padding:0; overflow:hidden; display:none;">
+    <iframe id="tabFrame" src="about:blank" style="width:100%; height:100%; border:none;"></iframe>
+</div>
+
+<div class="zoom-controls" id="zoomControls"><button class="zoom-btn" id="zoomIn">+</button><span class="zoom-label" id="zoomLabel">100%</span><button class="zoom-btn" id="zoomOut">−</button></div>
+<div class="connect-hint" id="connectHint" style="display:none"></div>
+<div class="ctx-overlay" id="ctxOverlay" style="display:none"></div>
+<div class="ctx-menu" id="ctxMenu" style="display:none"></div>
+<div class="ctx-menu" id="connEditMenu" style="display:none;width:140px;padding:6px;"></div>
+
+<!-- Edit Card Modal -->
+<div class="modal-overlay" id="editModal" style="display:none">
+  <div class="modal">
+    <h3 id="editModalTitle">编辑卡片</h3>
+    <label>名称</label><input id="editName">
+    <label>描述</label><textarea id="editDesc" rows="3"></textarea>
+    <label>特征标签（逗号分隔）</label><input id="editTraits">
+    <div class="actions"><button class="btn" id="editCancel">取消</button><button class="btn primary" id="editSave">保存</button></div>
+  </div>
+</div>
+
+<!-- Edit Child Content Modal -->
+<div class="modal-overlay" id="childEditModal" style="display:none">
+  <div class="modal">
+    <h3>编辑内容</h3>
+    <label>风格标签</label><input id="childEditStyle">
+    <label>内容</label><textarea id="childEditContent" rows="8"></textarea>
+    <div class="actions">
+      <button class="btn" style="color:#FF4757;border-color:#FF4757" id="childEditDelete">🗑 删除</button>
+      <span style="flex:1"></span>
+      <button class="btn" id="childEditCancel">取消</button>
+      <button class="btn primary" id="childEditSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI Panel -->
+<div class="ai-panel" id="aiPanel" style="display:none">
+  <div class="ai-header" id="aiHeader">
+    <h4>✨ AI 改写工作台</h4>
+    <select class="ai-model-select" id="aiModelSelect"></select>
+    <span style="flex:1"></span>
+    <button id="aiClose" style="background:none;border:none;color:var(--text-muted);font-size:20px;cursor:pointer;margin-left:10px;padding:0 4px;line-height:1" title="关闭">✕</button>
+  </div>
+  <div style="padding:10px 20px 0; font-size:13px; color:#C8A020; font-weight:bold;">
+    <span id="aiSelectedInfo">已选 0 张</span>
+  </div>
+  <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;">
+    <div class="ai-context" id="aiContext" style="margin-top:10px;"></div>
+    <div class="ai-styles" id="aiStyles"></div>
+    <div class="ai-input-row">
+      <textarea id="aiInput" rows="3" placeholder="输入补充指令，或直接点击改写（AI会自动根据勾选的人物和情节生成内容）..."></textarea>
+      <button class="btn primary" id="aiSubmit" style="width:100%;padding:10px;font-size:14px">改写</button>
+    </div>
+    <div class="ai-results" id="aiResults" style="flex:1;"></div>
+  </div>
+</div>
+
+<!-- Side Panels -->
+<div class="side-panel" id="timelinePanel" style="display:none">
+  <div class="panel-header"><h3>📖 时间线</h3><span class="spacer"></span><button id="tlClose">✕</button></div>
+  <div class="panel-body" id="tlBody"></div>
+</div>
+<div class="side-panel wide" id="exportPanel" style="display:none">
+  <div class="panel-header"><h3>📄 导出预览</h3><span class="spacer"></span><button class="copy-btn" id="exportCopy">复制全文</button><button id="exportClose">✕</button></div>
+  <pre class="export-pre" id="exportPre"></pre>
+</div>
+
+<script src="whiteboard.js"></script>
+<script src="../utils.js"></script>
+<script src="/nav-auth.js?v=1781600000000"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+{
+  "uuid": "f817ff49-b0cb-45ca-8d36-eeda98cb364c",
+  "historyId": "2c09503193db6d98d93fe27ac2a46df3",
+  "testCaseId": "bfc0579205f68b7b06de08ca333f5629",
+  "name": "读取设置 zrh_fav_tags",
+  "fullName": "Index.API-Settings.admin.读取设置 zrh_fav_tags",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=value; body={\"value\":[\"Gpt2\"]}",
+    "trace": "Target: GET /api/settings/zrh_fav_tags\nExpected: 200 JSON\nActual: 200; keys=value; body={\"value\":[\"Gpt2\"]}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Settings"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/settings/zrh_fav_tags"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "f817ff49-b0cb-45ca-8d36-eeda98cb364c-details",
+      "source": "f817ff49-b0cb-45ca-8d36-eeda98cb364c-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276507626,
+  "stop": 1781276507626
+}

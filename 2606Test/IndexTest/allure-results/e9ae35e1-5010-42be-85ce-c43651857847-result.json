@@ -1,0 +1,70 @@
+{
+  "uuid": "e9ae35e1-5010-42be-85ce-c43651857847",
+  "historyId": "62b97c26b83b530ecc231f75a05d664d",
+  "testCaseId": "8995dcc89b243bd72631ff28c059d17a",
+  "name": "Index 首屏渲染卡片瀑布流",
+  "fullName": "Index.UI.admin.Index 首屏渲染卡片瀑布流",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "cards=40; columns=4; search=true",
+    "trace": "Target: /index.html\nExpected: cards, columns, search input visible\nActual: cards=40; columns=4; search=true"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "UI"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "/index.html"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "e9ae35e1-5010-42be-85ce-c43651857847-details",
+      "source": "e9ae35e1-5010-42be-85ce-c43651857847-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276517723,
+  "stop": 1781276517723
+}

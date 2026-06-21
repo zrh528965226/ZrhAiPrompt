@@ -1,0 +1,70 @@
+{
+  "uuid": "2ee542b4-9bba-4e15-a343-a7f194290056",
+  "historyId": "70fe05ed83388fe2e82f634cfb3f575b",
+  "testCaseId": "7d696e8048da06cccfd74374e1870864",
+  "name": "写入 IndexView 活动日志",
+  "fullName": "IndexView.API-Activities.admin.写入 IndexView 活动日志",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=success,id; body={\"success\":true,\"id\":567}",
+    "trace": "Target: POST /api/activities\nExpected: 200\nActual: 200; keys=success,id; body={\"success\":true,\"id\":567}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Activities"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/activities"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "2ee542b4-9bba-4e15-a343-a7f194290056-details",
+      "source": "2ee542b4-9bba-4e15-a343-a7f194290056-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284181558,
+  "stop": 1781284181558
+}

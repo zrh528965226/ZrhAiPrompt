@@ -1,0 +1,70 @@
+{
+  "uuid": "0f9a87f1-1659-4353-bd76-6fc1bcddc91e",
+  "historyId": "ab113fe7f438c11e4c67dd7bcd99ce8b",
+  "testCaseId": "577ef8cc75641d019b0b0cf34b826f5b",
+  "name": "不存在详情返回 404",
+  "fullName": "IndexView.API-Negative.user.不存在详情返回 404",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "404; keys=error; body={\"error\":\"Prompt not found\"}",
+    "trace": "Target: GET /api/prompt/__not_exists__\nExpected: 404\nActual: 404; keys=error; body={\"error\":\"Prompt not found\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Negative"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompt/__not_exists__"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "0f9a87f1-1659-4353-bd76-6fc1bcddc91e-details",
+      "source": "0f9a87f1-1659-4353-bd76-6fc1bcddc91e-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284162387,
+  "stop": 1781284162387
+}

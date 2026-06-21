@@ -1,0 +1,70 @@
+{
+  "uuid": "9607fbb7-c33a-4921-96c9-12e0903c4f03",
+  "historyId": "9e04b4bcc3b41031248e7273cf0220bc",
+  "testCaseId": "4ae0c8720d9e4fa3c605a41513a1c950",
+  "name": "普通标签筛选接口可用",
+  "fullName": "IndexView.API-Read.user.普通标签筛选接口可用",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; count=10",
+    "trace": "Target: GET /api/prompts?tag=GPT Image 2\nExpected: 200 + every returned row contains tag\nActual: 200; count=10"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Read"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompts?tag=GPT Image 2"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "9607fbb7-c33a-4921-96c9-12e0903c4f03-details",
+      "source": "9607fbb7-c33a-4921-96c9-12e0903c4f03-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284162295,
+  "stop": 1781284162295
+}

@@ -1,0 +1,10 @@
+{
+  "suite": "API-Settings",
+  "account": "普通用户",
+  "role": "user",
+  "target": "GET /api/settings/zrh_footer_config",
+  "expected": "200 JSON",
+  "actual": "200; keys=brand,columns; body={\"brand\":{\"title\":\"ZrhAiprompt\",\"subtitle\":\"AI 提示词库，AI 绘画提示词，视频提示词，文本提示词\",\"desc\":\"欢迎来到 ZrhAiprompt，您获取最佳免费 AI 绘画提示词的终极来源。\"},\"columns\":[{\"title\":\"全能Ai大模型推荐\",\"lin",
+  "message": "",
+  "data": null
+}

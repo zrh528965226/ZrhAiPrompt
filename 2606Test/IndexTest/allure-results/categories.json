@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Security and permission failures",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "messageRegex": ".*(权限|token|403|401|Security|覆盖).*"
+  },
+  {
+    "name": "API contract failures",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "messageRegex": ".*(GET|POST|DELETE|400|404|500|接口|返回).*"
+  },
+  {
+    "name": "UI automation failures",
+    "matchedStatuses": [
+      "failed",
+      "skipped"
+    ],
+    "messageRegex": ".*(Playwright|browser|UI|Chromium).*"
+  }
+]

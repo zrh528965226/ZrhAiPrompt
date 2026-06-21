@@ -1,0 +1,70 @@
+{
+  "uuid": "954a225c-bc9f-4d3e-a304-7ce727eaca48",
+  "historyId": "5e66bab524aebe3ec9d9fcb2f200d3cf",
+  "testCaseId": "74112f874b20ef5f5fc7562f16db3bb0",
+  "name": "搜索框输入 KFC 后页面可更新",
+  "fullName": "Index.UI.admin.搜索框输入 KFC 后页面可更新",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "cards=1; first=1288 | 2026.6.4 | View Details | KFC海报",
+    "trace": "Target: #si\nExpected: search action completes without crash\nActual: cards=1; first=1288 | 2026.6.4 | View Details | KFC海报"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "UI"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "#si"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "954a225c-bc9f-4d3e-a304-7ce727eaca48-details",
+      "source": "954a225c-bc9f-4d3e-a304-7ce727eaca48-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276518965,
+  "stop": 1781276518965
+}

@@ -1,0 +1,70 @@
+{
+  "uuid": "8ad7ce68-b3bd-431a-a42d-c8026b8b1f5f",
+  "historyId": "eec3ee04cd950476312ea1e346f26029",
+  "testCaseId": "9db8320343095363b072235106d20610",
+  "name": "详情接口返回完整卡片",
+  "fullName": "IndexView.API-Read.admin.详情接口返回完整卡片",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; index=1292; title=海报牛肉串",
+    "trace": "Target: GET /api/prompt/1292\nExpected: 200 + same index\nActual: 200; index=1292; title=海报牛肉串"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Read"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompt/1292"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "8ad7ce68-b3bd-431a-a42d-c8026b8b1f5f-details",
+      "source": "8ad7ce68-b3bd-431a-a42d-c8026b8b1f5f-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284180861,
+  "stop": 1781284180861
+}

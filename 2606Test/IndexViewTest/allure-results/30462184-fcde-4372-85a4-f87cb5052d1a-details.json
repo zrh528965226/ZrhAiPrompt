@@ -1,0 +1,10 @@
+{
+  "suite": "API-Settings",
+  "account": "普通用户",
+  "role": "user",
+  "target": "GET /api/settings/ai_config",
+  "expected": "200 JSON",
+  "actual": "200; keys=gpt2,aiDrawing,ai6800BaseUrl,deepseek,minimax,minimaxRegion,minimaxGroupId; body={\"gpt2\":{\"url\":\"https://api.lk888.ai\"},\"aiDrawing\":{\"url\":\"https://ggapi.timiai.cc\"},\"ai6800BaseUrl\":\"https://api.lk888.ai\",\"deepseek\":{\"url\":\"https://api.deeps",
+  "message": "",
+  "data": null
+}

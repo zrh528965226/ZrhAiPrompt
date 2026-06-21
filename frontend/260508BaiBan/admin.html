@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全局管理</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --accent: #111827;
+  --or: #f59e0b;
+  --or-hover: #d97706;
+  --t1: #1D1D1F;
+  --t2: #434345;
+  --t3: #86868B;
+  --bd: #e2e8f0;
+  --tg: #f1f5f9;
+  --tc: #64748b;
+  --red: #ef4444;
+  --green: #10b981;
+  --r: 18px;
+  --sh: 0 4px 24px rgba(0,0,0,0.04);
+  --shh: 0 12px 32px rgba(0,0,0,0.08);
+  --fd: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --fb: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --bg-deep: var(--bg);
+  --bg-card: var(--card);
+  --bg-panel: var(--tg);
+  --border: var(--bd);
+  --text-primary: var(--t1);
+  --text-secondary: var(--t2);
+  --text-muted: var(--t3);
+  --accent-dim: #f0f8ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fb);background:var(--bg-deep);color:var(--t1);padding:12px;min-height:100vh;}
+
+.btn{background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);padding:5px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-family:inherit;transition:all .2s;white-space:nowrap}
+.btn:hover{border-color:var(--t3);color:var(--text-primary)}.btn.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:linear-gradient(135deg,#F5C542,#E8A420);border:none;color:#fff;font-weight:700}
+
+.settings-container{max-width:none; margin:0; width:100%; display:flex; flex-direction: column;}
+.settings-section{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+.settings-row{margin-bottom:14px}.settings-row label{display:block;font-size:12px;color:#8B7B7D;margin-bottom:4px}
+.settings-row input,.settings-row select{width:100%;background:var(--bg-panel);border:1px solid #D4B8BC;border-radius:8px;color:var(--text-primary);padding:10px 12px;font-size:13px;font-family:inherit}
+.settings-row input:focus,.settings-row select:focus{outline:none;border-color:var(--accent)}
+.settings-save{background:linear-gradient(135deg,#F5C542,#E8A420);border:none;color:#fff;padding:10px 28px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit}
+.settings-status{display:inline-block;margin-left:12px;font-size:13px;color:#2ED573;opacity:0;transition:opacity .3s}
+
+.admin-tab-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px 20px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+.admin-tab-btn:hover {
+  background: var(--accent-dim);
+  color: var(--text-primary);
+}
+.admin-tab-btn.active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(245, 197, 66, 0.3);
+}
+.admin-tab-content {
+  display: none;
+  animation: fadeIn 0.3s;
+}
+.admin-tab-content.active {
+  display: block;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.admin-top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-card);
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.03);
+  margin-bottom: 12px;
+}
+.admin-top-nav h2 {
+  margin: 0;
+  padding: 0;
+  font-size: 18px;
+  margin-right: 16px;
+  border: none;
+}
+.admin-top-nav .admin-tab-btn {
+  width: auto;
+  padding: 8px 16px;
+  margin: 0;
+  border-radius: 20px;
+}
+
+.flow-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+.flow-node {
+  min-width: 144px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--sh);
+}
+.flow-node .flow-title {
+  font-weight: bold;
+  font-size: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 4px;
+  border-radius: 4px;
+  outline: none;
+}
+.flow-node .flow-title:focus {
+  border-color: var(--border);
+  background: var(--bg-panel);
+}
+.flow-node .flow-content {
+  font-size: 13px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  border-radius: 6px;
+  padding: 8px;
+  resize: vertical;
+  min-height: 60px;
+  outline: none;
+}
+.flow-node .flow-content:focus {
+  border-color: var(--accent);
+}
+.flow-node .flow-add-btn {
+  position: absolute;
+  right: -24px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.flow-node .flow-add-btn:hover {
+  background: var(--accent-dim);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.flow-node .flow-del-btn {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 20px;
+  height: 20px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  color: #FF4757;
+  opacity: 0.5;
+}
+.flow-node .flow-del-btn:hover {
+  opacity: 1;
+}
+.flow-arrow {
+  color: var(--text-muted);
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.flow-delete-row {
+  margin-left: 12px;
+  background: #fff0f0;
+  border: 1px solid #ffcccc;
+  color: #ff4757;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.flow-delete-row:hover {
+  background: #ffcccc;
+}
+
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  padding: 12px 24px;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  border: 1px solid var(--border);
+  z-index: 9999;
+  font-size: 14px;
+  font-weight: bold;
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+.toast.success { border-left: 4px solid #10b981; }
+.toast.error { border-left: 4px solid #ef4444; }
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:3000;display:flex;align-items:center;justify-content:center}
+.modal{background:var(--bg-card);border-radius:16px;padding:28px;width:640px;max-width:92vw;border:1px solid var(--border);box-shadow:0 16px 48px rgba(0,0,0,0.15)}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:20px}
+.modal label{color:var(--text-muted);font-size:12px;display:block;margin-bottom:4px}
+.modal input,.modal textarea{width:100%;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);padding:10px 12px;font-size:13px;font-family:inherit;margin-bottom:14px;resize:vertical}
+.modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+</style>
+</head>
+<body>
+
+<div class="settings-container">
+  <div class="admin-top-nav">
+    <button class="admin-tab-btn active" data-target="admin-api">全局 API 配置</button>
+    <button class="admin-tab-btn" data-target="admin-ai-styles">AI 改写方案</button>
+    <button class="admin-tab-btn" data-target="admin-card-types">卡片类型管理</button>
+    <button class="admin-tab-btn" data-target="admin-relations">连线关系管理</button>
+    <button class="admin-tab-btn" data-target="admin-account">流程图</button>
+    
+    <span style="flex:1"></span>
+    <div style="display:flex; align-items:center; gap:16px;">
+      <button class="btn" data-access-page="../AllApi.html" style="border-color:var(--or);color:var(--or);font-weight:bold;background:rgba(255,107,43,0.1);" onclick="window.open('../AllApi.html', '_blank')">🌐 Api配置 (AllApi)</button>
+      <span class="settings-status" id="saveStatus" style="margin:0;">✓ 已保存所有配置</span>
+      <button class="settings-save" id="btnSaveConfig" style="margin:0; padding: 8px 16px;">💾 保存全部配置</button>
+    </div>
+  </div>
+
+  <div style="flex: 1; background: var(--bg-card); border-radius: 12px; padding: 16px; border: 1px solid var(--border); box-shadow: 0 4px 24px rgba(0,0,0,0.03);">
+    <div id="admin-api" class="admin-tab-content active">
+      <div class="settings-section" style="margin:0; border:none; padding:0;">
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div style="background:var(--bg-panel); padding:16px; border-radius:12px; border:1px solid var(--border)">
+            <h4 style="font-size:15px; margin-bottom:16px; color:var(--text-primary);">DeepSeek 配置</h4>
+            <div class="settings-row"><label>API Key</label><input id="cfgDsKey" type="password" placeholder="输入 DeepSeek API Key"></div>
+            <div class="settings-row"><label>Base URL</label><input id="cfgDsUrl" value="https://api.deepseek.com"></div>
+            <div class="settings-row"><label>模型</label><input id="cfgDsModel" value="deepseek-chat"></div>
+          </div>
+          <div style="background:var(--bg-panel); padding:16px; border-radius:12px; border:1px solid var(--border)">
+            <h4 style="font-size:15px; margin-bottom:16px; color:var(--text-primary);">MiniMax 配置</h4>
+            <div class="settings-row"><label>API Key</label><input id="cfgMmKey" type="password" placeholder="输入 MiniMax API Key"></div>
+            <div class="settings-row"><label>Group ID</label><input id="cfgMmGroup" value="2036015227660673311"></div>
+            <div class="settings-row"><label>模型</label><input id="cfgMmModel" value="MiniMax-M2.7"></div>
+            <div class="settings-row"><label>接口区域</label>
+              <select id="cfgMmRegion">
+                <option value="https://api.minimaxi.com/v1/text/chatcompletion_v2">中国站 api.minimaxi.com</option>
+                <option value="https://api.minimax.chat/v1/text/chatcompletion_v2">国际站 api.minimax.chat</option>
+              </select>
+            </div>
+          </div>
+          <div style="background:var(--bg-panel); padding:16px; border-radius:12px; border:1px solid var(--border)">
+            <h4 style="font-size:15px; margin-bottom:16px; color:var(--text-primary);">Ai 绘图 (点传) 配置</h4>
+            <div class="settings-row"><label>API Key</label><input id="cfgAiDrawKey" type="password" placeholder="输入 Ai 绘图 API Key"></div>
+            <div class="settings-row"><label>Base URL</label><input id="cfgAiDrawUrl" value="https://ggapi.timiai.cc"></div>
+            <div class="settings-row"><label>默认模型</label><input id="cfgAiDrawModel" value="nano-banana-pro"></div>
+          </div>
+          <div style="background:var(--bg-panel); padding:16px; border-radius:12px; border:1px solid var(--border)">
+            <h4 style="font-size:15px; margin-bottom:16px; color:var(--text-primary);">GPT2 绘图 (无限创客) 配置</h4>
+            <div class="settings-row"><label>API Key</label><input id="cfgGpt2Key" type="password" placeholder="输入 GPT2 API Key"></div>
+            <div class="settings-row"><label>Base URL</label><input id="cfgGpt2Url" value="https://api.lk888.ai"></div>
+            <div class="settings-row"><label>默认模型</label><input id="cfgGpt2Model" value="gpt-image-2"></div>
+          </div>
+          <div style="background:var(--bg-panel); padding:16px; border-radius:12px; border:1px solid var(--border)">
+            <h4 style="font-size:15px; margin-bottom:16px; color:var(--text-primary);">功能开关配置</h4>
+            <div class="settings-row" style="display:flex;align-items:center;gap:10px;">
+              <label style="margin:0;font-size:14px;color:var(--text-primary)">卡片详情页显示“局部蒙版”设置</label>
+              <input type="checkbox" id="cfgEnableLocalMask" style="width:20px;height:20px;margin:0;cursor:pointer;">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="admin-ai-styles" class="admin-tab-content">
+      <div class="settings-section" style="margin:0; border:none; padding:0;">
+        <div style="display:flex;align-items:center;margin-bottom:16px;">
+          <span style="flex:1"></span>
+          <button class="btn" id="btnAddAiStyle">➕ 新增改写方案</button>
+        </div>
+        <div id="adminAiStylesList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </div>
+
+    <div id="admin-card-types" class="admin-tab-content">
+      <div class="settings-section" style="margin:0; border:none; padding:0;">
+        <div style="display:flex;align-items:center;margin-bottom:16px;">
+          <span style="flex:1"></span>
+          <button class="btn" id="btnAddCategory" style="margin-right: 8px;">➕ 新增分类</button>
+          <button class="btn" id="btnAddCardType">➕ 新增卡片类型</button>
+        </div>
+        <div id="adminCardTypesList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </div>
+
+    <div id="admin-relations" class="admin-tab-content">
+      <div class="settings-section" style="margin:0; border:none; padding:0;">
+        <div style="display:flex;align-items:center;margin-bottom:16px;">
+          <span style="flex:1"></span>
+          <button class="btn" id="btnAddRelation">➕ 新增关系</button>
+        </div>
+        <div id="adminRelationsList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </div>
+
+    <div id="admin-account" class="admin-tab-content">
+      <div class="settings-section" style="margin:0; border:none; padding:0;">
+        <div style="display:flex;align-items:center;margin-bottom:16px;">
+          <span style="flex:1"></span>
+          <button class="btn" id="btnAddAccountFlow">➕ 新增流程图</button>
+        </div>
+        <div id="adminAccountFlowsList" style="display:flex;flex-direction:column;gap:24px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Category Edit Modal -->
+<div class="modal-overlay" id="categoryModal" style="display:none">
+  <div class="modal">
+    <h3 id="categoryModalTitle">新增分类</h3>
+    <label>分类名称</label><input id="categoryName">
+    <input type="hidden" id="categoryOldName">
+    <div class="actions">
+      <button class="btn" style="color:#FF4757;border-color:#FF4757" id="categoryDelete">🗑 删除分类</button>
+      <span style="flex:1"></span>
+      <button class="btn" id="categoryCancel">取消</button>
+      <button class="btn primary" id="categorySave">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const escHtml=s=>{const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;};
+
+function showToast(msg, type='success') {
+  let toast = document.getElementById('globalToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'globalToast';
+    document.body.appendChild(toast);
+  }
+  toast.className = `toast ${type}`;
+  toast.innerHTML = type === 'success' ? `✅ ${msg}` : `❌ ${msg}`;
+  void toast.offsetWidth;
+  toast.classList.add('show');
+  if (toast.hideTimeout) clearTimeout(toast.hideTimeout);
+  toast.hideTimeout = setTimeout(() => { toast.classList.remove('show'); }, 2500);
+}
+
+const DEFAULT_CARD_TYPES={character:{label:'人物',icon:'👤',color:'#E8B4B8',border:'#D4868C',category:'默认分类'},scene:{label:'场景',icon:'🏞️',color:'#B4C8E8',border:'#7FA3D4',category:'默认分类'},plot:{label:'情节',icon:'⚡',color:'#E8D4B4',border:'#D4B47F',category:'默认分类'},dialogue:{label:'对话',icon:'💬',color:'#B8E8B4',border:'#7FD47A',category:'默认分类'},setting:{label:'设定',icon:'🌍',color:'#D4B4E8',border:'#B07FD4',category:'默认分类'}};
+const DEFAULT_RELATIONS=[{value:'related',label:'关联',color:'#bbbbbb'},{value:'lover',label:'恋人',color:'#FF6B9D'},{value:'enemy',label:'敌对',color:'#FF4757'},{value:'mentor',label:'师徒',color:'#45AAF2'},{value:'family',label:'亲属',color:'#FF8A5C'},{value:'friend',label:'友人',color:'#2ED573'},{value:'belongs',label:'归属',color:'#A55EEA'}];
+const DEFAULT_AI_STYLES=[{value:'expand',label:'展开细节',prompt:'请展开并丰富以下内容的细节描写'},{value:'tense',label:'更紧张',prompt:'请将以下内容改写得更加紧张刺激'},{value:'humor',label:'更幽默',prompt:'请将以下内容改写得更加幽默风趣'},{value:'poetic',label:'更诗意',prompt:'请将以下内容改写得更加优美有诗意'},{value:'concise',label:'精简',prompt:'请精简以下内容，保留核心信息'},{value:'firstperson',label:'第一人称',prompt:'请将以下内容改写为第一人称视角'}];
+
+async function loadConfig() {
+  let c={
+    deepseek:{key:'',url:'https://api.deepseek.com',model:'deepseek-chat'},
+    minimax:{key:'',group:'2036015227660673311',model:'MiniMax-M2.7',region:'https://api.minimaxi.com/v1/text/chatcompletion_v2'},
+    aiDrawing:{key:'',url:'https://ggapi.timiai.cc',model:'nano-banana-pro'},
+    gpt2:{key:'',url:'https://api.lk888.ai',model:'gpt-image-2'},
+    selectedModel:'deepseek',
+    cardTypes:JSON.parse(JSON.stringify(DEFAULT_CARD_TYPES)),
+    cardCategories:['默认分类'],
+    relations:JSON.parse(JSON.stringify(DEFAULT_RELATIONS)),
+    aiStyles:JSON.parse(JSON.stringify(DEFAULT_AI_STYLES)),
+    accountFlows: []
+  };
+  let p = null;
+  try {
+    const token = localStorage.getItem('auth_token') || '';
+    const res = await fetch('/api/settings/ai_config', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (res.ok) {
+      let data = await res.json();
+      if (data) {
+        if (data.value && typeof data.value === 'string') {
+          try { p = JSON.parse(data.value); } catch(e) {}
+        } else {
+          p = data;
+        }
+      }
+    }
+  } catch(e) {
+    console.error('Failed to load config from server:', e);
+  }
+  if (!p) {
+    const ls = localStorage.getItem('zrh_ai_config');
+    if (ls) {
+      try { p = JSON.parse(ls); } catch(e) {}
+    }
+  }
+  if (p) {
+    if(p.deepseek) c.deepseek = {...c.deepseek, ...p.deepseek};
+    if(p.minimax) c.minimax = {...c.minimax, ...p.minimax};
+    if(p.aiDrawing) c.aiDrawing = {...c.aiDrawing, ...p.aiDrawing};
+    if(p.gpt2) c.gpt2 = {...c.gpt2, ...p.gpt2};
+    if(p.selectedModel) c.selectedModel = p.selectedModel;
+    if(p.cardTypes && Object.keys(p.cardTypes).length > 0) c.cardTypes = p.cardTypes;
+    if(p.cardCategories && p.cardCategories.length > 0) c.cardCategories = p.cardCategories;
+    if(p.relations && p.relations.length > 0) c.relations = p.relations;
+    if(p.aiStyles && p.aiStyles.length > 0) c.aiStyles = p.aiStyles;
+    if(p.accountFlows) c.accountFlows = p.accountFlows;
+    if(p.enableLocalMask !== undefined) c.enableLocalMask = p.enableLocalMask;
+  }
+  return c;
+}
+
+async function saveConfig(c) {
+  try {
+    const token = localStorage.getItem('auth_token') || '';
+    
+    // Save to settings API
+    const res = await fetch('/api/settings/ai_config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify(c)
+    });
+    
+    // ALSO save to localStorage for fallback and cross-page immediate access
+    localStorage.setItem('zrh_ai_config', JSON.stringify(c));
+    
+    if(!res.ok) throw new Error('Network response was not ok');
+  } catch(e) {
+    console.error('Failed to save config to server:', e);
+    // Even if server fails, localStorage save might have succeeded
+  }
+}
+
+let config = {
+  deepseek:{key:'',url:'https://api.deepseek.com',model:'deepseek-chat'},
+  minimax:{key:'',group:'2036015227660673311',model:'MiniMax-M2.7',region:'https://api.minimaxi.com/v1/text/chatcompletion_v2'},
+  aiDrawing:{key:'',url:'https://ggapi.timiai.cc',model:'nano-banana-pro'},
+  gpt2:{key:'',url:'https://api.lk888.ai',model:'gpt-image-2'},
+  selectedModel:'deepseek',
+  cardTypes:JSON.parse(JSON.stringify(DEFAULT_CARD_TYPES)),
+  cardCategories:['默认分类'],
+  relations:JSON.parse(JSON.stringify(DEFAULT_RELATIONS)),
+  aiStyles:JSON.parse(JSON.stringify(DEFAULT_AI_STYLES)),
+  accountFlows: [],
+  enableLocalMask: true
+};
+
+async function initAdmin() {
+  config = await loadConfig();
+  populateSettings();
+}
+initAdmin();
+
+function populateSettings(){
+  $('#cfgDsKey').value=config.deepseek.key;$('#cfgDsUrl').value=config.deepseek.url;$('#cfgDsModel').value=config.deepseek.model;
+  $('#cfgMmKey').value=config.minimax.key;$('#cfgMmGroup').value=config.minimax.group;$('#cfgMmModel').value=config.minimax.model;$('#cfgMmRegion').value=config.minimax.region;
+  if(!config.aiDrawing) config.aiDrawing = {key:'', url:'https://ggapi.timiai.cc', model:'nano-banana-pro'};
+  $('#cfgAiDrawKey').value=config.aiDrawing.key || '';$('#cfgAiDrawUrl').value=config.aiDrawing.url || 'https://ggapi.timiai.cc';$('#cfgAiDrawModel').value=config.aiDrawing.model || 'nano-banana-pro';
+  if(!config.gpt2) config.gpt2 = {key:'', url:'https://api.lk888.ai', model:'gpt-image-2'};
+  $('#cfgGpt2Key').value=config.gpt2.key || '';$('#cfgGpt2Url').value=config.gpt2.url || 'https://api.lk888.ai';$('#cfgGpt2Model').value=config.gpt2.model || 'gpt-image-2';
+  $('#cfgEnableLocalMask').checked = config.enableLocalMask !== false;
+  renderAdminRelations();
+  renderAdminCardTypes();
+  renderAdminAiStyles();
+  renderAdminAccountFlows();
+}
+
+function renderAdminAccountFlows() {
+  const c = $('#adminAccountFlowsList');
+  if (!config.accountFlows) config.accountFlows = [];
+  c.innerHTML = config.accountFlows.map((flow, flowIndex) => {
+    const nodesHtml = flow.map((node, nodeIndex) => `
+      <div class="flow-node" data-flow="${flowIndex}" data-node="${nodeIndex}">
+        <input class="flow-title" placeholder="标题" value="${escHtml(node.title)}">
+        <textarea class="flow-content" placeholder="内容...">${escHtml(node.content)}</textarea>
+        <button class="flow-add-btn" onclick="addAccountFlowNode(${flowIndex}, ${nodeIndex})" title="在右侧添加新节点">➕</button>
+        <button class="flow-del-btn" onclick="deleteAccountFlowNode(${flowIndex}, ${nodeIndex})" title="删除此节点">✕</button>
+      </div>
+      ${nodeIndex < flow.length - 1 ? '<div class="flow-arrow">➔</div>' : ''}
+    `).join('');
+    return `<div class="flow-row" data-flow-index="${flowIndex}">${nodesHtml}${flow.length === 0 ? `<button class="btn" onclick="addAccountFlowNode(${flowIndex}, -1)">➕ 添加首个节点</button>` : ''}<span style="flex:1"></span><button class="flow-delete-row" onclick="deleteAccountFlow(${flowIndex})" title="删除整条流程图">🗑 删除流程图</button></div>`;
+  }).join('');
+}
+
+window.addAccountFlowNode = (flowIndex, afterNodeIndex) => {
+  saveAccountFlowsToConfig();
+  const flow = config.accountFlows[flowIndex];
+  flow.splice(afterNodeIndex + 1, 0, { title: '', content: '' });
+  renderAdminAccountFlows();
+};
+
+window.deleteAccountFlowNode = (flowIndex, nodeIndex) => {
+  saveAccountFlowsToConfig();
+  config.accountFlows[flowIndex].splice(nodeIndex, 1);
+  renderAdminAccountFlows();
+};
+
+window.deleteAccountFlow = (flowIndex) => {
+  showConfirm('删除流程图', '确定要删除整条流程图吗？', () => {
+    saveAccountFlowsToConfig();
+    config.accountFlows.splice(flowIndex, 1);
+    renderAdminAccountFlows();
+  });
+};
+
+$('#btnAddAccountFlow').addEventListener('click', () => {
+  saveAccountFlowsToConfig();
+  if(!config.accountFlows) config.accountFlows = [];
+  config.accountFlows.push([{ title: '新节点', content: '' }]);
+  renderAdminAccountFlows();
+});
+
+function saveAccountFlowsToConfig() {
+  const container = $('#adminAccountFlowsList');
+  const flows = [];
+  container.querySelectorAll('.flow-row').forEach(rowEl => {
+    const nodes = [];
+    rowEl.querySelectorAll('.flow-node').forEach(nodeEl => {
+      nodes.push({
+        title: nodeEl.querySelector('.flow-title').value,
+        content: nodeEl.querySelector('.flow-content').value
+      });
+    });
+    flows.push(nodes);
+  });
+  config.accountFlows = flows;
+}
+
+function renderAdminAiStyles(){
+  const c=$('#adminAiStylesList');
+  c.innerHTML=config.aiStyles.map((s,i)=>`<div style="display:flex;flex-direction:column;gap:6px;background:var(--bg-panel);padding:10px 14px;border-radius:8px;border:1px solid var(--border)">
+    <div style="display:flex;gap:10px;align-items:center;">
+      <input class="ais-val" value="${escHtml(s.value)}" placeholder="英文标识" style="width:100px;padding:4px 8px;border:1px solid #D4B8BC;border-radius:4px" ${i<6?'disabled':''}>
+      <input class="ais-label" value="${escHtml(s.label)}" placeholder="显示名称" style="width:120px;padding:4px 8px;border:1px solid #D4B8BC;border-radius:4px">
+      <span style="flex:1"></span>
+      <button class="btn" style="color:#FF4757;border-color:#FF4757;padding:4px 8px" onclick="deleteAiStyle(${i})" ${i<6?'disabled':''}>✕</button>
+    </div>
+    <textarea class="ais-prompt" rows="2" placeholder="提示词规则..." style="width:100%;padding:6px 8px;border:1px solid #D4B8BC;border-radius:4px;font-size:12px;font-family:inherit;resize:vertical;background:var(--bg-card)">${escHtml(s.prompt)}</textarea>
+  </div>`).join('');
+}
+window.deleteAiStyle=(i)=>{if(i<6)return;config.aiStyles.splice(i,1);renderAdminAiStyles();};
+$('#btnAddAiStyle').addEventListener('click',()=>{
+  config.aiStyles.push({value:'style_'+uid(),label:'新方案',prompt:'请根据以下内容...'});
+  renderAdminAiStyles();
+});
+
+function renderAdminRelations(){
+  const c=$('#adminRelationsList');
+  c.innerHTML=config.relations.map((r,i)=>`<div style="display:flex;gap:10px;align-items:center;background:var(--bg-panel);padding:10px 14px;border-radius:8px;border:1px solid var(--border)">
+    <input class="rel-val" value="${escHtml(r.value)}" placeholder="标识" style="width:100px;padding:4px 8px;border:1px solid #D4B8BC;border-radius:4px" ${i===0?'disabled':''}>
+    <input class="rel-label" value="${escHtml(r.label)}" placeholder="名称" style="width:100px;padding:4px 8px;border:1px solid #D4B8BC;border-radius:4px">
+    <input class="rel-color" type="color" value="${r.color}" style="border:none;background:none;width:30px;height:30px;cursor:pointer">
+    <span style="flex:1"></span>
+    <button class="btn" style="color:#FF4757;border-color:#FF4757;padding:4px 8px" onclick="deleteRelation(${i})" ${i===0?'disabled':''}>✕</button>
+  </div>`).join('');
+}
+window.deleteRelation=(i)=>{if(i===0)return;config.relations.splice(i,1);renderAdminRelations();};
+$('#btnAddRelation').addEventListener('click',()=>{
+  config.relations.push({value:'new_rel_'+uid(),label:'新关系',color:'#666666'});
+  renderAdminRelations();
+});
+
+function renderAdminCardTypes(){
+  const c=$('#adminCardTypesList');
+  if (!config.cardCategories || config.cardCategories.length === 0) config.cardCategories = ['默认分类'];
+  let html = '';
+  config.cardCategories.forEach(cat => {
+    html += `<div class="category-header" style="font-weight:bold; margin-top:16px; font-size:15px; display:flex; align-items:center; border-bottom: 2px solid var(--border); padding-bottom: 6px;"><span>📁 ${escHtml(cat)}</span><button class="btn" style="margin-left:auto; padding:4px 8px; font-size:12px;" onclick="openCategoryEdit('${escHtml(cat)}')">✎ 编辑分类</button></div>`;
+    const typesInCat = Object.entries(config.cardTypes).filter(([k,t]) => (t.category || '默认分类') === cat);
+    if (typesInCat.length === 0) {
+      html += `<div style="color:var(--text-muted); font-size:12px; padding: 10px;">暂无卡片类型</div>`;
+    } else {
+      html += `<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px;">`;
+      html += typesInCat.map(([k,t], idx)=> {
+        const catOptions = config.cardCategories.map(cOpt => `<option value="${escHtml(cOpt)}" ${cOpt===cat?'selected':''}>${escHtml(cOpt)}</option>`).join('');
+        return `<div class="card-type-row" style="display:flex;gap:6px;align-items:center;background:var(--bg-panel);padding:10px 12px;border-radius:8px;border:1px solid var(--border);" data-key="${k}">
+          <input class="ct-key" value="${k}" style="width:70px;padding:4px 6px;border:1px solid #D4B8BC;border-radius:4px;font-size:12px;" ${k==='character'?'disabled':''}>
+          <input class="ct-icon" value="${escHtml(t.icon)}" style="width:40px;padding:4px;border:1px solid #D4B8BC;border-radius:4px;font-size:12px;text-align:center;">
+          <input class="ct-label" value="${escHtml(t.label)}" style="width:70px;padding:4px 6px;border:1px solid #D4B8BC;border-radius:4px;font-size:12px;">
+          <input class="ct-color" type="color" value="${t.color}" style="border:none;background:none;width:24px;height:24px;cursor:pointer;padding:0;">
+          <input class="ct-border" type="color" value="${t.border}" style="border:none;background:none;width:24px;height:24px;cursor:pointer;padding:0;">
+          <select class="ct-cat" style="width:80px;padding:4px; border:1px solid #D4B8BC; border-radius:4px; background:var(--bg-card);font-size:12px;" onchange="updateCardTypeCategory('${k}', this.value)">${catOptions}</select>
+          <span style="flex:1"></span>
+          <button class="btn" style="color:var(--text-secondary);border-color:var(--border);padding:4px;font-size:12px;" onclick="copyCardType('${k}')">📋</button>
+          <button class="btn" style="color:#FF4757;border-color:#FF4757;padding:4px;font-size:12px;" onclick="deleteCardType('${k}')" ${k==='character'?'disabled':''}>✕</button>
+        </div>`;
+      }).join('');
+      html += `</div>`;
+    }
+  });
+  c.innerHTML = html;
+}
+
+window.updateCardTypeCategory = (key, newCategory) => {
+  if(config.cardTypes[key]) {
+    config.cardTypes[key].category = newCategory;
+    renderAdminCardTypes();
+    saveConfig(config);
+  }
+};
+
+window.openCategoryEdit = (catName) => {
+  $('#categoryOldName').value = catName;
+  $('#categoryName').value = catName;
+  $('#categoryDelete').style.display = config.cardCategories.length > 1 ? 'block' : 'none';
+  $('#categoryModalTitle').innerText = '编辑分类';
+  $('#categoryModal').style.display = 'flex';
+};
+
+$('#btnAddCategory').addEventListener('click', () => {
+  $('#categoryOldName').value = '';
+  $('#categoryName').value = '';
+  $('#categoryDelete').style.display = 'none';
+  $('#categoryModalTitle').innerText = '新增分类';
+  $('#categoryModal').style.display = 'flex';
+});
+
+$('#categoryCancel').addEventListener('click', () => { $('#categoryModal').style.display = 'none'; });
+
+$('#categorySave').addEventListener('click', () => {
+  const oldName = $('#categoryOldName').value;
+  const newName = $('#categoryName').value.trim();
+  if (!newName) { showToast('分类名称不能为空', 'error'); return; }
+  if (oldName) {
+    const idx = config.cardCategories.indexOf(oldName);
+    if (idx !== -1) {
+      config.cardCategories[idx] = newName;
+      Object.values(config.cardTypes).forEach(t => { if (t.category === oldName) t.category = newName; });
+    }
+  } else {
+    if (config.cardCategories.includes(newName)) { showToast('分类名称已存在', 'error'); return; }
+    config.cardCategories.push(newName);
+  }
+  $('#categoryModal').style.display = 'none';
+  renderAdminCardTypes();
+  saveConfig(config);
+});
+
+$('#categoryDelete').addEventListener('click', () => {
+  const oldName = $('#categoryOldName').value;
+  showConfirm('删除分类', `确定要删除分类 "${oldName}" 吗？`, () => {
+    config.cardCategories = config.cardCategories.filter(c => c !== oldName);
+    const firstCat = config.cardCategories[0] || '默认分类';
+    Object.values(config.cardTypes).forEach(t => { if (t.category === oldName) t.category = firstCat; });
+    $('#categoryModal').style.display = 'none';
+    renderAdminCardTypes();
+    saveConfig(config);
+  });
+});
+
+window.copyCardType=(k)=>{
+  const t = config.cardTypes[k];
+  if(t) {
+    const newKey = 'type_' + uid();
+    config.cardTypes[newKey] = { label: t.label + ' (副本)', icon: t.icon, color: t.color, border: t.border, category: t.category || '默认分类' };
+    renderAdminCardTypes();
+    saveConfig(config);
+  }
+};
+
+window.deleteCardType=(k)=>{
+  if(k==='character')return;
+  delete config.cardTypes[k];
+  renderAdminCardTypes();
+  saveConfig(config);
+};
+
+$('#btnAddCardType').addEventListener('click',()=>{
+  const firstCat = config.cardCategories[0] || '默认分类';
+  config.cardTypes['new_type_'+uid()]={label:'新类型',icon:'📄',color:'#cccccc',border:'#999999',category:firstCat};
+  renderAdminCardTypes();
+  saveConfig(config);
+});
+
+document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.admin-tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.target).classList.add('active');
+  });
+});
+
+$('#btnSaveConfig').addEventListener('click',()=>{
+  try {
+    config.deepseek={key:$('#cfgDsKey').value,url:$('#cfgDsUrl').value,model:$('#cfgDsModel').value};
+    config.minimax={key:$('#cfgMmKey').value,group:$('#cfgMmGroup').value,model:$('#cfgMmModel').value,region:$('#cfgMmRegion').value};
+    config.aiDrawing={key:$('#cfgAiDrawKey').value,url:$('#cfgAiDrawUrl').value,model:$('#cfgAiDrawModel').value};
+    config.gpt2={key:$('#cfgGpt2Key').value,url:$('#cfgGpt2Url').value,model:$('#cfgGpt2Model').value};
+    config.enableLocalMask=$('#cfgEnableLocalMask').checked;
+    const rels=[];
+    Array.from($('#adminRelationsList').children).forEach(el=>{
+      rels.push({ value:el.querySelector('.rel-val').value.trim(), label:el.querySelector('.rel-label').value.trim(), color:el.querySelector('.rel-color').value });
+    });
+    if(rels.length) config.relations=rels;
+    const cts={};
+    Array.from(document.querySelectorAll('#adminCardTypesList .card-type-row')).forEach(el=>{
+      const k=el.querySelector('.ct-key').value.trim();
+      if(k) cts[k]={ icon:el.querySelector('.ct-icon').value.trim(), label:el.querySelector('.ct-label').value.trim(), color:el.querySelector('.ct-color').value, border:el.querySelector('.ct-border').value, category:el.querySelector('.ct-cat').value };
+    });
+    if(Object.keys(cts).length) config.cardTypes=cts;
+    const asts=[];
+    Array.from($('#adminAiStylesList').children).forEach(el=>{
+      asts.push({ value:el.querySelector('.ais-val').value.trim(), label:el.querySelector('.ais-label').value.trim(), prompt:el.querySelector('.ais-prompt').value.trim() });
+    });
+    if(asts.length) config.aiStyles=asts;
+    saveAccountFlowsToConfig();
+    saveConfig(config);
+    const st=$('#saveStatus');st.style.opacity='1';setTimeout(()=>st.style.opacity='0',2000);
+    showToast('配置保存成功！', 'success');
+  } catch(e) {
+    showToast('保存失败：' + e.message, 'error');
+  }
+});
+
+// populateSettings is called in initAdmin()
+</script>
+<script src="../utils.js"></script>
+<script src="/nav-auth.js?v=1781600000000"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+{
+  "uuid": "362f6558-191d-4823-8981-6a24ae1c4fd9",
+  "historyId": "aa8647092aff8aa113d2ab3468aa1f8b",
+  "testCaseId": "e3bdff6bde360bcacac953952b4a54fd",
+  "name": "无 token 访问 prompts 被拒绝",
+  "fullName": "IndexView.Security.user.无 token 访问 prompts 被拒绝",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "401; keys=success,message; body={\"success\":false,\"message\":\"未授权访问: 缺少 Token\"}",
+    "trace": "Target: GET /api/prompts?page=1&limit=1\nExpected: 401\nActual: 401; keys=success,message; body={\"success\":false,\"message\":\"未授权访问: 缺少 Token\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Security"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "critical"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompts?page=1&limit=1"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "362f6558-191d-4823-8981-6a24ae1c4fd9-details",
+      "source": "362f6558-191d-4823-8981-6a24ae1c4fd9-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284162033,
+  "stop": 1781284162033
+}

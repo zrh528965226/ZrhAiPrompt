@@ -1,0 +1,70 @@
+{
+  "uuid": "8e64e09e-f8ca-430f-aea0-2ff74ae9022f",
+  "historyId": "7b4967e4cbd2582a9b7ce0adf0ef588a",
+  "testCaseId": "a493b5fc6f9703dfba70273c00227ca5",
+  "name": "不存在标签返回空列表而不是报错",
+  "fullName": "IndexView.API-Read.user.不存在标签返回空列表而不是报错",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; count=0",
+    "trace": "Target: GET /api/prompts?tag=__index_api_test_1781284161951_missing_tag__\nExpected: 200 + empty data\nActual: 200; count=0"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Read"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompts?tag=__index_api_test_1781284161951_missing_tag__"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "8e64e09e-f8ca-430f-aea0-2ff74ae9022f-details",
+      "source": "8e64e09e-f8ca-430f-aea0-2ff74ae9022f-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284162384,
+  "stop": 1781284162384
+}

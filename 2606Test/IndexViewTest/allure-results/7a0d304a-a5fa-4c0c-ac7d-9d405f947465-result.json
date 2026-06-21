@@ -1,0 +1,70 @@
+{
+  "uuid": "7a0d304a-a5fa-4c0c-ac7d-9d405f947465",
+  "historyId": "60cc0caf882868280d1d665cf4fb31a0",
+  "testCaseId": "e3ce13a1045c1716ebaebade36dd33f6",
+  "name": "分页第二页不会报错",
+  "fullName": "IndexView.API-Read.admin.分页第二页不会报错",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; count=5",
+    "trace": "Target: GET /api/prompts?page=2&limit=5\nExpected: 200 + data array\nActual: 200; count=5"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Read"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompts?page=2&limit=5"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "7a0d304a-a5fa-4c0c-ac7d-9d405f947465-details",
+      "source": "7a0d304a-a5fa-4c0c-ac7d-9d405f947465-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284180768,
+  "stop": 1781284180768
+}

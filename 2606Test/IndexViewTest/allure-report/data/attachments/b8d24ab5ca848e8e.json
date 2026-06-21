@@ -1,0 +1,10 @@
+{
+  "suite": "API-Recycle",
+  "account": "管理员",
+  "role": "admin",
+  "target": "DELETE /api/recycle-bin/prompts/900821431",
+  "expected": "200 and final detail 404",
+  "actual": "recycle=200; delete=200; detail=404",
+  "message": "",
+  "data": null
+}

@@ -1,0 +1,70 @@
+{
+  "uuid": "afd50daf-9686-4d4d-b56f-5e244184cebe",
+  "historyId": "4229e76d47caa6fa684aa5ac0554db1c",
+  "testCaseId": "3550e32b646db2397b3011595f7173b2",
+  "name": "zrh_custom_tags 设置恢复",
+  "fullName": "Index.Cleanup.user.zrh_custom_tags 设置恢复",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=success; body={\"success\":true}",
+    "trace": "Target: POST /api/settings/zrh_custom_tags\nExpected: 200 restore original value\nActual: 200; keys=success; body={\"success\":true}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Cleanup"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/settings/zrh_custom_tags"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "afd50daf-9686-4d4d-b56f-5e244184cebe-details",
+      "source": "afd50daf-9686-4d4d-b56f-5e244184cebe-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487858,
+  "stop": 1781276487858
+}

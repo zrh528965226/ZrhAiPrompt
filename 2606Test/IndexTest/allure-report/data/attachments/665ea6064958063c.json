@@ -1,0 +1,15 @@
+{
+  "suite": "API-Upload",
+  "account": "管理员",
+  "role": "admin",
+  "target": "POST /api/upload-images",
+  "expected": "200 + saved image path",
+  "actual": "200; firstPath=img/index/2026/6月/index_api_test_1781276487459_1781276508167.png",
+  "message": "",
+  "data": {
+    "success": true,
+    "paths": [
+      "img/index/2026/6月/index_api_test_1781276487459_1781276508167.png"
+    ]
+  }
+}

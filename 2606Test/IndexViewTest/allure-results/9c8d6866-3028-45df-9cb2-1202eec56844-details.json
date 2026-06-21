@@ -1,0 +1,10 @@
+{
+  "suite": "Cleanup",
+  "account": "管理员",
+  "role": "admin",
+  "target": "POST /api/delete-image",
+  "expected": "200",
+  "actual": "200; keys=success,message; body={\"success\":true,\"message\":\"Image deleted successfully\"}",
+  "message": "",
+  "data": null
+}

@@ -1,0 +1,70 @@
+{
+  "uuid": "c062fa68-7116-4391-9d58-9d1a01771caf",
+  "historyId": "0aa842af14ae78546c7c4429aa7403a5",
+  "testCaseId": "c9c24513fed697cb3970f64fa12274a6",
+  "name": "读取最近活动日志",
+  "fullName": "IndexView.API-Activities.user.读取最近活动日志",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; count=5",
+    "trace": "Target: GET /api/activities?limit=5\nExpected: 200 + array\nActual: 200; count=5"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Activities"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/activities?limit=5"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "c062fa68-7116-4391-9d58-9d1a01771caf-details",
+      "source": "c062fa68-7116-4391-9d58-9d1a01771caf-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284162507,
+  "stop": 1781284162507
+}

@@ -1,0 +1,70 @@
+{
+  "uuid": "cbbc637e-cce3-4a5f-ba94-abc9de275efa",
+  "historyId": "901692bc4ea4415c358c036ab32c7951",
+  "testCaseId": "2f4d09f5a6a09201c99814c03bc5b2cf",
+  "name": "回收站列表包含已删除卡片",
+  "fullName": "IndexView.API-Recycle.admin.回收站列表包含已删除卡片",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; inBin=true",
+    "trace": "Target: GET /api/recycle-bin/prompts\nExpected: 200 + contains synthetic prompt\nActual: 200; inBin=true"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Recycle"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/recycle-bin/prompts"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "cbbc637e-cce3-4a5f-ba94-abc9de275efa-details",
+      "source": "cbbc637e-cce3-4a5f-ba94-abc9de275efa-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284181679,
+  "stop": 1781284181679
+}

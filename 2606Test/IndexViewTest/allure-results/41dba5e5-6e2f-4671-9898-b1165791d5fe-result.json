@@ -1,0 +1,70 @@
+{
+  "uuid": "41dba5e5-6e2f-4671-9898-b1165791d5fe",
+  "historyId": "7cfe3aebc0e603591115d7d06ac9aa74",
+  "testCaseId": "9aed7e69d106c20dd156140804a2dc68",
+  "name": "30日更新 时间标签筛选不报错",
+  "fullName": "IndexView.API-Read.user.30日更新 时间标签筛选不报错",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; count=5",
+    "trace": "Target: GET /api/prompts?tag=30日更新\nExpected: 200 + data array\nActual: 200; count=5"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Read"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompts?tag=30日更新"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "41dba5e5-6e2f-4671-9898-b1165791d5fe-details",
+      "source": "41dba5e5-6e2f-4671-9898-b1165791d5fe-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284162358,
+  "stop": 1781284162358
+}

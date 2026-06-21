@@ -1,0 +1,13 @@
+{
+  "suite": "API-Activities",
+  "account": "管理员",
+  "role": "admin",
+  "target": "POST /api/activities",
+  "expected": "200",
+  "actual": "200; keys=success,id; body={\"success\":true,\"id\":559}",
+  "message": "",
+  "data": {
+    "success": true,
+    "id": 559
+  }
+}

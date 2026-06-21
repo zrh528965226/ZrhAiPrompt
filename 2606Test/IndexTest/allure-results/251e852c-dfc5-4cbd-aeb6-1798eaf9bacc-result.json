@@ -1,0 +1,70 @@
+{
+  "uuid": "251e852c-dfc5-4cbd-aeb6-1798eaf9bacc",
+  "historyId": "f4be669472b290f7d69abbe1ed903b6e",
+  "testCaseId": "db4b995030fbb3b4513ddc7e3cac387b",
+  "name": "账号登录并返回 token",
+  "fullName": "Index.Auth.admin.账号登录并返回 token",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=success,message,token,user; body={\"success\":true,\"message\":\"登录成功\",\"token\":\"da39aef3e4cf4422e25d5d4b5c35c64c04e93c50ef2060a06530f858d676e419\",\"user\":{\"id\":\"17769066416370.3222374753946976\",\"user",
+    "trace": "Target: POST /api/login\nExpected: 200 + token + user\nActual: 200; keys=success,message,token,user; body={\"success\":true,\"message\":\"登录成功\",\"token\":\"da39aef3e4cf4422e25d5d4b5c35c64c04e93c50ef2060a06530f858d676e419\",\"user\":{\"id\":\"17769066416370.3222374753946976\",\"user"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Auth"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/login"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "251e852c-dfc5-4cbd-aeb6-1798eaf9bacc-details",
+      "source": "251e852c-dfc5-4cbd-aeb6-1798eaf9bacc-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276507429,
+  "stop": 1781276507429
+}

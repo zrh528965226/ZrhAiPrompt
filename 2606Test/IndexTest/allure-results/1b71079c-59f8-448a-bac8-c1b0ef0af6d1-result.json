@@ -1,0 +1,70 @@
+{
+  "uuid": "1b71079c-59f8-448a-bac8-c1b0ef0af6d1",
+  "historyId": "1a3efcd2a702407578fb1000e8966039",
+  "testCaseId": "9b984c606d8954ee25bc1325bcc752ad",
+  "name": "浏览器 console 无硬错误",
+  "fullName": "Index.UI.user.浏览器 console 无硬错误",
+  "status": "failed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "1 errors; 2 warnings/errors",
+    "trace": "Target: console\nExpected: 0 console errors\nActual: 1 errors; 2 warnings/errors"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "UI"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "blocker"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "console"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "1b71079c-59f8-448a-bac8-c1b0ef0af6d1-details",
+      "source": "1b71079c-59f8-448a-bac8-c1b0ef0af6d1-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276507307,
+  "stop": 1781276507307
+}

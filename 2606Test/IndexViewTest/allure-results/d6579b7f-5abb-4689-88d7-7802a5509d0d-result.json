@@ -1,0 +1,70 @@
+{
+  "uuid": "d6579b7f-5abb-4689-88d7-7802a5509d0d",
+  "historyId": "c83e5cf3a0f95973a9d515d2183184f0",
+  "testCaseId": "ec770333b322954587ed9781278aafb0",
+  "name": "分页第一页返回结构正确",
+  "fullName": "IndexView.API-Read.user.分页第一页返回结构正确",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; count=5; page=1; total=1020; totalPages=204",
+    "trace": "Target: GET /api/prompts?page=1&limit=5&sort=index_desc\nExpected: 200 + data/page/total/totalPages\nActual: 200; count=5; page=1; total=1020; totalPages=204"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Read"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompts?page=1&limit=5&sort=index_desc"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "d6579b7f-5abb-4689-88d7-7802a5509d0d-details",
+      "source": "d6579b7f-5abb-4689-88d7-7802a5509d0d-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284162148,
+  "stop": 1781284162148
+}

@@ -1,0 +1,7 @@
+# Playwright 运行产物（不入库）
+e2e/test-results/
+e2e/playwright-report/
+e2e/.auth.json
+
+# 但视觉基线要入库（作为参考），不要忽略：
+!e2e/tests/**/*-snapshots/

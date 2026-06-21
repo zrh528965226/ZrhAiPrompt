@@ -1,0 +1,2187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZrhAiPrompts - AiTest 测试台</title>
+<script>
+    window.getAuthPermissions = window.getAuthPermissions || function() {
+        let raw = localStorage.getItem('auth_permissions');
+        if (raw === 'undefined' || !raw) return [];
+        try {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+            console.warn('auth_permissions cache is invalid, fallback to []', err);
+            return [];
+        }
+    };
+    if (!localStorage.getItem('auth_token')) {
+        window.location.href = 'login.html';
+    }
+</script>
+
+  <!-- 外部解析库：需要联网使用 -->
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.5.136/build/pdf.min.js"></script>
+
+  <style>
+.hd{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(226,232,240,.6);height:62px;padding:0 24px;display:flex;align-items:center;gap:16px}
+.logo{font-family:var(--fd);font-size:1.25rem;font-weight:800;color:var(--t1);cursor:pointer;letter-spacing:-.02em;user-select:none;flex-shrink:0}.logo em{font-style:normal;color:var(--or)}
+.nav-area{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.nb{padding:5px 14px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;border:none;font-family:var(--fb);transition:all .2s}
+.nb.a{background:var(--accent);color:#fff}.nb:not(.a){background:0 0;color:var(--t2)}.nb:not(.a):hover{background:var(--tg);color:var(--t1)}
+.nb.logout { color: #ef4444; } .nb.logout:hover { background: #fef2f2; color: #dc2626; }
+
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --panel: #ffffff;
+  --line: rgba(226,232,240,0.8);
+  --line2: #cbd5e1;
+  --text: #1D1D1F;
+  --muted: #86868B;
+  --primary: #f59e0b;
+  --primary2: #d97706;
+  --accent: #111827;
+  --or: #f59e0b;
+  --or-hover: #d97706;
+  --t1: #1D1D1F;
+  --t2: #434345;
+  --t3: #86868B;
+  --bd: #e2e8f0;
+  --tg: #f1f5f9;
+  --tc: #64748b;
+  --red: #ef4444;
+  --green: #10b981;
+  --blue: #3b82f6;
+  --r: 18px;
+  --radius: 18px;
+  --sh: 0 4px 24px rgba(0,0,0,0.04);
+  --shh: 0 12px 32px rgba(0,0,0,0.08);
+  --shadow: 0 4px 24px rgba(0,0,0,0.04);
+  --fd: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --fb: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      color:var(--text);
+      font-family:var(--fb);
+      background:var(--bg);
+      min-height:100vh;
+    }
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:rgba(0,0,0,.12);border-radius:3px}
+    
+    /* Header */
+    
+    
+    
+    
+    
+     
+    
+
+    body{
+      color:var(--text);
+      font-family:var(--fb);
+      background:
+        radial-gradient(circle at top left, rgba(245,158,11,0.08), transparent 26%),
+        radial-gradient(circle at top right, rgba(59,130,246,0.07), transparent 24%),
+        linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      min-height:100vh;
+    }
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:rgba(0,0,0,.12);border-radius:3px}
+
+    .app{max-width:1560px;margin:0 auto;padding:28px 24px 52px;}
+    .layout{display:grid;gap:22px}
+    .workspace-hero{
+      display:flex;justify-content:space-between;align-items:stretch;gap:22px;
+      padding:28px;border-radius:28px;border:1px solid rgba(226,232,240,.9);
+      background:linear-gradient(135deg, rgba(255,255,255,.94), rgba(255,248,244,.94));
+      box-shadow:0 18px 48px rgba(15,23,42,.08);
+    }
+    .hero-copy{min-width:0}
+    .hero-kicker{
+      display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;
+      background:rgba(245,158,11,.1);color:var(--or);font-size:12px;font-weight:700;letter-spacing:.02em;
+    }
+    .hero-copy h1{margin:12px 0 10px;font-size:30px;line-height:1.15;color:var(--t1)}
+    .hero-copy p{max-width:780px;font-size:14px;line-height:1.85;color:var(--t2)}
+    .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:12px;min-width:420px}
+    .hero-stat{
+      display:flex;flex-direction:column;justify-content:center;gap:8px;padding:16px 18px;
+      border-radius:20px;border:1px solid rgba(226,232,240,.9);background:rgba(255,255,255,.82);
+      box-shadow:0 10px 24px rgba(15,23,42,.05)
+    }
+    .hero-stat strong{font-size:24px;line-height:1;color:var(--t1)}
+    .hero-stat span{font-size:12px;color:var(--t3);line-height:1.6}
+
+    .row-panel{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;align-items:start}
+    .row-panel > .panel{min-width:0}
+    .composer-layout .panel:nth-child(1){grid-column:span 3}
+    .composer-layout .panel:nth-child(2){grid-column:span 6}
+    .composer-layout .panel:nth-child(3){grid-column:span 3}
+    .logs-layout .panel{grid-column:span 6}
+    .attachment-layout{display:grid;grid-template-columns:minmax(300px,.9fr) minmax(0,1.1fr);gap:18px}
+
+    .panel{
+      position:relative;background:rgba(255,255,255,.9);border:1px solid rgba(226,232,240,.9);
+      border-radius:24px;box-shadow:0 14px 34px rgba(15,23,42,.06);overflow:hidden;
+      backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    }
+    .panel::before{
+      content:"";position:absolute;top:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg, rgba(245,158,11,.92), rgba(59,130,246,.5));opacity:.7
+    }
+    .panel-head{
+      padding:18px 20px 14px;border-bottom:1px solid rgba(226,232,240,.82);
+      display:flex;justify-content:space-between;align-items:flex-start;gap:14px;
+      background:linear-gradient(180deg, rgba(248,250,252,.82), rgba(255,255,255,.4));
+    }
+    .panel-head h2{margin:0;font-size:16px;color:var(--text);letter-spacing:-.01em}
+    .panel-body{padding:20px}
+    .stack{display:grid;gap:18px}
+    .field{display:grid;gap:8px;min-width:0}
+    .field label{font-size:13px;font-weight:700;color:var(--text)}
+    .hint{font-size:12px;color:var(--muted);line-height:1.65}
+
+    input[type="text"],input[type="password"],input[type="number"],input[type="month"],select,textarea{
+      width:100%;border:1px solid rgba(203,213,225,.95);background:rgba(255,255,255,.96);color:var(--text);
+      border-radius:14px;padding:12px 14px;outline:none;font-size:14px;transition:.18s;font-family:var(--fb);
+      box-shadow:inset 0 1px 1px rgba(255,255,255,.7);
+    }
+    input:focus,textarea:focus,select:focus{
+      border-color:rgba(245,158,11,.78);box-shadow:0 0 0 4px rgba(249,115,22,.12);background:#fff
+    }
+    textarea{min-height:120px;resize:vertical;line-height:1.7}
+    .btns{display:flex;gap:10px;flex-wrap:wrap}
+    button{
+      border:none;border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;
+      transition:.18s;font-family:var(--fb);
+    }
+    button:hover{transform:translateY(-1px)}
+    button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+    .btn-primary{
+      background:linear-gradient(135deg, var(--primary), #fb923c);color:#fff;
+      box-shadow:0 12px 24px rgba(245,158,11,.22)
+    }
+    .btn-primary:hover{background:linear-gradient(135deg, var(--primary2), #ea580c)}
+    .btn-secondary{
+      background:rgba(255,255,255,.88);color:var(--text);border:1px solid rgba(203,213,225,.95)
+    }
+    .btn-secondary:hover{background:#fff;border-color:rgba(245,158,11,.28)}
+    .btn-danger{
+      background:#fff1f2;color:var(--red);border:1px solid rgba(252,165,165,.85)
+    }
+    .btn-danger:hover{background:#ffe4e6}
+
+    .control-grid{
+      display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:end;
+      padding:16px;border-radius:20px;background:rgba(248,250,252,.92);border:1px solid rgba(226,232,240,.9)
+    }
+    .control-grid .field:nth-child(1),
+    .control-grid .field:nth-child(2),
+    .control-grid .field:nth-child(3),
+    .control-grid .field:nth-child(4),
+    .control-grid .field:nth-child(5){grid-column:span 2}
+    .control-grid .action-btns{grid-column:span 2;justify-content:flex-end}
+
+    .model-list{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;
+    }
+    .model-card{
+      display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:flex-start;
+      padding:14px 15px;border:1px solid rgba(226,232,240,.95);border-radius:18px;cursor:pointer;
+      transition:all .2s ease;background:linear-gradient(180deg, rgba(248,250,252,.88), rgba(255,255,255,.96));
+      box-shadow:0 6px 16px rgba(15,23,42,.04)
+    }
+    .model-card:hover{
+      border-color:rgba(245,158,11,.46);background:#fff;box-shadow:0 12px 26px rgba(245,158,11,.12)
+    }
+    .model-card.active{
+      border-color:rgba(245,158,11,.8);background:linear-gradient(180deg, #fff9f1, #fff);
+      box-shadow:0 0 0 1px rgba(245,158,11,.2), 0 14px 28px rgba(245,158,11,.12)
+    }
+    .model-check{accent-color:var(--or);width:16px;height:16px;cursor:pointer;margin-top:3px}
+    .model-card .title{
+      flex:1;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      color:var(--t1)
+    }
+    .provider-pill{
+      padding:4px 9px;border-radius:999px;background:#f8fafc;border:1px solid rgba(203,213,225,.92);
+      color:var(--muted);font-size:10px;white-space:nowrap;font-weight:700;text-transform:uppercase
+    }
+    .title{font-weight:800;margin-bottom:6px;font-size:14px;color:var(--t1)}
+    .mini{color:var(--muted);font-size:12px;line-height:1.65}
+
+    .grid-outputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .results-shell{display:grid;gap:14px}
+    .results-toolbar{
+      display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+      padding:14px 16px;border-radius:18px;background:rgba(248,250,252,.92);border:1px solid rgba(226,232,240,.92)
+    }
+    .results-meta{display:flex;gap:10px;flex-wrap:wrap}
+    .results-chip{
+      display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;
+      background:#fff;border:1px solid rgba(226,232,240,.92);font-size:12px;font-weight:700;color:var(--t2)
+    }
+    .results-chip strong{font-size:13px;color:var(--t1)}
+    .output-card{
+      background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(248,250,252,.96));
+      border:1px solid rgba(226,232,240,.94);border-radius:20px;padding:16px;
+      display:flex;flex-direction:column;box-shadow:0 10px 24px rgba(15,23,42,.05);transition:all .2s ease
+    }
+    .output-card.is-pending{border-color:rgba(203,213,225,.95)}
+    .output-card.is-running{border-color:rgba(245,158,11,.72);box-shadow:0 16px 30px rgba(245,158,11,.14);background:linear-gradient(180deg, #fffaf2, #fff)}
+    .output-card.is-success{border-color:rgba(16,185,129,.5);box-shadow:0 16px 30px rgba(16,185,129,.12);background:linear-gradient(180deg, #f0fdf4, #fff)}
+    .output-card.is-failed{border-color:rgba(239,68,68,.5);box-shadow:0 16px 30px rgba(239,68,68,.1);background:linear-gradient(180deg, #fff5f5, #fff)}
+    .output-card.is-aborted{border-color:rgba(148,163,184,.7);background:linear-gradient(180deg, #f8fafc, #fff)}
+    .output-card-header{
+      font-weight:700;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed rgba(203,213,225,.9);
+      display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--t1)
+    }
+    .output-status{
+      display:inline-flex;align-items:center;justify-content:center;min-width:74px;padding:6px 10px;border-radius:999px;
+      font-size:12px;font-weight:700;background:#f8fafc;border:1px solid rgba(226,232,240,.92);color:var(--muted)
+    }
+    .output-status.is-running{background:#fff7ed;border-color:rgba(245,158,11,.36);color:#d97706}
+    .output-status.is-success{background:#ecfdf5;border-color:rgba(16,185,129,.32);color:#059669}
+    .output-status.is-failed{background:#fff1f2;border-color:rgba(239,68,68,.3);color:#dc2626}
+    .output-status.is-aborted{background:#f8fafc;border-color:rgba(148,163,184,.35);color:#64748b}
+    .output-card-body{
+      flex:1;min-height:220px;max-height:420px;overflow-y:auto;white-space:pre-wrap;
+      line-height:1.7;font-size:13.5px;color:#1e293b;padding-right:4px
+    }
+
+    .status-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+    .status{
+      padding:8px 12px;background:#f8fafc;border:1px solid rgba(203,213,225,.92);border-radius:999px;
+      color:var(--text);font-size:12px;font-weight:700
+    }
+    .progress-wrap{
+      height:10px;border-radius:999px;overflow:hidden;background:rgba(226,232,240,.95);border:none
+    }
+    .progress-bar{
+      height:100%;width:0%;background:linear-gradient(90deg, var(--primary), #fb923c);transition:width .25s ease
+    }
+
+    .console,.output,.preview{
+      background:rgba(255,255,255,.95);border:1px solid rgba(226,232,240,.92);border-radius:18px;padding:14px
+    }
+    .console{
+      min-height:180px;max-height:300px;overflow:auto;font-family:Consolas,Monaco,monospace;font-size:12.5px;
+      line-height:1.7;white-space:pre-wrap;color:#334155;background:#f8fafc
+    }
+    .log-panel-body{display:grid;gap:12px}
+    .log-panel-collapsed .log-panel-body{display:none}
+    .log-panel-collapsed .panel-body{padding-top:14px}
+    .collapse-toggle{
+      display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;
+      background:rgba(255,255,255,.86);border:1px solid rgba(203,213,225,.95);font-size:12px;font-weight:700;color:var(--t2)
+    }
+    .collapse-toggle:hover{background:#fff;border-color:rgba(245,158,11,.28)}
+    .log-collapsed-tip{
+      display:none;padding:12px 14px;border-radius:14px;background:#f8fafc;border:1px dashed rgba(203,213,225,.95);
+      color:var(--t3);font-size:12px;line-height:1.6
+    }
+    .log-panel-collapsed .log-collapsed-tip{display:block}
+    .output{min-height:320px;max-height:540px;overflow:auto;white-space:pre-wrap;line-height:1.7;word-break:break-word;font-size:14px;color:#1e293b}
+    .preview{min-height:200px;max-height:420px;overflow:auto;line-height:1.7;font-size:14px;color:#1e293b;background:#fbfdff}
+
+    .upload-drop{
+      border:2px dashed rgba(203,213,225,.95);border-radius:18px;padding:22px;text-align:center;
+      background:linear-gradient(180deg, rgba(248,250,252,.92), rgba(255,255,255,.98));
+      cursor:pointer;transition:.2s;color:var(--muted);font-size:13px;word-wrap:break-word;word-break:break-all
+    }
+    .upload-drop:hover,.upload-drop.drag{
+      background:#fff8f2;border-color:rgba(245,158,11,.8);color:var(--primary)
+    }
+
+    .file-list{display:grid;gap:10px;max-height:260px;overflow:auto}
+    .file-item{
+      background:linear-gradient(180deg, rgba(248,250,252,.92), rgba(255,255,255,.98));
+      border:1px solid rgba(226,232,240,.92);border-radius:16px;padding:12px 13px;font-size:13px
+    }
+    .ok{color:#10b981;font-weight:600;}
+    .warn{color:#f59e0b;font-weight:600;}
+
+    .img-preview{
+      max-width:100%;border-radius:12px;border:1px solid rgba(226,232,240,.92);display:block;margin-top:10px
+    }
+    .note{
+      background:#fff8f2;color:#c2410c;border:1px solid #fed7aa;
+      border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.65
+    }
+    .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:8px;line-height:1.7}
+
+    @media (max-width: 1380px){
+      .workspace-hero{flex-direction:column}
+      .hero-stats{min-width:0}
+      .grid-outputs { grid-template-columns: repeat(2, 1fr); }
+      .composer-layout .panel:nth-child(1),
+      .composer-layout .panel:nth-child(2),
+      .composer-layout .panel:nth-child(3){grid-column:span 12}
+      .logs-layout .panel{grid-column:span 12}
+      .control-grid .field:nth-child(1),
+      .control-grid .field:nth-child(2),
+      .control-grid .field:nth-child(3),
+      .control-grid .field:nth-child(4),
+      .control-grid .field:nth-child(5){grid-column:span 4}
+      .control-grid .action-btns{grid-column:span 12;justify-content:flex-start}
+    }
+    @media (max-width: 980px){
+      .app{padding:18px 14px 42px}
+      .workspace-hero{padding:22px}
+      .hero-copy h1{font-size:26px}
+      .hero-stats{grid-template-columns:1fr}
+      .grid-outputs { grid-template-columns: 1fr; }
+      .attachment-layout{grid-template-columns:1fr}
+      .control-grid .field:nth-child(1),
+      .control-grid .field:nth-child(2),
+      .control-grid .field:nth-child(3),
+      .control-grid .field:nth-child(4),
+      .control-grid .field:nth-child(5),
+      .control-grid .action-btns{grid-column:span 12}
+    }
+    @media (max-width: 680px){
+      .hd{padding:0 14px}
+      .panel-head{padding:16px 16px 12px}
+      .panel-body{padding:16px}
+    }
+    
+    /* Modal */
+    .mo{position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.58);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:18px}
+    .mo.open{display:flex}
+    .md-box{
+      background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(248,250,252,.98));border-radius:28px;
+      max-width:1040px;width:calc(100% - 40px);height:90vh;max-height:90vh;overflow-y:auto;
+      box-shadow:0 34px 88px rgba(15,23,42,.2);animation:ms .2s cubic-bezier(.22,1,.36,1);
+      padding:32px;position:relative;display:flex;flex-direction:column;border:1px solid rgba(226,232,240,.95)
+    }
+    .md-close{position:absolute;top:16px;right:16px;background:rgba(241,245,249,.85);backdrop-filter:blur(4px);border:none;border-radius:50%;width:38px;height:38px;cursor:pointer;color:var(--t2);font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;z-index:10}
+    .md-close:hover{background:#e2e8f0;color:var(--t1);transform:rotate(90deg)}
+    .md-wide-btn{position:absolute;top:16px;right:60px;background:rgba(241,245,249,.8);backdrop-filter:blur(4px);border:none;border-radius:50%;width:36px;height:36px;cursor:pointer;color:var(--t2);font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;z-index:10}
+    .md-wide-btn:hover{background:#e2e8f0;color:var(--t1);transform:scale(1.1)}
+    .md-box.ultra-wide {max-width:96vw !important;width:96vw !important;height:96vh !important;max-height:96vh !important;border-radius:16px !important}
+    .blog-modal-title{margin-bottom:20px;font-size:1.45rem;color:var(--t1)}
+    .blog-meta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+    .blog-meta-item{min-width:0}
+    .blog-modal-label{display:block;font-size:.76rem;color:var(--t3);margin-bottom:6px}
+    .editor-toolbar{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;background:#f8fafc;padding:8px;border-radius:14px;border:1px solid rgba(226,232,240,.95)}
+    .modal-actions{display:flex;align-items:center;justify-content:flex-end;flex-shrink:0;margin-top:4px}
+    .rt-btn {background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:6px 9px;font-size:0.75rem;color:var(--t2);cursor:pointer;transition:all 0.2s;}
+    .rt-btn:hover {background:#e2e8f0;color:var(--t1);}
+    .ef{width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(203,213,225,.95);font-size:.82rem;font-family:var(--fb);resize:vertical;min-height:70px;outline:none;transition:border-color .15s;background:#fff}
+    .ef:focus{border-color:var(--or);box-shadow:0 0 0 4px rgba(249,115,22,.1)}.ef-sm{min-height:40px;resize:none}
+    .ef-content{min-height:220px;line-height:1.8;font-size:.9rem;flex:1;white-space:pre-wrap;word-wrap:break-word;outline:none;padding:24px !important;border-radius:16px;background:#f8fafc !important; overflow-y:auto;}
+    .ef-content img{max-height:4.5em;width:auto;vertical-align:middle;border-radius:4px;margin:2px 4px;display:inline-block;cursor:pointer}
+    .save-btn{padding:10px 22px;border-radius:14px;background:linear-gradient(135deg, var(--or), #fb923c);color:#fff;border:none;font-size:.86rem;font-weight:700;cursor:pointer;font-family:var(--fb);transition:all .2s;box-shadow:0 12px 24px rgba(245,158,11,.2)}
+    .save-btn:hover{background:linear-gradient(135deg, #d97706, #ea580c)}
+    
+    .row-2{display:flex;gap:10px;margin-bottom:10px}.row-2>div{flex:1;min-width:0}
+    
+    @keyframes ms{0%{transform:scale(.95);opacity:0}100%{transform:scale(1);opacity:1}}
+
+.dropdown { position: relative; display: inline-block; }
+.dropdown-content { display: none; position: absolute; background-color: var(--card, #fff); min-width: 100px; box-shadow: var(--sh, 0 4px 24px rgba(0,0,0,0.04)); z-index: 200; border-radius: 8px; top: 100%; left: 50%; transform: translateX(-50%); padding: 4px 0; border: 1px solid var(--bd, #e2e8f0); }
+.dropdown-content .nb-drop { display: block; width: 100%; text-align: center; background: none; border: none; color: var(--t2, #434345); padding: 8px 16px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background 0.2s; font-family: var(--fb); }
+.dropdown-content .nb-drop:hover { background-color: #fee2e2; color: #ef4444; }
+.dropdown-content .nb-drop.a { background-color: #fee2e2; color: #ef4444; }
+.dropdown:hover .dropdown-content { display: block; }
+
+    @media (max-width: 860px){
+      .blog-meta-grid{grid-template-columns:1fr}
+      .md-box{padding:22px 18px}
+    }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="hd">
+    <div class="logo" id="logoHome">ZrhAi<em>Prompts</em></div>
+    <div class="nav-area" id="commonNavArea" data-prefix="">
+        <!-- Common navigation will be injected here by nav-auth.js -->
+    </div>
+
+    
+</div>
+
+  <div class="app">
+    <div class="layout">
+      <section class="workspace-hero">
+        <div class="hero-copy">
+          <span class="hero-kicker">多模型压测 / 附件解析 / 博客沉淀</span>
+          <h1>AiTest 多模型工作台</h1>
+          <p>把模型选择、提示词编排、附件解析、结果对比和对话日志放到一套更清爽的工作区里，长时间测试时也能更快定位状态与输出。/p>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong id="heroModelCount">0</strong>
+            <span>当前可用模型</span>
+          </div>
+          <div class="hero-stat">
+            <strong id="heroSelectedCount">0</strong>
+            <span>已选测试模型/span>
+          </div>
+          <div class="hero-stat">
+            <strong id="heroFileCount">0</strong>
+            <span>已载入附件/span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 第一行：模型列表与配置 -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>模型中心</h2>
+          <div class="btns">
+            <button class="btn-secondary" id="selectAllModelsBtn" style="padding:4px 10px; font-size:12px;">全选</button>
+            <button class="btn-secondary" id="clearAllModelsBtn" style="padding:4px 10px; font-size:12px;">全不选</button>
+          </div>
+        </div>
+        <div class="panel-body stack">
+          <div class="field">
+            <div class="model-list" id="modelList">
+              <div style="padding:20px; text-align:center; color:var(--t3); grid-column: 1/-1;">正在加载模型列表...</div>
+            </div>
+          </div>
+          <div class="control-grid">
+            <div class="field">
+              <label>执行模式</label>
+              <select id="runMode">
+                <option value="all">对所有勾选模型并发执行</option>
+                <option value="first">只使用第一个勾选模型</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>会话模式</label>
+              <select id="conversationMode">
+                <option value="single">单轮</option>
+                <option value="multi">多轮</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>输出模式</label>
+              <select id="responseMode">
+                <option value="text">普通文本</option>
+                <option value="markdown">Markdown</option>
+                <option value="json">JSON</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Temperature</label>
+              <input type="number" id="temperature" value="0.7" min="0" max="1" step="0.1">
+            </div>
+            <div class="field">
+              <label>Max Token</label>
+              <input type="number" id="maxTokens" value="2000" min="1">
+            </div>
+            <div class="btns action-btns">
+              <button class="btn-primary" id="runBtn">并发生成</button>
+              <button class="btn-danger" id="stopBtn">中止</button>
+              <button class="btn-secondary" id="clearBtn">清空</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第二行：输入区与附件上传 -->
+      <div class="row-panel composer-layout">
+        <div class="panel">
+          <div class="panel-head"><h2>系统提示词 (System Prompt)</h2></div>
+          <div class="panel-body">
+            <textarea id="systemPrompt" style="min-height:180px; height:180px;" placeholder="例如：请根据附件内容做总结、改写、结构化输出。"></textarea>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>用户输入 (User Input)</h2></div>
+          <div class="panel-body">
+            <textarea id="userInput" style="min-height:180px; height:180px;" placeholder="在此输入你的提示词，或把附件解析结果合并进来..."></textarea>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>附件解析与上传</h2></div>
+          <div class="panel-body">
+            <div class="upload-drop" id="dropZone" style="min-height: 180px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+              <div style="font-weight:700;margin-bottom:6px; font-size: 14px;">拖拽文件到这里</div>
+              <div class="hint" style="margin-bottom:10px;text-align:center;">支持图片、Word、PDF、Excel 和常见文本文件，适合把上下文素材快速接入测试。</div>
+              <input type="file" id="fileInput" multiple accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,.docx,.pdf,.xlsx,.xls,.csv,.txt,.md,.json,.html,.xml,.js,.ts,.css,.yaml,.yml" style="font-size: 12px; margin-top: 4px; width: 100%;">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第二点五行：附件处理控制与预览（仅在有附件时显示或默认折叠） -->
+      <div class="panel" id="attachmentPanel" style="display: none;">
+        <div class="panel-head">
+          <h2>附件列表</h2>
+          <div class="btns">
+            <button class="btn-secondary" style="padding:4px 10px; font-size:12px;" id="appendParsedBtn">追加到输入框</button>
+            <button class="btn-secondary" style="padding:4px 10px; font-size:12px;" id="replaceParsedBtn">覆盖输入框</button>
+            <button class="btn-danger" style="padding:4px 10px; font-size:12px;" id="clearFilesBtn">清空附件</button>
+          </div>
+        </div>
+        <div class="panel-body attachment-layout">
+          <div class="file-list" id="fileList"></div>
+          <div class="preview" id="previewBox">上传附件后，这里显示预览。</div>
+        </div>
+      </div>
+
+      <!-- 第三行：输出结果区 -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>并发输出结果</h2>
+          <div class="btns">
+            <button class="btn-secondary" id="importBlogBtn" style="color:var(--primary);border-color:var(--primary);">导入博客</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="results-shell">
+            <div class="results-toolbar">
+              <div class="results-meta">
+                <span class="results-chip"><strong id="resultCardCount">0</strong> 个结果卡</span>
+                <span class="results-chip"><strong id="resultRunningCount">0</strong> 个运行中</span>
+                <span class="results-chip"><strong id="resultDoneCount">0</strong> 个已完成</span>
+              </div>
+              <div class="hint">运行后会按模型逐卡片展示输出，方便横向对比回答质量与失败原因。</div>
+            </div>
+            <div class="grid-outputs" id="outputsContainer">
+              <!-- 动态生成的结果卡片区域 -->
+              <div style="color:var(--muted); font-size:14px; grid-column: 1 / -1; text-align:center; padding: 40px 0;">
+                勾选上方模型，点击生成后，结果将分别展示在这里。              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第四行：日志与状态 -->
+      <div class="row-panel logs-layout">
+        <div class="panel" id="runtimePanel">
+          <div class="panel-head"><h2>运行状态</h2></div>
+          <div class="panel-body">
+            <div class="log-panel-body">
+              <div class="status-row">
+                <div class="status" id="statusText">状态：等待开始</div>
+                <div class="status" id="selectedModelsText">已选模型：无</div>
+                <div class="status" id="fileStatusText">附件：0 个</div>
+              </div>
+              <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+              <div class="console" id="logBox" style="min-height:120px; max-height:160px; margin-top:12px;">[系统] 页面已就绪，等待上传或开始生成...</div>
+            </div>
+            <div class="log-collapsed-tip">日志面板已收起，你仍然可以继续运行任务，需要时再展开查看过程日志。</div>
+          </div>
+        </div>
+        
+        <div class="panel">
+          <div class="panel-head">
+            <h2>AI 对话日志</h2>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="month" id="aiLogMonth" style="width:auto; min-width:150px;">
+              <button class="btn-secondary" id="refreshAiLogBtn" style="padding:8px 12px; font-size:12px;">刷新</button>
+              <button class="collapse-toggle" id="toggleRuntimePanelBtn" type="button">收起运行状态</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="aiLogContainer" style="max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;">
+              <div style="color:var(--t3);font-size:0.9rem;text-align:center;padding:20px;">正在加载对话日志...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    
+    <div class="footer">
+      本测试台专为多模型并发对比而设计。    </div>
+  </div>
+
+<div class="mo" id="moImportBlog">
+  <div class="md-box" id="moBoxImportBlog">
+    <button class="md-close" id="closeImportBlogBtn" title="关闭">×</button>
+    <div id="modalContentImportBlog" style="flex:1;display:flex;flex-direction:column;min-height:0">
+      <div style="display:flex;flex-direction:column;flex:1;min-height:0">
+        <h2 class="blog-modal-title">导入博客</h2>
+        <div class="blog-meta-grid">
+          <div class="blog-meta-item"><label class="blog-modal-label">标题</label><input class="ef ef-sm" id="edTitleImportBlog"></div>
+          <div class="blog-meta-item"><label class="blog-modal-label">标签（逗号分隔）</label><input class="ef ef-sm" id="edTagsImportBlog"></div>
+          <div class="blog-meta-item"><label class="blog-modal-label">图片路径（逗号分隔）</label>
+            <input class="ef ef-sm" id="edImgsImportBlog">
+          </div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;min-height:0;margin-bottom:8px">
+          <label class="blog-modal-label">笔记内容</label>
+          <div class="editor-toolbar">
+            <button class="rt-btn" type="button" data-rich-cmd="formatBlock" data-rich-value="H1" title="标题1">H1</button>
+            <button class="rt-btn" type="button" data-rich-cmd="formatBlock" data-rich-value="H2" title="标题2">H2</button>
+            <button class="rt-btn" type="button" data-rich-cmd="formatBlock" data-rich-value="H3" title="标题3">H3</button>
+            <button class="rt-btn" type="button" data-rich-cmd="formatBlock" data-rich-value="H4" title="标题4">H4</button>
+            <button class="rt-btn" type="button" data-rich-cmd="formatBlock" data-rich-value="H5" title="标题5">H5</button>
+            <div style="width:1px;background:#cbd5e1;margin:0 4px;"></div>
+            <button class="rt-btn" type="button" data-rich-cmd="bold" title="加粗" style="font-weight:bold;">B</button>
+            <button class="rt-btn" type="button" data-rich-cmd="italic" title="斜体" style="font-style:italic;">I</button>
+            <button class="rt-btn" type="button" data-rich-cmd="underline" title="下划线" style="text-decoration:underline;">U</button>
+            <button class="rt-btn" type="button" data-rich-cmd="strikeThrough" title="删除线" style="text-decoration:line-through;">S</button>
+            <button class="rt-btn" type="button" data-rich-cmd="removeFormat" title="清除格式">T×</button>
+            <div style="width:1px;background:#cbd5e1;margin:0 4px;"></div>
+            <button class="rt-btn" type="button" data-rich-cmd="insertOrderedList" title="有序列表">1.</button>
+            <button class="rt-btn" type="button" data-rich-cmd="insertUnorderedList" title="无序列表">•</button>
+            <div style="width:1px;background:#cbd5e1;margin:0 4px;"></div>
+            <label style="font-size:.7rem;display:flex;align-items:center;gap:2px;cursor:pointer;" title="字体颜色">
+              <input type="color" id="richTextColor" style="width:20px;height:20px;padding:0;border:none;cursor:pointer;"> A
+            </label>
+            <label style="font-size:.7rem;display:flex;align-items:center;gap:2px;cursor:pointer;" title="背景颜色">
+              <input type="color" id="richBgColor" value="#ffffff" style="width:20px;height:20px;padding:0;border:none;cursor:pointer;"> 背景
+            </label>
+          </div>
+          <div class="ef ef-content" id="edContentImportBlog" contenteditable="true" style="flex:1;overflow-y:auto;background:#fff; white-space: pre-wrap; word-wrap: break-word;"></div>
+        </div>
+        <div class="modal-actions">
+          <button class="save-btn" id="saveImportBlogBtn" type="button">保存并导入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 导入博客功能
+const BLOG_ALLOWED_TAGS = new Set([
+  'P', 'BR', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5',
+  'B', 'STRONG', 'I', 'EM', 'U', 'S', 'UL', 'OL', 'LI', 'SPAN'
+]);
+const BLOG_DROP_TAGS = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META']);
+const FILE_LIMITS = {
+  maxCount: 12,
+  maxSizeBytes: 10 * 1024 * 1024,
+  maxPdfPages: 30,
+  maxExcelRowsPerSheet: 2000
+};
+const RUNTIME_PANEL_COLLAPSED_KEY = 'aitest_runtime_panel_collapsed';
+
+function sanitizeText(value) {
+  return value == null ? '' : String(value);
+}
+
+function isValidHttpUrl(value) {
+  if (!value) return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch (e) {
+    return false;
+  }
+}
+
+function buildSafeLocalConfigCache(cfg = {}) {
+  return {
+    ...cfg,
+    ai6800Key: '',
+    deepseekKey: '',
+    minimaxKey: ''
+  };
+}
+
+function writeSafeLocalConfigCache(cfg = {}) {
+  localStorage.setItem('multi_ai_business_v6_config', JSON.stringify(buildSafeLocalConfigCache(cfg)));
+}
+
+function clearElement(el) {
+  if (el) el.replaceChildren();
+}
+
+function setMetricText(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = sanitizeText(value);
+}
+
+function setEmptyState(container, message) {
+  if (!container) return;
+  clearElement(container);
+  const empty = document.createElement('div');
+  empty.style.color = 'var(--muted)';
+  empty.style.fontSize = '14px';
+  empty.style.textAlign = 'center';
+  empty.style.padding = '40px 0';
+  empty.textContent = sanitizeText(message);
+  container.appendChild(empty);
+}
+
+function execRichCommand(command, value = null) {
+  document.execCommand(command, false, value);
+  document.getElementById('edContentImportBlog')?.focus();
+}
+
+function syncWorkspaceStats() {
+  setMetricText('heroModelCount', MODEL_REGISTRY.length || 0);
+  setMetricText('heroSelectedCount', getSelectedModelKeys().length || 0);
+  setMetricText('heroFileCount', parsedFiles.length || 0);
+}
+
+function updateResultSummary() {
+  const cards = Array.from(document.querySelectorAll('#outputsContainer .output-card'));
+  const running = cards.filter((card) => card.dataset.state === 'running').length;
+  const done = cards.filter((card) => ['success', 'failed', 'aborted'].includes(card.dataset.state || '')).length;
+  setMetricText('resultCardCount', cards.length);
+  setMetricText('resultRunningCount', running);
+  setMetricText('resultDoneCount', done);
+}
+
+function setRuntimePanelCollapsed(collapsed) {
+  const panel = document.getElementById('runtimePanel');
+  const btn = document.getElementById('toggleRuntimePanelBtn');
+  if (!panel || !btn) return;
+  panel.classList.toggle('log-panel-collapsed', collapsed);
+  btn.textContent = collapsed ? '展开运行状态' : '收起运行状态';
+  localStorage.setItem(RUNTIME_PANEL_COLLAPSED_KEY, collapsed ? '1' : '0');
+}
+
+function initRuntimePanelState() {
+  setRuntimePanelCollapsed(localStorage.getItem(RUNTIME_PANEL_COLLAPSED_KEY) === '1');
+}
+
+function sanitizeBlogHtml(html = '') {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+
+  const cleanNode = (node) => {
+    Array.from(node.childNodes).forEach((child) => {
+      if (child.nodeType === Node.ELEMENT_NODE) {
+        const tag = child.tagName.toUpperCase();
+        if (BLOG_DROP_TAGS.has(tag)) {
+          child.remove();
+          return;
+        }
+
+        if (!BLOG_ALLOWED_TAGS.has(tag)) {
+          const fragment = document.createDocumentFragment();
+          while (child.firstChild) fragment.appendChild(child.firstChild);
+          child.replaceWith(fragment);
+          cleanNode(node);
+          return;
+        }
+
+        Array.from(child.attributes).forEach((attr) => {
+          const attrName = attr.name.toLowerCase();
+          if (attrName.startsWith('on')) {
+            child.removeAttribute(attr.name);
+            return;
+          }
+          if (attrName === 'style') {
+            const style = child.getAttribute('style') || '';
+            const safeRules = style
+              .split(';')
+              .map((rule) => rule.trim())
+              .filter(Boolean)
+              .filter((rule) => /^(color|background-color)\s*:/i.test(rule))
+              .filter((rule) => !/url\s*\(|expression\s*\(|javascript:/i.test(rule));
+            if (safeRules.length) {
+              child.setAttribute('style', safeRules.join('; '));
+            } else {
+              child.removeAttribute('style');
+            }
+            return;
+          }
+          child.removeAttribute(attr.name);
+        });
+
+        cleanNode(child);
+      } else if (child.nodeType === Node.COMMENT_NODE) {
+        child.remove();
+      }
+    });
+  };
+
+  cleanNode(template.content);
+  return template.innerHTML.trim();
+}
+
+function openImportBlogModal() {
+  const outputBox = document.getElementById('outputsContainer');
+  const edContent = document.getElementById('edContentImportBlog');
+  const edTitle = document.getElementById('edTitleImportBlog');
+  const edTags = document.getElementById('edTagsImportBlog');
+  const edImgs = document.getElementById('edImgsImportBlog');
+  
+  // 清空表单
+  edTitle.value = '';
+  edTags.value = '';
+  edImgs.value = '';
+  
+  // 获取输出内容，直接按纯文本写入 contenteditable 编辑区
+  let content = outputBox ? (outputBox.innerText || outputBox.textContent || '') : '';
+  // 简单处理，将文本按换行写入编辑器
+  edContent.textContent = content;
+  
+  document.getElementById('moImportBlog').classList.add('open');
+}
+
+function closeImportBlogModal() {
+  document.getElementById('moImportBlog').classList.remove('open');
+}
+
+async function saveToBlog() {
+  const title = document.getElementById('edTitleImportBlog').value.trim() || '无标题';
+  const tags = document.getElementById('edTagsImportBlog').value.split(',').map(t => t.trim()).filter(Boolean);
+  const imgs = document.getElementById('edImgsImportBlog').value.split(',').map(s => s.trim()).filter(Boolean);
+  const contentHtml = sanitizeBlogHtml(document.getElementById('edContentImportBlog').innerHTML);
+  
+  const token = localStorage.getItem('auth_token');
+  if (!token) {
+    showToast('未授权，请先登录');
+    return;
+  }
+  
+  const saveBtn = document.querySelector('#moImportBlog .save-btn');
+  const originalText = saveBtn.innerText;
+  saveBtn.innerText = '保存中...';
+  saveBtn.disabled = true;
+
+  try {
+    // 1. 构造新的博客对象
+    const newBlog = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      title: title,
+      tags: tags,
+      imgs: imgs,
+      content: contentHtml,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      badges: []
+    };
+    
+    // 2. 直接调用单条保存接口，避免覆盖其它会话内容
+    const saveRes = await fetch('/api/blogs/item', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(newBlog)
+    });
+
+    if (!saveRes.ok) throw new Error('保存博客失败');
+
+    // SUCCESS - show standard prompt/alert as requested
+    showToast('成功导入到博客');
+    closeImportBlogModal();
+  } catch (error) {
+    console.error('导入博客错误:', error);
+    showToast('导入失败: ' + error.message, 'error');
+  } finally {
+    saveBtn.innerText = originalText;
+    saveBtn.disabled = false;
+  }
+}
+ 
+ if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.5.136/build/pdf.worker.min.js";
+}
+
+// 动态对齐输入区与模型中心的高度
+ function syncPanelHeight() {
+   const txtInput = document.getElementById('userInput');
+  const systemInput = document.getElementById('systemPrompt');
+   
+  if (!txtInput || !systemInput) return;
+   
+  if (window.innerWidth <= 980) {
+    txtInput.style.height = '180px';
+    txtInput.style.minHeight = '180px';
+    systemInput.style.height = '180px';
+    systemInput.style.minHeight = '180px';
+     return;
+   }
+   
+  txtInput.style.height = '220px';
+  txtInput.style.minHeight = '220px';
+  systemInput.style.height = '220px';
+  systemInput.style.minHeight = '220px';
+ }
+ window.addEventListener('load', syncPanelHeight);
+ window.addEventListener('resize', syncPanelHeight);
+
+const $ = id => document.getElementById(id);
+let abortController = null;
+let parsedFiles = [];
+let conversationStore = { deepseek: [], minimax: [] };
+
+let MODEL_REGISTRY = [];
+
+const FALLBACK_TEXT_MODELS = [
+      { id: 'deepseek-chat', name: 'DeepSeek Chat', provider: 'deepseek', type: 'text' },
+      { id: 'MiniMax-Text-01', name: 'MiniMax Text', provider: 'minimax', type: 'text' },
+      { id: 'doubao-seed-2-0-pro-260215', name: '豆包 Seed 2.0 Pro', provider: 'ai6800', type: 'text' },
+      { id: 'gpt-5.5', name: 'GPT-5.5', provider: 'ai6800', type: 'text' },
+      { id: 'claude-opus-4-7', name: 'Claude Opus 4.7', provider: 'ai6800', type: 'text' },
+      { id: 'gemini-3.1-pro-preview', name: 'Gemini 3.1 Pro', provider: 'ai6800', type: 'text' }
+  ];
+
+async function loadGlobalModels() {
+      // 1. 尝试从数据库读取
+      try {
+          const token = localStorage.getItem('auth_token') || '';
+          const resText = await fetch('/api/settings/global_text_models', { headers: { 'Authorization': `Bearer ${token}` } });
+          if (resText.ok) {
+              const txtData = await resText.json();
+              if (txtData && Array.isArray(txtData) && txtData.length > 0) {
+                  MODEL_REGISTRY = txtData.map((m) => ({
+                      key: m.id,
+                      name: m.name,
+                      provider: m.provider,
+                      desc: m.provider + ' 提供',
+                      checked: true // 默认全部勾选
+                  }));
+                  renderModelList();
+                  return; // 成功加载并渲染后直接返回
+              }
+          }
+      } catch(e) {
+          console.error('Failed to load global text models, using fallback', e);
+      }
+
+      // 2. 如果数据库为空或请求失败，则直接使用兜底模型数据
+      MODEL_REGISTRY = FALLBACK_TEXT_MODELS.map((m) => ({
+          key: m.id,
+          name: m.name,
+          provider: m.provider,
+          desc: m.provider + ' 提供',
+          checked: true // 默认全部勾选
+      }));
+      renderModelList();
+  }
+
+const PROVIDERS = {
+  ai6800: {
+    label: "全模型聚合 API",
+    docs: "支持 OpenAI, Anthropic, Gemini 等协议的聚合接口",
+    getBaseUrl: () => window.globalAiConfig?.ai6800BaseUrl || "https://api.ai6800.com",
+    getApiKey: () => window.globalAiConfig?.ai6800Key || "",
+    async call({modelKey, systemPrompt, userInput, maxTokens, temperature, responseMode, conversationMode, signal}) {
+      const apiKey = this.getApiKey();
+      if (!apiKey) throw new Error("全模型聚合 API Key 未填写");
+      const baseUrl = this.getBaseUrl();
+
+      const ALL_MODELS = {
+        'doubao-seed-2-0-pro-260215': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'doubao-seed-1-8-251228': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'deepseek-v4-pro': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'deepseek-v4-flash': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'grok-4.2': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'gpt-5.5': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'gpt-5.5-xhigh': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'gpt-5.4': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'claude-haiku-4-5-20251001': { protocol: 'anthropic', endpoint: '/v1/messages' },
+        'claude-opus-4-7': { protocol: 'anthropic', endpoint: '/v1/messages' },
+        'claude-opus-4-6': { protocol: 'anthropic', endpoint: '/v1/messages' },
+        'claude-sonnet-4-6': { protocol: 'anthropic', endpoint: '/v1/messages' },
+        'gemini-3.1-pro-preview': { protocol: 'gemini', endpoint: '/v1beta/models/gemini-3.1-pro-preview:generateContent' },
+        'gemini-3.1-flash-lite-preview': { protocol: 'gemini', endpoint: '/v1beta/models/gemini-3.1-flash-lite-preview:generateContent' }
+      };
+
+      const m = ALL_MODELS[modelKey];
+      if (!m) throw new Error(`未知模型: ${modelKey}`);
+
+      let messages = [];
+      if (!conversationStore.ai6800) conversationStore.ai6800 = {};
+      if (conversationMode === "multi" && Array.isArray(conversationStore.ai6800[modelKey])) {
+        messages = [...conversationStore.ai6800[modelKey]];
+      }
+
+      if (m.protocol === 'openai' || m.protocol === 'anthropic') {
+        if (messages.length === 0 && systemPrompt) messages.push({ role: "system", content: systemPrompt });
+        if (messages.length > 0 && systemPrompt && !messages.find(x => x.role === "system")) {
+          messages.unshift({ role: "system", content: systemPrompt });
+        }
+        messages.push({ role: "user", content: userInput });
+      }
+
+      let url = baseUrl + m.endpoint;
+      let headers = {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      };
+      let body = {};
+
+      if (m.protocol === 'openai') {
+        body = {
+          model: modelKey,
+          messages,
+          max_tokens: Number(maxTokens),
+          temperature: Math.max(0.01, Math.min(Number(temperature || 0.7), 2))
+        };
+        if (responseMode === "json") body.response_format = { type: "json_object" };
+      } else if (m.protocol === 'anthropic') {
+        body = {
+          model: modelKey,
+          max_tokens: Number(maxTokens) || 4096,
+          messages: messages.filter(x => x.role !== 'system'),
+          temperature: Math.max(0.01, Math.min(Number(temperature || 0.7), 1))
+        };
+        if (systemPrompt) body.system = systemPrompt;
+      } else if (m.protocol === 'gemini') {
+        let parts = [];
+        if (systemPrompt) parts.push({ text: `System: ${systemPrompt}` });
+        parts.push({ text: userInput });
+        body = {
+          contents: [{ parts }]
+        };
+      }
+
+      log(`${modelKey} (${m.protocol}) 开始请求`);
+      const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal });
+      const text = await res.text();
+      if (!res.ok) throw new Error(`${modelKey} 请求失败：HTTP ${res.status}\n${text}`);
+
+      const data = JSON.parse(text);
+      let content = "";
+      let think = "";
+
+      if (m.protocol === 'openai') {
+        content = data.choices?.[0]?.message?.content || "";
+        think = data.choices?.[0]?.message?.reasoning_content || "";
+        if (!content && !think) content = JSON.stringify(data, null, 2);
+      } else if (m.protocol === 'anthropic') {
+        if (data.content) {
+          for (const block of data.content) {
+            if (block.type === 'thinking') think += block.thinking || '';
+            else if (block.type === 'text') content += block.text;
+          }
+        }
+        if (!content && !think) content = JSON.stringify(data, null, 2);
+      } else if (m.protocol === 'gemini') {
+        if (data.candidates?.[0]?.content?.parts) {
+          for (const part of data.candidates[0].content.parts) {
+            if (part.thought) think += part.text || '';
+            else if (part.text) content += part.text;
+          }
+        }
+        if (!content && !think) content = JSON.stringify(data, null, 2);
+      }
+
+      let finalOutput = content;
+      if (think) finalOutput = `[思考过程]\n${think}\n\n` + finalOutput;
+
+      if (conversationMode === "multi") {
+        if (m.protocol === 'openai' || m.protocol === 'anthropic') {
+           conversationStore.ai6800[modelKey] = [...messages, { role: "assistant", content: finalOutput }];
+        }
+      } else {
+        conversationStore.ai6800[modelKey] = [];
+      }
+
+      return finalOutput;
+    }
+  },
+  deepseek: {
+    label: "DeepSeek",
+    baseUrl: "https://api.deepseek.com/v1/chat/completions",
+    docs: "兼容 OpenAI 风格的文本聊天接口",
+    getApiKey: () => window.globalAiConfig?.deepseekKey || "",
+    getModel: () => window.globalAiConfig?.deepseekModel || "deepseek-chat",
+    async call({systemPrompt, userInput, maxTokens, temperature, responseMode, conversationMode, signal}) {
+      const apiKey = this.getApiKey();
+      if (!apiKey) throw new Error("DeepSeek API Key 未填写");
+
+      let messages = [];
+      if (conversationMode === "multi" && Array.isArray(conversationStore.deepseek)) {
+        messages = [...conversationStore.deepseek];
+      }
+      if (messages.length === 0 && systemPrompt) messages.push({ role: "system", content: systemPrompt });
+      if (messages.length > 0 && systemPrompt && !messages.find(m => m.role === "system")) {
+        messages.unshift({ role: "system", content: systemPrompt });
+      }
+      messages.push({ role: "user", content: userInput });
+
+      const body = {
+        model: this.getModel(),
+        messages,
+        max_tokens: maxTokens,
+        temperature
+      };
+      if (responseMode === "json") body.response_format = { type: "json_object" };
+
+      log("DeepSeek 开始请求");
+      const res = await fetch(this.baseUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type":"application/json",
+          "Authorization":`Bearer ${apiKey}`
+        },
+        body: JSON.stringify(body),
+        signal
+      });
+      const text = await res.text();
+      if (!res.ok) throw new Error(`DeepSeek 请求失败：HTTP ${res.status}\n${text}`);
+      const data = JSON.parse(text);
+      const content = data?.choices?.[0]?.message?.content ?? "[DeepSeek] 未返回可解析内容";
+
+      if (conversationMode === "multi") {
+        conversationStore.deepseek = [...messages, { role: "assistant", content }];
+      } else {
+        conversationStore.deepseek = [];
+      }
+      return content;
+    }
+  },
+
+  minimax: {
+    label: "MiniMax",
+    docs: "文本聊天接口，支持国际站/中国站切换",
+    getBaseUrl: () => (window.globalAiConfig?.minimaxRegion === "cn"
+      ? "https://api.minimaxi.com/v1/text/chatcompletion_v2"
+      : "https://api.minimax.io/v1/text/chatcompletion_v2"),
+    getApiKey: () => window.globalAiConfig?.minimaxKey || "",
+    getModel: () => window.globalAiConfig?.minimaxModel || "MiniMax-M2.7",
+    getGroupId: () => window.globalAiConfig?.minimaxGroupId || "",
+    async call({systemPrompt, userInput, maxTokens, temperature, responseMode, conversationMode, signal}) {
+      const apiKey = this.getApiKey();
+      const groupId = this.getGroupId();
+      if (!apiKey) throw new Error("MiniMax API Key 未填写");
+
+      let messages = [];
+      if (conversationMode === "multi" && Array.isArray(conversationStore.minimax)) {
+        messages = [...conversationStore.minimax];
+      }
+      if (messages.length === 0 && systemPrompt) {
+        messages.push({ role: "system", content: systemPrompt });
+      }
+      if (messages.length > 0 && systemPrompt && !messages.find(m => m.role === "system")) {
+        messages.unshift({ role: "system", content: systemPrompt });
+      }
+      messages.push({ role: "user", content: userInput });
+
+      const body = {
+        model: this.getModel(),
+        messages,
+        max_completion_tokens: maxTokens,
+        temperature: Math.max(0.01, Math.min(Number(temperature || 0.7), 1))
+      };
+      if (groupId) body.group_id = groupId;
+
+      log("MiniMax 开始请求");
+      const res = await fetch(this.getBaseUrl(), {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "Authorization":`Bearer ${apiKey}`
+        },
+        body:JSON.stringify(body),
+        signal
+      });
+
+      const text = await res.text();
+      if (!res.ok) throw new Error(`MiniMax 请求失败：HTTP ${res.status}\n${text}`);
+
+      const data = JSON.parse(text);
+      let content =
+        data?.choices?.[0]?.message?.content ||
+        data?.reply ||
+        data?.output_text ||
+        data?.base_resp?.status_msg ||
+        "[MiniMax] 未返回可解析内容";
+
+      if (responseMode === "json" && typeof content !== "string") {
+        content = JSON.stringify(content, null, 2);
+      }
+
+      if (conversationMode === "multi") {
+        conversationStore.minimax = [...messages, { role: "assistant", content }];
+      } else {
+        conversationStore.minimax = [];
+      }
+      return content;
+    }
+  }
+};
+
+function renderModelList() {
+  const box = document.getElementById("modelList");
+  if (!box) {
+      console.warn("AiTest.html: Could not find 'modelList' DOM element. It might be too early.");
+      return;
+  }
+  
+  clearElement(box);
+  MODEL_REGISTRY.forEach(item => {
+    const node = document.createElement("label");
+    node.className = `model-card ${item.checked ? "active" : ""}`;
+    node.title = sanitizeText(item.desc);
+
+    const cb = document.createElement('input');
+    cb.className = 'model-check';
+    cb.type = 'checkbox';
+    cb.value = sanitizeText(item.key);
+    cb.checked = Boolean(item.checked);
+
+    const title = document.createElement('span');
+    title.className = 'title';
+    title.textContent = sanitizeText(item.name);
+
+    const provider = document.createElement('span');
+    provider.className = 'provider-pill';
+    provider.textContent = sanitizeText(item.provider);
+
+    node.append(cb, title, provider);
+    cb.addEventListener('change', (e) => {
+      node.classList.toggle('active', e.target.checked);
+      updateSelectedModelsText();
+    });
+    box.appendChild(node);
+  });
+  
+  updateSelectedModelsText();
+  syncWorkspaceStats();
+}
+
+function log(msg, type="info"){
+  const ts = new Date().toLocaleTimeString();
+  const prefix = type === "error" ? "[错误]" : type === "success" ? "[成功]" : type === "warn" ? "[警告]" : "[信息]";
+  const box = $("logBox");
+  box.textContent += `\n${ts} ${prefix} ${msg}`;
+  box.scrollTop = box.scrollHeight;
+}
+
+function setStatus(text){ $("statusText").textContent = "状态：" + text; }
+function setProgress(num){ $("progressBar").style.width = `${Math.max(0, Math.min(num,100))}%`; }
+
+function getSelectedModelKeys(){
+  return Array.from(document.querySelectorAll(".model-check:checked")).map(el => el.value);
+}
+function updateSelectedModelsText(){
+  const selected = getSelectedModelKeys().map(key => MODEL_REGISTRY.find(m => m.key === key)?.name || key);
+  $("selectedModelsText").textContent = "已选模型：" + (selected.length ? selected.join("、") : "无");
+  syncWorkspaceStats();
+}
+function updateFileStatus(){
+  const el = $("fileStatusText");
+  if (el) el.textContent = `附件：${parsedFiles.length} 个`;
+  syncWorkspaceStats();
+}
+
+function toggleAllModels(checkAll) {
+  document.querySelectorAll(".model-check").forEach(el => {
+    el.checked = checkAll;
+    // 触发 change 事件以更新样式和文本
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}
+
+function renderProviders(){
+  const box = $("providerList");
+  if (!box) return;
+  clearElement(box);
+  Object.entries(PROVIDERS).forEach(([key, item]) => {
+    const node = document.createElement("div");
+    node.className = "card";
+    const title = document.createElement('div');
+    title.className = 'title';
+    title.textContent = sanitizeText(item.label);
+
+    const base = document.createElement('div');
+    base.className = 'mini';
+    base.textContent = `Base URL: ${sanitizeText(item.baseUrl || (item.getBaseUrl ? item.getBaseUrl() : ""))}`;
+
+    const docs = document.createElement('div');
+    docs.className = 'mini';
+    docs.textContent = sanitizeText(item.docs);
+
+    node.append(title, base, docs);
+    box.appendChild(node);
+  });
+}
+
+function renderFileList(){
+  const box = $("fileList");
+  clearElement(box);
+  if (!parsedFiles.length) {
+    const empty = document.createElement('div');
+    empty.className = 'file-item';
+    const title = document.createElement('div');
+    title.className = 'title';
+    title.textContent = '暂无附件';
+    const mini = document.createElement('div');
+    mini.className = 'mini';
+    mini.textContent = '上传文件后，这里会显示文件解析状态。';
+    empty.append(title, mini);
+    box.appendChild(empty);
+    updateFileStatus();
+    return;
+  }
+  parsedFiles.forEach((f, idx) => {
+    const node = document.createElement("div");
+    node.className = "file-item";
+    const title = document.createElement('div');
+    title.className = 'title';
+    title.textContent = sanitizeText(f.name);
+
+    const kind = document.createElement('div');
+    kind.className = 'mini';
+    kind.textContent = `类型：${sanitizeText(f.kind || "")}`;
+
+    const status = document.createElement('div');
+    status.className = 'mini';
+    status.textContent = '状态：';
+    const statusSpan = document.createElement('span');
+    statusSpan.className = f.ok ? 'ok' : 'warn';
+    statusSpan.textContent = sanitizeText(f.status || '');
+    status.appendChild(statusSpan);
+
+    const length = document.createElement('div');
+    length.className = 'mini';
+    length.textContent = `文本长度：${f.text ? f.text.length : 0}`;
+
+    const actions = document.createElement('div');
+    actions.className = 'btns';
+    actions.style.marginTop = '8px';
+
+    const previewBtn = document.createElement('button');
+    previewBtn.className = 'btn-secondary';
+    previewBtn.type = 'button';
+    previewBtn.dataset.preview = String(idx);
+    previewBtn.textContent = '预览';
+
+    const insertBtn = document.createElement('button');
+    insertBtn.className = 'btn-secondary';
+    insertBtn.type = 'button';
+    insertBtn.dataset.insert = String(idx);
+    insertBtn.textContent = '插入输入框';
+
+    actions.append(previewBtn, insertBtn);
+    node.append(title, kind, status, length, actions);
+    box.appendChild(node);
+  });
+  updateFileStatus();
+}
+
+function escapeHtml(s){
+  return String(s || "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+}
+
+async function readTextFile(file){
+  return await file.text();
+}
+
+async function parseDocx(file){
+  const arrayBuffer = await file.arrayBuffer();
+  const result = await mammoth.extractRawText({ arrayBuffer });
+  return result.value || "";
+}
+
+async function parsePdf(file){
+  const arrayBuffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  if (pdf.numPages > FILE_LIMITS.maxPdfPages) {
+    throw new Error(`PDF 页数超过限制（最多 ${FILE_LIMITS.maxPdfPages} 页）`);
+  }
+  let out = "";
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    const strings = content.items.map(it => it.str);
+    out += `\n--- 第 ${i} 页 ---\n` + strings.join(" ") + "\n";
+  }
+  return out.trim();
+}
+
+async function parseExcel(file){
+  const arrayBuffer = await file.arrayBuffer();
+  const workbook = XLSX.read(arrayBuffer, { type: "array" });
+  let out = "";
+  workbook.SheetNames.forEach(name => {
+    const sheet = workbook.Sheets[name];
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false }).slice(0, FILE_LIMITS.maxExcelRowsPerSheet);
+    out += `\n--- 工作表 ${name} ---\n`;
+    rows.forEach(row => {
+      out += row.map(v => String(v ?? "")).join(" | ") + "\n";
+    });
+  });
+  return out.trim();
+}
+
+async function parseImage(file){
+  const url = URL.createObjectURL(file);
+  return { text: `[图片附件] 文件名：${file.name}\n类型：${file.type}\n大小：${file.size} 字节\n当前版本支持图片上传与预览，但未接入 OCR / 视觉理解。`, previewUrl: url };
+}
+
+function showPreview(index){
+  const f = parsedFiles[index];
+  if (!f) return;
+  const box = $("previewBox");
+  clearElement(box);
+
+  const title = document.createElement('div');
+  const strong = document.createElement('strong');
+  strong.textContent = sanitizeText(f.name);
+  title.appendChild(strong);
+
+  const status = document.createElement('div');
+  status.className = 'mini';
+  status.style.marginTop = '6px';
+  status.textContent = sanitizeText(f.status);
+
+  box.append(title, status);
+
+  if (f.previewUrl) {
+    const img = document.createElement('img');
+    img.className = 'img-preview';
+    img.src = f.previewUrl;
+    img.alt = sanitizeText(f.name);
+    box.appendChild(img);
+  }
+
+  const pre = document.createElement('pre');
+  pre.style.whiteSpace = 'pre-wrap';
+  pre.style.lineHeight = '1.7';
+  pre.style.marginTop = '12px';
+  pre.textContent = sanitizeText(f.text || '');
+  box.appendChild(pre);
+}
+
+function insertFileText(index){
+  const f = parsedFiles[index];
+  if (!f) return;
+  const current = $("userInput").value.trim();
+  $("userInput").value = (current ? current + "\n\n" : "") + f.text;
+  log(`已插入附件内容：${f.name}`, "success");
+}
+
+async function handleFiles(fileList){
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  if (parsedFiles.length + files.length > FILE_LIMITS.maxCount) {
+    showToast(`最多只能保留 ${FILE_LIMITS.maxCount} 个附件`, "error");
+    log(`附件数量超过限制，最多允许 ${FILE_LIMITS.maxCount} 个`, "warn");
+    return;
+  }
+
+  for (const file of files) {
+    const lower = file.name.toLowerCase();
+    let item = { name: file.name, kind: "", status: "", text: "", ok: false, previewUrl: "" };
+
+    try {
+      if (file.size > FILE_LIMITS.maxSizeBytes) {
+        throw new Error(`文件超过大小限制（最大 ${Math.round(FILE_LIMITS.maxSizeBytes / 1024 / 1024)}MB）`);
+      }
+      if (/\.(txt|md|json|html|xml|js|ts|css|yaml|yml|csv)$/i.test(lower)) {
+        item.kind = "文本";
+        item.text = await readTextFile(file);
+        item.status = "已读取文本内容";
+        item.ok = true
+      } else if (/\.docx$/i.test(lower)) {
+        item.kind = "Word";
+        item.text = await parseDocx(file);
+        item.status = item.text ? "Word 解析成功" : "Word 未提取到正文";
+        item.ok = true;
+      } else if (/\.pdf$/i.test(lower)) {
+        item.kind = "PDF";
+        item.text = await parsePdf(file);
+        item.status = item.text ? "PDF 文本提取成功" : "PDF 未提取到文本";
+        item.ok = true;
+      } else if (/\.(xlsx|xls)$/i.test(lower)) {
+        item.kind = "Excel";
+        item.text = await parseExcel(file);
+        item.status = item.text ? "Excel 读取成功" : "Excel 未提取到内容";
+        item.ok = true;
+      } else if (/\.(png|jpg|jpeg|webp|gif|bmp)$/i.test(lower)) {
+        item.kind = "图片";
+        const r = await parseImage(file);
+        item.text = r.text;
+        item.previewUrl = r.previewUrl;
+        item.status = "图片已上传并可预览";
+        item.ok = true;
+      } else {
+        item.kind = "未知";
+        item.status = "当前版本暂不支持该格式";
+        item.text = `[不支持的文件] ${file.name}`;
+        item.ok = false;
+      }
+
+      parsedFiles.push(item);
+      log(`附件处理完成：${file.name} - ${item.status}`, item.ok ? "success" : "warn");
+    } catch (err) {
+      item.status = "解析失败：" + err.message;
+      item.text = `[解析失败] ${file.name}\n${err.message}`;
+      item.ok = false;
+      parsedFiles.push(item);
+      log(`附件解析失败：${file.name} - ${err.message}`, "error");
+    }
+  }
+
+  renderFileList();
+  if (parsedFiles.length) {
+    document.getElementById('attachmentPanel').style.display = 'block';
+    showPreview(parsedFiles.length - 1);
+  }
+}
+
+function appendAllParsed(){
+  const combined = parsedFiles.map(f => `【附件：${f.name}】\n${f.text || ""}`).join("\n\n");
+  if (!combined.trim()) return;
+  const current = $("userInput").value.trim();
+  $("userInput").value = (current ? current + "\n\n" : "") + combined;
+  log("已把全部附件解析内容追加到输入框", "success");
+}
+function replaceWithParsed(){
+  const combined = parsedFiles.map(f => `【附件：${f.name}】\n${f.text || ""}`).join("\n\n");
+  $("userInput").value = combined;
+  log("已用全部附件解析内容覆盖输入框", "success");
+}
+function clearFiles(){
+  parsedFiles.forEach(f => {
+    if (f.previewUrl) URL.revokeObjectURL(f.previewUrl);
+  });
+  parsedFiles = [];
+  renderFileList();
+  $("previewBox").textContent = "上传附件后，这里显示预览。";
+  document.getElementById('attachmentPanel').style.display = 'none';
+  log("附件列表已清空", "success");
+}
+
+function saveConfig(){
+  const cfg = {
+    ai6800BaseUrl: window.globalAiConfig?.ai6800BaseUrl || "https://api.ai6800.com",
+    deepseekModel: window.globalAiConfig?.deepseekModel || "deepseek-chat",
+    minimaxModel: window.globalAiConfig?.minimaxModel || "MiniMax-M2.7",
+    minimaxGroupId: window.globalAiConfig?.minimaxGroupId || "",
+    minimaxRegion: window.globalAiConfig?.minimaxRegion || "intl",
+    
+    runMode: $("runMode").value,
+    temperature: $("temperature").value,
+    maxTokens: $("maxTokens").value,
+    systemPrompt: $("systemPrompt").value,
+    conversationMode: $("conversationMode").value,
+    responseMode: $("responseMode").value,
+    selectedModels: getSelectedModelKeys()
+  };
+  writeSafeLocalConfigCache(cfg);
+  log("配置已保存到本地", "success");
+}
+async function loadConfig(){
+  try {
+    const res = await fetch('/api/settings/ai_config', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('auth_token') } });
+    const globalCfg = await res.json() || {};
+    
+    const raw = localStorage.getItem("multi_ai_business_v6_config");
+    let localCfg = {};
+    if (raw) {
+      try { localCfg = JSON.parse(raw); } catch(e){}
+    }
+    
+    // 从 localStorage / globalCfg 读取配置到变量，供 provider.call 使用
+    // 注意：这里移除了相关 DOM 赋值逻辑，因为 input 元素已经删除了
+    window.globalAiConfig = {
+      ai6800Key: globalCfg.ai6800Key || window.globalAiConfig?.ai6800Key || "",
+      ai6800BaseUrl: globalCfg.ai6800BaseUrl || localCfg.ai6800BaseUrl || window.globalAiConfig?.ai6800BaseUrl || "https://api.ai6800.com",
+      deepseekKey: globalCfg.deepseekKey || window.globalAiConfig?.deepseekKey || "",
+      deepseekModel: globalCfg.deepseekModel || localCfg.deepseekModel || window.globalAiConfig?.deepseekModel || "deepseek-chat",
+      minimaxKey: globalCfg.minimaxKey || window.globalAiConfig?.minimaxKey || "",
+      minimaxModel: globalCfg.minimaxModel || localCfg.minimaxModel || window.globalAiConfig?.minimaxModel || "MiniMax-M2.7",
+      minimaxGroupId: globalCfg.minimaxGroupId || localCfg.minimaxGroupId || window.globalAiConfig?.minimaxGroupId || "",
+      minimaxRegion: globalCfg.minimaxRegion || localCfg.minimaxRegion || window.globalAiConfig?.minimaxRegion || "intl"
+    };
+
+    $("runMode").value = localCfg.runMode || "first";
+    $("temperature").value = localCfg.temperature || "0.7";
+    $("maxTokens").value = localCfg.maxTokens || "1200";
+    $("systemPrompt").value = localCfg.systemPrompt || "";
+    $("conversationMode").value = localCfg.conversationMode || "single";
+    $("responseMode").value = localCfg.responseMode || "text";
+
+    const selected = new Set(localCfg.selectedModels || []);
+    document.querySelectorAll(".model-check").forEach(el => {
+      el.checked = selected.has(el.value);
+    });
+    updateSelectedModelsText();
+    log("已读取配置（优先全局配置，未配置则使用本地）", "success");
+  } catch(err) {
+    log("读取配置失败：" + err.message, "error");
+  }
+}
+
+function validateTargetModelConfigs(targets) {
+  const issues = [];
+  const providers = new Set(
+    targets
+      .map((key) => MODEL_REGISTRY.find((m) => m.key === key)?.provider)
+      .filter(Boolean)
+  );
+
+  if (providers.has('deepseek') && !window.globalAiConfig?.deepseekKey) {
+    issues.push('DeepSeek API Key 未配置');
+  }
+  if (providers.has('minimax') && !window.globalAiConfig?.minimaxKey) {
+    issues.push('MiniMax API Key 未配置');
+  }
+  if (providers.has('ai6800')) {
+    if (!window.globalAiConfig?.ai6800Key) issues.push('全模型聚合 API Key 未配置');
+    if (!isValidHttpUrl(window.globalAiConfig?.ai6800BaseUrl || '')) issues.push('全模型聚合 Base URL 格式不正确');
+  }
+
+  return issues;
+}
+
+function createOutputCard(modelDef, modelKey) {
+  const card = document.createElement('div');
+  card.className = 'output-card is-pending';
+  card.dataset.state = 'pending';
+
+  const header = document.createElement('div');
+  header.className = 'output-card-header';
+
+  const title = document.createElement('span');
+  title.textContent = sanitizeText(modelDef?.name || modelKey);
+
+  const status = document.createElement('span');
+  status.className = 'output-status';
+  status.style.fontSize = '12px';
+  status.style.color = 'var(--muted)';
+  status.style.fontWeight = 'normal';
+  status.textContent = '等待中...';
+
+  const body = document.createElement('div');
+  body.className = 'output-card-body';
+  body.id = `out-${modelKey}`;
+
+  const actions = document.createElement('div');
+  actions.className = 'btns';
+  actions.style.marginTop = '8px';
+
+  const copyBtn = document.createElement('button');
+  copyBtn.className = 'btn-secondary';
+  copyBtn.type = 'button';
+  copyBtn.style.padding = '4px 8px';
+  copyBtn.style.fontSize = '12px';
+  copyBtn.dataset.copyOutputFor = body.id;
+  copyBtn.dataset.copyOutputLabel = sanitizeText(modelDef?.name || modelKey);
+  copyBtn.textContent = '复制';
+
+  header.append(title, status);
+  actions.appendChild(copyBtn);
+  card.append(header, body, actions);
+
+  return { card, body, status };
+}
+
+function setOutputCardState(outputCard, state, label) {
+  if (!outputCard?.card || !outputCard?.status) return;
+  const stateClasses = ['is-pending', 'is-running', 'is-success', 'is-failed', 'is-aborted'];
+  outputCard.card.classList.remove(...stateClasses);
+  outputCard.status.classList.remove(...stateClasses);
+
+  const cssClass = state === 'running'
+    ? 'is-running'
+    : state === 'success'
+      ? 'is-success'
+      : state === 'failed'
+        ? 'is-failed'
+        : state === 'aborted'
+          ? 'is-aborted'
+          : 'is-pending';
+
+  outputCard.card.classList.add(cssClass);
+  outputCard.card.dataset.state = state;
+  outputCard.status.classList.add(cssClass);
+  outputCard.status.textContent = sanitizeText(label);
+  updateResultSummary();
+}
+
+function updateOutputPanelAppearance() {
+  const container = $("outputsContainer");
+  if (!container) return;
+  if (!container.children.length) {
+    setEmptyState(container, "勾选上方模型，点击生成后，结果将分别展示在这里。");
+  }
+  updateResultSummary();
+}
+
+async function runTask(){
+  try {
+    const selectedKeys = getSelectedModelKeys();
+    if (!selectedKeys.length) {
+      showToast("请至少勾选一个模型", "error");
+      log("未勾选模型，无法开始生成", "warn");
+      return;
+    }
+
+    const userInput = $("userInput").value.trim();
+    if (!userInput) {
+      showToast("请输入内容，或先把附件解析结果插入输入框", "error");
+      log("输入框为空，无法开始生成", "warn");
+      return;
+    }
+
+    const systemPrompt = $("systemPrompt").value.trim();
+    const runMode = $("runMode").value;
+    const responseMode = $("responseMode").value;
+    const conversationMode = $("conversationMode").value;
+    const maxTokens = Number($("maxTokens").value || 2000);
+    const temperature = Number($("temperature").value || 0.7);
+    const targets = runMode === "first" ? [selectedKeys[0]] : selectedKeys;
+    const configIssues = validateTargetModelConfigs(targets);
+    if (configIssues.length) {
+      showToast(configIssues[0], "error");
+      configIssues.forEach((issue) => log(issue, "warn"));
+      return;
+    }
+
+    abortController = new AbortController();
+    $("runBtn").disabled = true;
+    const container = $("outputsContainer");
+    clearElement(container);
+    $("logBox").textContent = "[系统] 开始并发执行任务...";
+    setStatus("准备中...");
+    setProgress(5);
+    
+    // 为每个选中的模型创建对应的输出卡片
+    const outputElements = {};
+    targets.forEach(modelKey => {
+      const modelDef = MODEL_REGISTRY.find(m => m.key === modelKey);
+      const outputCard = createOutputCard(modelDef, modelKey);
+      container.appendChild(outputCard.card);
+      outputElements[modelKey] = outputCard;
+    });
+    updateOutputPanelAppearance();
+
+    let completedCount = 0;
+    
+    // 并发执行所有模型请求
+    const promises = targets.map(async (modelKey) => {
+      const modelDef = MODEL_REGISTRY.find(m => m.key === modelKey);
+      const provider = PROVIDERS[modelDef.provider];
+      const outBox = outputElements[modelKey].body;
+      
+      try {
+        setOutputCardState(outputElements[modelKey], 'running', '生成中...');
+        log(`开始调用 ${modelDef.name}`);
+
+        const result = await provider.call({
+          modelKey,
+          systemPrompt,
+          userInput,
+          maxTokens,
+          temperature,
+          responseMode,
+          conversationMode,
+          signal: abortController.signal
+        });
+
+        outBox.textContent = result;
+        setOutputCardState(outputElements[modelKey], 'success', '已完成');
+        log(`${modelDef.name} 执行完成`, "success");
+        saveAiLog(modelDef.name, userInput, result);
+      } catch (err) {
+        if (err.name === "AbortError") {
+          setOutputCardState(outputElements[modelKey], 'aborted', '已中止');
+        } else {
+          setOutputCardState(outputElements[modelKey], 'failed', '执行失败');
+          outBox.textContent = `执行失败：\n${err.message || String(err)}`;
+          log(`${modelDef.name} 失败: ${err.message}`, "error");
+        }
+      } finally {
+        completedCount++;
+        setProgress(Math.round((completedCount / targets.length) * 100));
+      }
+    });
+
+    await Promise.all(promises);
+
+    setStatus("处理完成");
+    setProgress(100);
+    log("全部并发任务完成", "success");
+  } catch(err) {
+    if (err.name === "AbortError") {
+      setStatus("已中止");
+      log("任务已被手动中止", "warn");
+    } else {
+      setStatus("执行失败");
+      log(err.message || String(err), "error");
+      showToast("执行过程中有错误，请查看日志。", "error");
+    }
+  } finally {
+    $("runBtn").disabled = false;
+    abortController = null;
+  }
+}
+
+function stopTask(){
+  if (abortController) abortController.abort();
+  else log("当前没有运行中的任务", "warn");
+}
+function clearAll(){
+  $("systemPrompt").value = "";
+  $("userInput").value = "";
+  setEmptyState($("outputsContainer"), "勾选上方模型，点击生成后，结果将分别展示在这里。");
+  $("logBox").textContent = "[系统] 已清空，等待操作...";
+  setProgress(0);
+  setStatus("等待开始");
+}
+function copyOutput(){
+  const el = $("outputsContainer");
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent || "").then(() => log("结果已复制", "success"));
+}
+function downloadFile(filename, content, mime){
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 500);
+}
+function exportTxt(){ 
+  const el = $("outputsContainer");
+  if (!el) return;
+  downloadFile("ai_output.txt", el.textContent || "", "text/plain;charset=utf-8"); 
+}
+function exportHtml(){
+  const el = $("outputsContainer");
+  if (!el) return;
+  const html = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>AI Output</title></head><body style="font-family:Arial,'Microsoft YaHei',sans-serif;padding:24px;line-height:1.8;white-space:pre-wrap;">${escapeHtml(el.textContent || "")}
+</body></html>`;
+  downloadFile("ai_output.html", html, "text/html;charset=utf-8");
+}
+
+function bindUploadEvents(){
+  $("fileInput").addEventListener("change", e => handleFiles(e.target.files));
+
+  const drop = $("dropZone");
+  ["dragenter","dragover"].forEach(evt => drop.addEventListener(evt, e => {
+    e.preventDefault(); e.stopPropagation(); drop.classList.add("drag");
+  }));
+  ["dragleave","drop"].forEach(evt => drop.addEventListener(evt, e => {
+    e.preventDefault(); e.stopPropagation(); drop.classList.remove("drag");
+  }));
+  drop.addEventListener("drop", e => {
+    const files = e.dataTransfer.files;
+    handleFiles(files);
+  });
+}
+
+function bindEvents(){
+  const btn = (id, fn) => { const el = $(id); if(el) el.addEventListener("click", fn); };
+  
+  btn("logoHome", () => { location.href = '/'; });
+  btn("runBtn", () => { log("点击了开始生成按钮"); runTask(); });
+  btn("stopBtn", stopTask);
+  btn("clearBtn", clearAll);
+  btn("selectAllModelsBtn", () => toggleAllModels(true));
+  btn("clearAllModelsBtn", () => toggleAllModels(false));
+  btn("importBlogBtn", openImportBlogModal);
+  btn("closeImportBlogBtn", closeImportBlogModal);
+  btn("saveImportBlogBtn", saveToBlog);
+  btn("refreshAiLogBtn", loadAiLogs);
+  btn("copyOutputBtn", copyOutput);
+  btn("exportTxtBtn", exportTxt);
+  btn("exportHtmlBtn", exportHtml);
+  btn("saveConfigBtn", saveConfig);
+  btn("loadConfigBtn", loadConfig);
+  btn("appendParsedBtn", appendAllParsed);
+  btn("replaceParsedBtn", replaceWithParsed);
+  btn("clearFilesBtn", clearFiles);
+  btn("toggleRuntimePanelBtn", () => {
+    const panel = document.getElementById('runtimePanel');
+    setRuntimePanelCollapsed(!panel?.classList.contains('log-panel-collapsed'));
+  });
+
+  $("aiLogMonth")?.addEventListener("change", loadAiLogs);
+  $("richTextColor")?.addEventListener("change", (e) => execRichCommand('foreColor', e.target.value));
+  $("richBgColor")?.addEventListener("change", (e) => execRichCommand('hiliteColor', e.target.value));
+  $("edContentImportBlog")?.addEventListener("paste", (e) => {
+    e.preventDefault();
+    const text = e.clipboardData?.getData('text/plain') || '';
+    execRichCommand('insertText', text);
+  });
+
+  document.addEventListener("change", e => {
+    if (e.target.classList.contains("model-check")) {
+      updateSelectedModelsText();
+      const card = e.target.closest('.model-card');
+      if (card) {
+        if (e.target.checked) card.classList.add('active');
+        else card.classList.remove('active');
+      }
+    }
+    if (e.target.id === "minimaxRegion") renderProviders();
+  });
+
+  document.addEventListener("click", e => {
+    const richBtn = e.target.closest("[data-rich-cmd]");
+    if (richBtn) {
+      execRichCommand(richBtn.dataset.richCmd, richBtn.dataset.richValue || null);
+      return;
+    }
+
+    const p = e.target.getAttribute("data-preview");
+    if (p !== null) showPreview(Number(p));
+
+    const ins = e.target.getAttribute("data-insert");
+    if (ins !== null) insertFileText(Number(ins));
+
+    const copyOutputBtn = e.target.closest("[data-copy-output-for]");
+    if (copyOutputBtn) {
+      const source = document.getElementById(copyOutputBtn.dataset.copyOutputFor || '');
+      navigator.clipboard.writeText(source?.textContent || '').then(() => {
+        log(`${copyOutputBtn.dataset.copyOutputLabel || '结果'} 结果已复制`, "success");
+      });
+    }
+  });
+
+  bindUploadEvents();
+}
+
+async function loadGlobalAiConfig() {
+    try {
+        const token = localStorage.getItem('auth_token') || '';
+        const res = await fetch('/api/settings/ai_config', { headers: { 'Authorization': `Bearer ${token}` } });
+        if (res.ok) {
+            let data = await res.json();
+            if (data) {
+                // If it was previously saved with {value: "{...}"}, handle it
+                if (data.value && typeof data.value === 'string') {
+                    try { window.globalAiConfig = JSON.parse(data.value); } catch(e) {}
+                } else {
+                    window.globalAiConfig = data;
+                }
+            }
+        }
+    } catch(e) {
+        console.warn('Failed to load API config, trying localStorage', e);
+    }
+
+    if (!window.globalAiConfig || Object.keys(window.globalAiConfig).length === 0) {
+        const stored = localStorage.getItem('zrh_ai_config');
+        if (stored) {
+            try { window.globalAiConfig = JSON.parse(stored); } catch(e) {}
+        }
+    }
+    
+    // Normalize nested properties to flat properties to support old AiTest code
+    if (window.globalAiConfig) {
+        if (!window.globalAiConfig.ai6800Key && window.globalAiConfig.gpt2?.key) window.globalAiConfig.ai6800Key = window.globalAiConfig.gpt2.key;
+        if (!window.globalAiConfig.ai6800BaseUrl && window.globalAiConfig.gpt2?.url) window.globalAiConfig.ai6800BaseUrl = window.globalAiConfig.gpt2.url;
+        if (!window.globalAiConfig.deepseekKey && window.globalAiConfig.deepseek?.key) window.globalAiConfig.deepseekKey = window.globalAiConfig.deepseek.key;
+        if (!window.globalAiConfig.deepseekModel && window.globalAiConfig.deepseek?.model) window.globalAiConfig.deepseekModel = window.globalAiConfig.deepseek.model;
+        if (!window.globalAiConfig.minimaxKey && window.globalAiConfig.minimax?.key) window.globalAiConfig.minimaxKey = window.globalAiConfig.minimax.key;
+        if (!window.globalAiConfig.minimaxModel && window.globalAiConfig.minimax?.model) window.globalAiConfig.minimaxModel = window.globalAiConfig.minimax.model;
+        if (!window.globalAiConfig.minimaxGroupId && window.globalAiConfig.minimax?.group) window.globalAiConfig.minimaxGroupId = window.globalAiConfig.minimax.group;
+        if (!window.globalAiConfig.minimaxRegion && window.globalAiConfig.minimax?.region) window.globalAiConfig.minimaxRegion = window.globalAiConfig.minimax.region.includes('intl') ? 'intl' : 'cn';
+    }
+}
+
+// Initialization
+window.addEventListener('DOMContentLoaded', async () => {
+    // Check elements
+    const ml = document.getElementById("modelList");
+    if (ml) setEmptyState(ml, '正在加载模型列表...');
+
+    try {
+        await loadGlobalAiConfig();
+    } catch(e) {
+        console.error("Error loading config:", e);
+    }
+    
+    try {
+        await loadGlobalModels();
+    } catch(e) {
+        console.error("Error loading models:", e);
+        // Ensure renderModelList is called even on failure so fallback is displayed
+        renderModelList();
+    }
+
+    renderProviders();
+    renderFileList();
+    bindEvents();
+    initRuntimePanelState();
+    updateSelectedModelsText();
+    updateFileStatus();
+    updateOutputPanelAppearance();
+    syncWorkspaceStats();
+    setStatus("等待开始");
+    setProgress(0);
+    
+    // 设置默认月份为当前月份，并加载日志
+    const now = new Date();
+    const monthStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    const monthInput = document.getElementById("aiLogMonth");
+    if(monthInput) monthInput.value = monthStr;
+    loadAiLogs();
+});
+
+// -----------------------------------------
+// 加载与渲染 AI 对话日志
+// -----------------------------------------
+async function loadAiLogs() {
+  const container = $("aiLogContainer");
+  if (!container) return;
+
+  const monthVal = $("aiLogMonth")?.value; // "YYYY-MM"
+  let url = '/api/ai/logs?limit=30';
+  
+  if (monthVal) {
+    const [year, month] = monthVal.split('-');
+    const startDate = new Date(year, month - 1, 1).getTime();
+    const endDate = new Date(year, month, 0, 23, 59, 59, 999).getTime();
+    url += `&startDate=${startDate}&endDate=${endDate}`;
+  }
+
+  try {
+    const res = await fetch(url, {
+      headers: { 'Authorization': 'Bearer ' + localStorage.getItem('auth_token') }
+    });
+    if (!res.ok) throw new Error("加载日志失败");
+    const logs = await res.json();
+    
+    if (!logs || logs.length === 0) {
+      setEmptyState(container, '暂无对话日志');
+      return;
+    }
+    clearElement(container);
+    logs.forEach((logItem) => {
+      const timeStr = new Date(logItem.timestamp).toLocaleString('zh-CN', {
+        year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'
+      }).replace(/\//g,'-');
+
+      const card = document.createElement('div');
+      card.style.background = '#fff';
+      card.style.border = '1px solid var(--line2)';
+      card.style.borderRadius = '8px';
+      card.style.padding = '12px';
+
+      const header = document.createElement('div');
+      header.style.display = 'flex';
+      header.style.justifyContent = 'space-between';
+      header.style.alignItems = 'center';
+      header.style.marginBottom = '8px';
+      header.style.borderBottom = '1px dashed var(--line)';
+      header.style.paddingBottom = '8px';
+
+      const model = document.createElement('div');
+      model.style.fontSize = '0.85rem';
+      model.style.color = 'var(--primary)';
+      model.style.fontWeight = '600';
+      model.textContent = `[${sanitizeText(logItem.model)}]`;
+
+      const time = document.createElement('div');
+      time.style.fontSize = '0.8rem';
+      time.style.color = 'var(--muted)';
+      time.textContent = timeStr;
+      header.append(model, time);
+
+      const buildSection = (labelText, labelColor, text, copySuccess) => {
+        const section = document.createElement('div');
+        section.style.fontSize = '0.9rem';
+        section.style.marginBottom = labelText === '提问：' ? '8px' : '0';
+
+        const row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.justifyContent = 'space-between';
+        row.style.alignItems = 'center';
+
+        const label = document.createElement('strong');
+        label.style.color = labelColor;
+        label.textContent = labelText;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.textContent = '复制';
+        copyBtn.style.border = 'none';
+        copyBtn.style.background = '#dcfce7';
+        copyBtn.style.color = '#059669';
+        copyBtn.style.padding = '2px 8px';
+        copyBtn.style.borderRadius = '4px';
+        copyBtn.style.fontSize = '12px';
+        copyBtn.style.cursor = 'pointer';
+        copyBtn.style.transition = 'all 0.2s';
+        copyBtn.addEventListener('mouseenter', () => { copyBtn.style.background = '#bbf7d0'; });
+        copyBtn.addEventListener('mouseleave', () => { copyBtn.style.background = '#dcfce7'; });
+        copyBtn.addEventListener('click', () => {
+          navigator.clipboard.writeText(sanitizeText(text)).then(() => showToast(copySuccess));
+        });
+
+        const content = document.createElement('div');
+        content.style.color = 'var(--t2)';
+        content.style.marginTop = '4px';
+        content.style.whiteSpace = 'pre-wrap';
+        content.style.wordBreak = 'break-all';
+        content.textContent = sanitizeText(text);
+
+        row.append(label, copyBtn);
+        section.append(row, content);
+        return section;
+      };
+
+      card.append(
+        header,
+        buildSection('提问：', 'var(--t1)', logItem.prompt, '提问已复制'),
+        buildSection('回答：', '#10b981', logItem.response, '回答已复制')
+      );
+      container.appendChild(card);
+    });
+  } catch (err) {
+    clearElement(container);
+    const error = document.createElement('div');
+    error.style.color = '#ef4444';
+    error.style.fontSize = '0.8rem';
+    error.style.padding = '10px 0';
+    error.textContent = `加载失败: ${sanitizeText(err.message)}`;
+    container.appendChild(error);
+  }
+}
+
+// -----------------------------------------
+// 保存 AI 对话日志到数据库
+// -----------------------------------------
+function saveAiLog(modelName, prompt, response) {
+  const user = localStorage.getItem('auth_user') || '未知用户';
+  fetch('/api/ai/logs', {
+    method: 'POST',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')
+    },
+    body: JSON.stringify({
+      username: user,
+      model: modelName,
+      prompt: prompt,
+      response: response
+    })
+  }).then(res => res.json())
+    .then(data => {
+      if(data.success) {
+        loadAiLogs(); // 保存成功后刷新日志列表
+      }
+    })
+    .catch(err => console.error("保存对话日志失败:", err));
+}
+
+// Ensure escapeHtml is defined at the global scope for the logs to use
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+init();
+</script>
+
+<script>
+function logout() {
+  localStorage.removeItem('auth_token');
+  localStorage.removeItem('auth_user');
+  localStorage.removeItem('auth_role');
+  localStorage.removeItem('auth_permissions');
+  location.href = 'login.html';
+}
+</script>
+<script src="utils.js"></script>
+<script src="/nav-auth.js?v=1781600000000"></script>
+</body>
+</html>

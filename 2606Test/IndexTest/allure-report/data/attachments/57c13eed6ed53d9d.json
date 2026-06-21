@@ -1,0 +1,127 @@
+{
+  "suite": "UI",
+  "account": "普通用户",
+  "role": "user",
+  "target": "390x844",
+  "expected": "no horizontal overflow",
+  "actual": "overflow=true; scrollWidth=965; innerWidth=390",
+  "message": "",
+  "data": {
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "bodyScrollWidth": 965,
+    "horizontalOverflow": true,
+    "cardCount": 40,
+    "columns": 1,
+    "overflowCandidates": [
+      {
+        "tag": "div",
+        "id": "commonNavArea",
+        "className": "nav-area",
+        "x": 170,
+        "width": 375,
+        "right": 545,
+        "text": "首页\n视图 ▼\n媒体 ▼\n内容 ▼\nzrh006 ▼"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "className": "dropdown",
+        "x": 385,
+        "width": 66,
+        "right": 451,
+        "text": "内容 ▼"
+      },
+      {
+        "tag": "button",
+        "id": "",
+        "className": "nb",
+        "x": 385,
+        "width": 66,
+        "right": 451,
+        "text": "内容 ▼"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "className": "dropdown",
+        "x": 461,
+        "width": 84,
+        "right": 545,
+        "text": "zrh006 ▼"
+      },
+      {
+        "tag": "button",
+        "id": "usernameDisplay",
+        "className": "nb",
+        "x": 461,
+        "width": 84,
+        "right": 545,
+        "text": "zrh006 ▼"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "className": "hd-right",
+        "x": 561,
+        "width": 403,
+        "right": 965,
+        "text": "大\n中\n小\n密\n超密\n时间轴\n列表\n🔍\n退出"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "className": "view-switch",
+        "x": 561,
+        "width": 77,
+        "right": 638,
+        "text": "大\n中\n小\n密\n超密\n时间轴\n列表"
+      },
+      {
+        "tag": "select",
+        "id": "viewSwitch",
+        "className": "",
+        "x": 561,
+        "width": 77,
+        "right": 638,
+        "text": "大\n中\n小\n密\n超密\n时间轴\n列表"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "className": "sb",
+        "x": 660,
+        "width": 240,
+        "right": 900,
+        "text": "🔍"
+      },
+      {
+        "tag": "input",
+        "id": "si",
+        "className": "si",
+        "x": 660,
+        "width": 240,
+        "right": 900,
+        "text": ""
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "className": "sic",
+        "x": 873,
+        "width": 18,
+        "right": 890,
+        "text": "🔍"
+      },
+      {
+        "tag": "button",
+        "id": "editBtn",
+        "className": "edit-toggle show active",
+        "x": 910,
+        "width": 54,
+        "right": 965,
+        "text": "退出"
+      }
+    ]
+  }
+}

@@ -1,0 +1,798 @@
+﻿﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script>
+    // 采用 Local-First + 后端静默同步 架构 (类似 News.html)
+    const urlParams = new URLSearchParams(window.location.search);
+    const scheduleMode = urlParams.get('mode') || 'personal';
+    const scheduleToken = localStorage.getItem('auth_token') || 'anonymous';
+    const scheduleUsername = (localStorage.getItem('auth_user') || '').trim() || 'anonymous';
+    const LEGACY_SCHEDULE_STORAGE_KEY = scheduleMode === 'shared' ? 'ZRH_SCHEDULE_SHARED' : `ZRH_SCHEDULE_PERSONAL_${scheduleToken}`;
+    const SCHEDULE_STORAGE_KEY = scheduleMode === 'shared' ? 'ZRH_SCHEDULE_SHARED' : `ZRH_SCHEDULE_PERSONAL_${scheduleUsername}`;
+    const SCHEDULE_BOOTSTRAP_DISABLED_KEY = scheduleMode === 'shared' ? 'ZRH_SCHEDULE_SKIP_BOOTSTRAP_SHARED' : `ZRH_SCHEDULE_SKIP_BOOTSTRAP_${scheduleUsername}`;
+    const SCHEDULE_SERVER_VERSION_KEY = scheduleMode === 'shared' ? 'ZRH_SCHEDULE_SERVER_VERSION_SHARED' : `ZRH_SCHEDULE_SERVER_VERSION_${scheduleUsername}`;
+
+    let scheduleData = JSON.parse(localStorage.getItem(SCHEDULE_STORAGE_KEY) || localStorage.getItem(LEGACY_SCHEDULE_STORAGE_KEY) || '{}');
+    let scheduleServerVersion = Number(localStorage.getItem(SCHEDULE_SERVER_VERSION_KEY) || 0);
+    let scheduleSyncTimeout = null;
+    let scheduleConflictPromptOpen = false;
+    if (SCHEDULE_STORAGE_KEY !== LEGACY_SCHEDULE_STORAGE_KEY && !localStorage.getItem(SCHEDULE_STORAGE_KEY) && localStorage.getItem(LEGACY_SCHEDULE_STORAGE_KEY)) {
+        localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+    }
+
+    function rerenderScheduleView() {
+        if (typeof render === 'function') render();
+        if (typeof renderYearNotes === 'function') renderYearNotes();
+        if (typeof renderStats === 'function') renderStats();
+        if (typeof renderFields === 'function') renderFields();
+    }
+
+    function notifyParentSyncStatus(status, message = '', meta = {}) {
+        try {
+            if (window.parent && window.parent !== window && typeof window.parent.notifyScheduleSyncState === 'function') {
+                window.parent.notifyScheduleSyncState(status, message, Object.assign({
+                    mode: scheduleMode,
+                    source: window.location.pathname.split('/').pop()
+                }, meta));
+            }
+        } catch (e) {
+            console.warn('通知父级同步状态失败', e);
+        }
+    }
+
+    function setScheduleServerVersion(nextVersion) {
+        const normalized = Number(nextVersion || 0);
+        scheduleServerVersion = normalized;
+        if (normalized > 0) {
+            localStorage.setItem(SCHEDULE_SERVER_VERSION_KEY, String(normalized));
+        } else {
+            localStorage.removeItem(SCHEDULE_SERVER_VERSION_KEY);
+        }
+        return scheduleServerVersion;
+    }
+    function parseScheduleJsonValue(rawValue, fallback = {}) {
+        if (typeof rawValue !== 'string' || !rawValue) return fallback;
+        try {
+            const parsed = JSON.parse(rawValue);
+            return parsed && typeof parsed === 'object' ? parsed : fallback;
+        } catch (err) {
+            return fallback;
+        }
+    }
+
+    function formatConflictTime(timestamp) {
+        const value = Number(timestamp || 0);
+        if (!value) return '未知';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '未知';
+        const yyyy = date.getFullYear();
+        const mm = String(date.getMonth() + 1).padStart(2, '0');
+        const dd = String(date.getDate()).padStart(2, '0');
+        const hh = String(date.getHours()).padStart(2, '0');
+        const mi = String(date.getMinutes()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
+    }
+
+    function summarizeScheduleSnapshot(snapshot) {
+        const safeSnapshot = snapshot && typeof snapshot === 'object' ? snapshot : {};
+        const dayEntries = parseScheduleJsonValue(safeSnapshot['ZRH_MONTH_CAL_V4'], {});
+        const entryDates = Object.keys(dayEntries).filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date) && String(dayEntries[date] || '').trim());
+        const recentDates = entryDates.sort().reverse().slice(0, 3);
+        const noteMonths = Object.keys(safeSnapshot).filter((key) => key.startsWith('ZRH_MONTH_NOTE_') && String(safeSnapshot[key] || '').trim()).length;
+        const statsMonths = Object.keys(safeSnapshot).filter((key) => {
+            if (!key.startsWith('ZRH_MONTH_CAL_STATS_')) return false;
+            const stats = parseScheduleJsonValue(safeSnapshot[key], []);
+            return Array.isArray(stats) && stats.length > 0;
+        }).length;
+        const planYears = Object.keys(safeSnapshot).filter((key) => {
+            if (!key.startsWith('ZRH_YEAR_TARGETS_')) return false;
+            const targets = parseScheduleJsonValue(safeSnapshot[key], {});
+            return targets && typeof targets === 'object' && Object.keys(targets).length > 0;
+        }).length;
+        const recentPreview = recentDates.map((date) => {
+            const text = String(dayEntries[date] || '').replace(/\s+/g, ' ').trim().slice(0, 18);
+            return `${date} ${text || '(空)'}`;
+        });
+        return {
+            modifiedAt: Number(safeSnapshot['ZRH_LAST_MODIFIED'] || 0),
+            dayCount: entryDates.length,
+            noteMonths,
+            statsMonths,
+            planYears,
+            recentPreview
+        };
+    }
+
+    function buildConflictSummary(label, snapshot) {
+        const summary = summarizeScheduleSnapshot(snapshot);
+        const lines = [
+            `${label}：最近修改 ${formatConflictTime(summary.modifiedAt)}`,
+            `${label}：日程 ${summary.dayCount} 天，备注 ${summary.noteMonths} 月，统计 ${summary.statsMonths} 月，年计划 ${summary.planYears} 年`
+        ];
+        if (summary.recentPreview.length) {
+            lines.push(`${label}：最近内容 ${summary.recentPreview.join('；')}`);
+        }
+        return lines.join('\n');
+    }
+
+    async function fetchScheduleSnapshotForConflict() {
+        const res = await fetch(`/api/schedule?mode=${scheduleMode}`, { headers: { 'Authorization': `Bearer ${scheduleToken}` } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json().catch(() => ({}));
+        setScheduleServerVersion(json?.version || scheduleServerVersion || 0);
+        return json?.success && json?.data ? JSON.parse(json.data) : {};
+    }
+
+    async function applyLatestScheduleFromServer(message = '已加载云端最新版本') {
+        const res = await fetch(`/api/schedule?mode=${scheduleMode}`, { headers: { 'Authorization': `Bearer ${scheduleToken}` } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        setScheduleServerVersion(json?.version || 0);
+        scheduleData = json.success && json.data ? JSON.parse(json.data) : {};
+        localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+        rerenderScheduleView();
+        notifyParentSyncStatus('synced', message, { version: scheduleServerVersion });
+    }
+
+    async function overwriteScheduleFromLocal(message = '已保留本地修改并覆盖云端') {
+        if (scheduleSyncTimeout) clearTimeout(scheduleSyncTimeout);
+        scheduleData['ZRH_LAST_MODIFIED'] = Date.now();
+        localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+        notifyParentSyncStatus('syncing', '正在保留本地修改并覆盖云端');
+
+        const latestRes = await fetch(`/api/schedule?mode=${scheduleMode}`, { headers: { 'Authorization': `Bearer ${scheduleToken}` } });
+        if (!latestRes.ok) throw new Error(`HTTP ${latestRes.status}`);
+        const latestJson = await latestRes.json().catch(() => ({}));
+        setScheduleServerVersion(latestJson?.version || 0);
+
+        const res = await fetch(`/api/schedule?mode=${scheduleMode}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${scheduleToken}`,
+                'X-Schedule-Version': String(scheduleServerVersion || 0)
+            },
+            body: JSON.stringify(scheduleData)
+        });
+        const json = await res.json().catch(() => null);
+        if (res.status === 409 || json?.code === 'SCHEDULE_CONFLICT') {
+            setScheduleServerVersion(json?.serverVersion || scheduleServerVersion || 0);
+            throw new Error(json?.message || '云端版本再次变化，请重试');
+        }
+        if (!res.ok || !json?.success) {
+            throw new Error(json?.message || `HTTP ${res.status}`);
+        }
+        setScheduleServerVersion(json?.version || scheduleServerVersion || 0);
+        notifyParentSyncStatus('synced', message, { version: scheduleServerVersion });
+    }
+    async function promptScheduleConflict(message, serverVersion, serverSnapshot = null) {
+        setScheduleServerVersion(serverVersion || scheduleServerVersion || 0);
+        notifyParentSyncStatus('conflict', message || '云端数据已更新，请先刷新最新内容', { version: scheduleServerVersion });
+        if (scheduleConflictPromptOpen) return;
+        scheduleConflictPromptOpen = true;
+        const done = () => { scheduleConflictPromptOpen = false; };
+        let latestServerSnapshot = serverSnapshot;
+        if (!latestServerSnapshot) {
+            try {
+                latestServerSnapshot = await fetchScheduleSnapshotForConflict();
+            } catch (err) {
+                console.warn('加载冲突摘要失败:', err);
+            }
+        }
+        const headerText = scheduleMode === 'shared'
+            ? '共享日程刚刚被其他人更新。为避免互相覆盖，当前修改已暂停同步。'
+            : '这份个人日程已在其他设备更新。为避免覆盖，当前修改已暂停同步。';
+        const conflictMessage = [
+            headerText,
+            '',
+            buildConflictSummary('本地', scheduleData),
+            buildConflictSummary('云端', latestServerSnapshot),
+            '',
+            '点击「加载云端」：放弃当前未同步修改，加载云端最新版本。',
+            '点击「保留本地」：用当前本地内容覆盖云端。'
+        ].join('\n');
+        if (window.parent && typeof window.parent.showConfirm === 'function') {
+            window.parent.showConfirm('检测到云端更新', conflictMessage, async () => {
+                try {
+                    notifyParentSyncStatus('syncing', '正在加载云端最新版本');
+                    await applyLatestScheduleFromServer('已加载云端最新版本');
+                } catch (err) {
+                    console.error('加载云端最新版本失败:', err);
+                    notifyParentSyncStatus('error', '加载云端最新版本失败');
+                } finally {
+                    done();
+                }
+            }, async () => {
+                try {
+                    await overwriteScheduleFromLocal();
+                } catch (err) {
+                    console.error('保留本地修改失败:', err);
+                    notifyParentSyncStatus('error', '保留本地修改失败，请稍后重试');
+                } finally {
+                    done();
+                }
+            }, {
+                cancelText: '保留本地',
+                confirmText: '加载云端'
+            });
+        } else {
+            done();
+        }
+    }
+
+    // 只有管理员 (zrh) 才能把老旧裸键数据继承过来，其他用户是全新白板
+    function migrateRootKeysForAdmin() {
+        const role = localStorage.getItem('auth_role');
+        const user = localStorage.getItem('auth_user');
+        if (scheduleMode === 'personal' && (role === 'admin' || user === 'zrh')) {
+            let migrated = false;
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('ZRH_') && !key.startsWith('PERSONAL_') && !key.startsWith('SHARED_') && !key.startsWith('ZRH_SCHEDULE_')) {
+                    if (!scheduleData[key]) {
+                        scheduleData[key] = localStorage.getItem(key);
+                        migrated = true;
+                    }
+                }
+            }
+            if (migrated) {
+                scheduleData['ZRH_LAST_MODIFIED'] = Date.now();
+                localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+            }
+        }
+    }
+    migrateRootKeysForAdmin();
+
+    async function fetchScheduleFromServer() {
+        try {
+            notifyParentSyncStatus('syncing', '正在加载云端数据');
+            const res = await fetch(`/api/schedule?mode=${scheduleMode}`, { headers: { 'Authorization': `Bearer ${scheduleToken}` } });
+            if (!res.ok) {
+                notifyParentSyncStatus('error', `云端加载失败 (${res.status})`);
+                return;
+            }
+            const json = await res.json();
+            const previousServerVersion = Number(localStorage.getItem(SCHEDULE_SERVER_VERSION_KEY) || 0);
+            const serverVersion = Number(json?.version || 0);
+            setScheduleServerVersion(serverVersion);
+            if (json.success && json.data && json.data !== '{}') {
+                const serverData = JSON.parse(json.data);
+                const serverModified = parseInt(serverData['ZRH_LAST_MODIFIED'] || '0', 10);
+                const localModified = parseInt(scheduleData['ZRH_LAST_MODIFIED'] || '0', 10);
+                const serverAdvanced = serverVersion > previousServerVersion;
+                if (serverAdvanced && localModified > serverModified && Object.keys(scheduleData).length > 0) {
+                    promptScheduleConflict('云端版本已变化，请先确认是否加载最新内容', serverVersion, serverData);
+                    return;
+                }
+                if (serverModified > localModified || (serverAdvanced && serverModified === localModified)) {
+                    scheduleData = serverData;
+                    localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+                    rerenderScheduleView();
+                } else if (localModified > serverModified && Object.keys(scheduleData).length > 0) {
+                    saveScheduleToServer({ silentPending: true });
+                    return;
+                }
+            }
+            notifyParentSyncStatus('synced', '已连接云端', { version: scheduleServerVersion });
+        } catch (e) {
+            console.error('获取服务器日程失败, 使用本地缓存:', e);
+            notifyParentSyncStatus('error', '云端加载失败，已回退本地缓存');
+        }
+    }
+
+    function saveScheduleToServer(options = {}) {
+        if (!options.skipBump) {
+            scheduleData['ZRH_LAST_MODIFIED'] = Date.now();
+        }
+        localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+
+        if (scheduleSyncTimeout) clearTimeout(scheduleSyncTimeout);
+        if (!options.silentPending) {
+            notifyParentSyncStatus('pending', '本地已修改，等待同步');
+        }
+        scheduleSyncTimeout = setTimeout(async () => {
+            try {
+                notifyParentSyncStatus('syncing', '正在同步到云端');
+                const res = await fetch(`/api/schedule?mode=${scheduleMode}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${scheduleToken}`,
+                        'X-Schedule-Version': String(scheduleServerVersion || 0)
+                    },
+                    body: JSON.stringify(scheduleData)
+                });
+                const json = await res.json().catch(() => null);
+                if (res.status === 409 || json?.code === 'SCHEDULE_CONFLICT') {
+                    promptScheduleConflict(json?.message || '云端数据已更新，请先刷新最新内容', json?.serverVersion);
+                    return;
+                }
+                if (!res.ok || !json?.success) {
+                    throw new Error(json?.message || `HTTP ${res.status}`);
+                }
+                setScheduleServerVersion(json?.version || scheduleServerVersion || 0);
+                notifyParentSyncStatus('synced', '已同步到云端', { version: scheduleServerVersion });
+            } catch (err) {
+                console.error('同步服务器失败:', err);
+                notifyParentSyncStatus('error', '云端同步失败，可稍后重试');
+            }
+        }, 500); // 500ms 防抖
+    }
+
+    function getLocalItem(key) { return scheduleData[key] || null; }
+    function setLocalItem(key, value) { scheduleData[key] = value; saveScheduleToServer(); }
+    function removeLocalItem(key) { delete scheduleData[key]; saveScheduleToServer(); }
+    </script>
+    <title>年备注 · 年度目标与备注看板</title>
+    <style>
+        :root{
+            --border:#a8c5e0;
+            --accent:#0969da;
+            --text:#1a365d;
+            --muted:#5a7a9e;
+            --radius:14px;
+            --shadow:0 2px 12px rgba(9,105,218,.08);
+            --shadow2:0 10px 30px rgba(0,0,0,.10);
+            --container: 100%;
+        }
+        *{box-sizing:border-box}
+        body{
+            margin:0;
+            font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+            background:linear-gradient(165deg,#cce4f5 0%,#e0eef9 40%,#e8f4fc 70%,#d8ebf8 100%);
+            background-attachment:fixed;
+            min-height:100vh;
+            color:var(--text);
+            padding:18px 14px 32px;
+        }
+        .wrap{max-width:var(--container);margin:0 auto; padding-top: 60px;}
+        .title{
+            text-align:center;
+            font-size:28px;
+            font-weight:1000;
+            letter-spacing:.06em;
+            color:#0b3d6b;
+            margin: 6px 0 14px;
+        }
+
+        /* 左上角：双页面切换按钮 */
+        .navBox{
+            position: fixed;left: 14px;top: 14px;
+            z-index: 9990;
+            display:flex;gap:8px;align-items:center;
+            padding:10px;
+            border-radius: 16px;
+            border: 1px solid rgba(9,105,218,.18);
+            background: rgba(255,255,255,.92);
+            box-shadow: var(--shadow2);
+            backdrop-filter: blur(6px);
+        }
+        .navBtn{
+            border:1px solid rgba(168,197,224,.9);
+            background:#fff;
+            color:#0b3d6b;
+            border-radius:999px;
+            padding: 10px 12px;
+            font-size:12px;
+            font-weight:1000;
+            cursor:pointer;
+            white-space:nowrap;
+        }
+        .navBtn:hover{border-color:var(--accent);color:var(--accent);background:#fff;}
+        .navBtn.active{
+            border-color:var(--accent);
+            color:#fff;
+            background:var(--accent);
+        }
+
+        .btn{
+            border:1px solid var(--border);
+            background:#fff;
+            color:var(--text);
+            border-radius:10px;
+            padding:9px 12px;
+            font-size:12px;
+            font-weight:900;
+            cursor:pointer;
+            transition:.15s;
+            user-select:none;
+            white-space:nowrap;
+        }
+        .btn:hover{background:#e8f2fc;border-color:var(--accent)}
+        .btn.primary{border-color:var(--accent);color:var(--accent)}
+
+        .yearBar{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:10px;
+            flex-wrap:wrap;
+            background:rgba(255,255,255,.9);
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            box-shadow:var(--shadow);
+            padding:12px;
+            margin-bottom:12px;
+        }
+        .left, .right{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+        .yearTitle{
+            font-size:16px;
+            font-weight:1000;
+            color:#0b3d6b;
+            white-space:nowrap;
+        }
+        .yearGrid{
+            display:grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap:10px;
+        }
+        .yCell{
+            background:rgba(255,255,255,.92);
+            border:1px solid var(--border);
+            border-radius:14px;
+            box-shadow:var(--shadow);
+            padding:10px;
+            display:flex;
+            flex-direction:column;
+            min-height: 285px; /* 190px * 1.5 */
+            overflow:hidden;
+        }
+        .yHead{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:8px;
+            margin-bottom:8px;
+        }
+        .yMonth{
+            font-size:13px;
+            font-weight:1000;
+            color:#0b3d6b;
+            white-space:nowrap;
+        }
+        .yTag{
+            font-size:11px;
+            font-weight:900;
+            color:var(--muted);
+            background: rgba(232,242,252,.75);
+            border:1px solid rgba(168,197,224,.75);
+            padding:3px 8px;
+            border-radius:999px;
+            white-space:nowrap;
+        }
+        .yTa{
+            flex:1;
+            width:100%;
+            border:1px solid rgba(168,197,224,.95);
+            border-radius:12px;
+            padding:10px;
+            font-size:12px;
+            line-height:1.55;
+            outline:none;
+            background:#fff;
+            color:var(--text);
+            white-space: pre;
+            overflow:auto;
+            resize:none;
+        }
+        .yTa:focus{
+            border-color:var(--accent);
+            box-shadow:0 0 0 3px rgba(9,105,218,.12);
+        }
+
+        @media(max-width:1100px){
+            .yearGrid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media(max-width:520px){
+            .yearGrid{ grid-template-columns: 1fr; }
+        }
+
+        /* 覆盖 iframe 模式下 nav.js 注入的两列布局，强制全宽展示 */
+        body.year-page {
+            display: block !important;
+        }
+        body.year-page .wrap {
+            max-width: 100% !important;
+        }
+    </style>
+
+  <link rel="stylesheet" href="nav.css">
+  <script defer src="nav.js"></script>
+</head>
+
+<body class="year-page">
+  <div id="appNav"></div>
+<!-- 左上角双按钮：切换两页 -->
+<div class="wrap">
+    <div class="title">年备注表</div>
+
+    <div class="yearBar">
+        <div class="left">
+            <button class="btn" id="prevYear">← 上一年</button>
+            <div class="yearTitle" id="yearText">2026 年 · 12个月备注</div>
+            <button class="btn" id="nextYear">下一年 →</button>
+        </div>
+        <div class="right">
+            <button class="btn" id="exportYearNotes">导出年备注</button>
+            <button class="btn" id="importYearNotesBtn">导入年备注</button>
+        </div>
+        <input type="file" id="importYearNotes" accept="application/json,.json" style="display:none;" />
+    </div>
+
+    <div class="yearGrid" id="yearGrid"></div>
+</div>
+
+<script>
+// ========= 存储 =========
+    const NOTE_PREFIX = "ZRH_MONTH_NOTE_";
+    const pad2 = n => String(n).padStart(2,'0');
+    function noteKeyForYM(ym){ return NOTE_PREFIX + ym; }
+
+    // ========= 年备注视图 =========
+    let yearViewYear = new Date().getFullYear();
+
+    const yearTextEl = document.getElementById("yearText");
+    const yearGridEl = document.getElementById("yearGrid");
+
+    function ymOf(year, month1to12){
+        return `${year}-${pad2(month1to12)}`;
+    }
+    function monthNameCN(m){ return `${m}月`; }
+
+    function renderYearNotes(){
+        yearTextEl.textContent = `${yearViewYear} 年 · 12个月备注`;
+        yearGridEl.innerHTML = "";
+
+        for(let m=1; m<=12; m++){
+            const ym = ymOf(yearViewYear, m);
+            const val = getLocalItem(noteKeyForYM(ym)) || "";
+
+            const cell = document.createElement("div");
+            cell.className = "yCell";
+
+            const head = document.createElement("div");
+            head.className = "yHead";
+
+            const left = document.createElement("div");
+            left.className = "yMonth";
+            left.textContent = `${monthNameCN(m)}（${ym}）`;
+
+            const tag = document.createElement("div");
+            tag.className = "yTag";
+            tag.textContent = val.trim() ? "有备注" : "空";
+
+            head.appendChild(left);
+            head.appendChild(tag);
+
+            const ta = document.createElement("textarea");
+            ta.className = "yTa";
+            ta.value = val;
+            ta.setAttribute("data-ym", ym);
+            ta.placeholder = "该月备注…（与月度页面同步）";
+
+            let timer = null;
+            ta.addEventListener("input", ()=>{
+                clearTimeout(timer);
+                timer = setTimeout(()=>{
+                    setLocalItem(noteKeyForYM(ym), ta.value || "");
+                    tag.textContent = (ta.value || "").trim() ? "有备注" : "空";
+                }, 400);
+            });
+
+            cell.appendChild(head);
+            cell.appendChild(ta);
+            yearGridEl.appendChild(cell);
+        }
+    }
+
+    // ========= 年备注：自动读取根目录的 YYYYYearlyRemarks.json（规则参考 index.html） =========
+    function getNavTypeSafe(){
+        let navType = "navigate";
+        try{
+            const nav = performance.getEntriesByType && performance.getEntriesByType("navigation");
+            if(nav && nav[0] && nav[0].type) navType = nav[0].type; // 'navigate' | 'reload' | 'back_forward'
+            if((!nav || !nav[0] || !nav[0].type) && performance.navigation && performance.navigation.type === 1){
+                navType = "reload";
+            }
+        }catch(e){}
+        return navType;
+    }
+
+    async function autoLoadYearlyRemarks(year){
+        // 仅当根目录存在 ${year}YearlyRemarks.json 时，尝试读取并同步到 localStorage
+        try{
+            const url = `${year}YearlyRemarks.json?ts=` + Date.now();
+            const res = await fetch(url, { cache: "no-store" });
+            if(!res.ok) return false;
+            const pkg = await res.json();
+            return importYearNotesObject(pkg, { silent: true });
+        }catch(e){
+            return false;
+        }
+    }
+
+    const NAV_TYPE_AT_BOOT = getNavTypeSafe();
+    async function ensureAutoLoadRemarksForYear(year){
+        const BOOT_KEY = `ZRH_BOOTSTRAP_YEARLYREMARKS_V1_${year}`;
+        const booted = sessionStorage.getItem(BOOT_KEY) === "1";
+        const bootstrapDisabled = localStorage.getItem(SCHEDULE_BOOTSTRAP_DISABLED_KEY) === "1";
+        const shouldLoad = !bootstrapDisabled && ((NAV_TYPE_AT_BOOT === "reload") || (!booted));
+        if(shouldLoad){
+            await autoLoadYearlyRemarks(year);
+            sessionStorage.setItem(BOOT_KEY, "1");
+        }
+    }
+
+    document.getElementById("prevYear").addEventListener("click", async ()=>{
+        yearViewYear -= 1;
+        await ensureAutoLoadRemarksForYear(yearViewYear);
+        renderYearNotes();
+        window.scrollTo({top:0, behavior:"smooth"});
+    });
+    document.getElementById("nextYear").addEventListener("click", async ()=>{
+        yearViewYear += 1;
+        await ensureAutoLoadRemarksForYear(yearViewYear);
+        renderYearNotes();
+        window.scrollTo({top:0, behavior:"smooth"});
+    });
+
+    // ========= 年备注：导出 / 导入 =========
+    const exportYearNotesBtn = document.getElementById("exportYearNotes");
+    const importYearNotesBtn = document.getElementById("importYearNotesBtn");
+    const importYearNotesInput = document.getElementById("importYearNotes");
+
+    function exportYearNotes(){
+        const year = yearViewYear;
+        const months = {};
+        const STATS_PREFIX = "ZRH_MONTH_CAL_STATS_";
+        const DAY_KEY = "ZRH_MONTH_CAL_V4";
+        const stats = {};
+        for(let m=1; m<=12; m++){
+            const ym = `${year}-${pad2(m)}`;
+            months[ym] = getLocalItem(noteKeyForYM(ym)) || "";
+            try{
+                const s = JSON.parse(getLocalItem(STATS_PREFIX + ym) || "[]");
+                if(Array.isArray(s) && s.length) stats[ym] = s;
+            }catch(e){}
+        }
+
+        // ✅ 优化1：同时导出日程条目
+        let allData = {};
+        try{ allData = JSON.parse(getLocalItem(DAY_KEY) || "{}"); }catch(e){}
+        const entries = {};
+        const prefix = String(year) + "-";
+        Object.keys(allData).forEach(k=>{
+            if(k.startsWith(prefix) && String(allData[k]).trim()){
+                entries[k] = allData[k];
+            }
+        });
+
+        const pkg = {
+            schema: "zrh-year-notes",
+            version: 2,
+            year,
+            exportedAt: new Date().toISOString(),
+            months,
+            stats,
+            entries
+        };
+        const blob = new Blob([JSON.stringify(pkg, null, 2)], {type:"application/json;charset=utf-8"});
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${year}YearlyRemarks.json`;
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href), 800);
+    }
+
+    function importYearNotesObject(pkg, opts){
+        const silent = !!(opts && opts.silent);
+        if(!pkg || pkg.schema !== "zrh-year-notes"){
+            if(!silent) showToast("导入失败：不是可识别的年备注包（schema 不匹配）。", 'error');
+            return false;
+        }
+        if(!pkg.year || !Number.isFinite(Number(pkg.year))){
+            if(!silent) showToast("导入失败：year 不正确。", 'error');
+            return false;
+        }
+        if(!pkg.months || typeof pkg.months !== "object"){
+            if(!silent) showToast("导入失败：months 不正确。", 'error');
+            return false;
+        }
+
+        const year = Number(pkg.year);
+
+        Object.keys(pkg.months).forEach(ym=>{
+            if(!/^\d{4}-\d{2}$/.test(ym)) return;
+            if(parseInt(ym.slice(0,4),10) !== year) return;
+            const val = String(pkg.months[ym] ?? "");
+            setLocalItem(noteKeyForYM(ym), val);
+        });
+
+        // ✅ 优化1：同时导入统计和日程条目（如果包中有）
+        const STATS_PREFIX = "ZRH_MONTH_CAL_STATS_";
+        const DAY_KEY = "ZRH_MONTH_CAL_V4";
+
+        if(pkg.stats && typeof pkg.stats === "object"){
+            Object.keys(pkg.stats).forEach(ym=>{
+                if(!/^\d{4}-\d{2}$/.test(ym)) return;
+                if(parseInt(ym.slice(0,4),10) !== year) return;
+                if(Array.isArray(pkg.stats[ym])){
+                    try{ setLocalItem(STATS_PREFIX + ym, JSON.stringify(pkg.stats[ym])); }catch(e){}
+                }
+            });
+        }
+
+        // 写入 entries（同日覆盖）
+        if(pkg.entries && typeof pkg.entries === "object"){
+            let allData = {};
+            try{ allData = JSON.parse(getLocalItem(DAY_KEY) || "{}"); }catch(e){}
+            const prefix = String(year) + "-";
+            Object.keys(allData).forEach(k=>{
+                if(k.startsWith(prefix)) delete allData[k];
+            });
+            Object.keys(pkg.entries).forEach(date=>{
+                if(!String(date).startsWith(prefix)) return;
+                const val = String(pkg.entries[date] ?? "");
+                if(val.trim()) allData[date] = val;
+            });
+            try { setLocalItem(DAY_KEY, JSON.stringify(allData)); } catch(e) {}
+        }
+
+        // 覆盖目标数据
+        const TARGET_PREFIX = "ZRH_YEAR_TARGET_";
+        const key = TARGET_PREFIX + year;
+        if(pkg.targets && typeof pkg.targets === "object"){
+            try{
+                setLocalItem(key, JSON.stringify(pkg.targets));
+            }catch(e){}
+        }
+
+        // 如果导入年份就是当前显示年份，则刷新页面
+        if(yearViewYear === year){
+            renderYearNotes();
+            if(typeof renderYearTargets === 'function') renderYearTargets();
+        }
+
+        if(!silent) showToast(`年导入成功：已同步 ${year} 年备注、目标、统计和日历。`);
+        return true;
+    }
+
+    function handleYearNotesFile(file){
+        const reader = new FileReader();
+        reader.onload = ()=>{
+            try{
+                const text = String(reader.result || "");
+                const pkg = JSON.parse(text);
+                importYearNotesObject(pkg, { silent: false });
+            }catch(e){
+                showToast("导入失败：JSON 解析错误，请检查文件格式。", 'error');
+            }
+        };
+        reader.readAsText(file, "utf-8");
+    }
+
+    exportYearNotesBtn.addEventListener("click", exportYearNotes);
+    importYearNotesBtn.addEventListener("click", ()=> importYearNotesInput.click());
+    importYearNotesInput.addEventListener("change", ()=>{
+        const f = importYearNotesInput.files && importYearNotesInput.files[0];
+        if(!f) return;
+        handleYearNotesFile(f);
+        importYearNotesInput.value = "";
+    });
+
+    // ========= 初始化 =========
+    (async function init(){
+        await ensureAutoLoadRemarksForYear(yearViewYear);
+        renderYearNotes();
+    })();
+</script>
+<script src="nav.js"></script>
+<script src="../utils.js"></script>
+<script src="/nav-auth.js?v=1781600000000"></script>
+</body>
+</html>
+
+
+

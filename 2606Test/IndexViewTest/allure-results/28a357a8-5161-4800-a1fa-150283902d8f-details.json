@@ -1,0 +1,10 @@
+{
+  "suite": "Static",
+  "account": "",
+  "role": "",
+  "target": "frontend/IndexView.html",
+  "expected": "所有内联 script 可编译",
+  "actual": "3 scripts OK",
+  "message": "",
+  "data": null
+}

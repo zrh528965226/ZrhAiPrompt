@@ -1,0 +1,70 @@
+{
+  "uuid": "f1a51a9d-4919-4541-9ae6-6c7f36d2ca47",
+  "historyId": "a5f6f6ade1b5fb8ffd2d559cbe287eb3",
+  "testCaseId": "aa0e826a2b228b78556ba2daa3776e7c",
+  "name": "读取设置 global_tag_overlay",
+  "fullName": "IndexView.API-Settings.admin.读取设置 global_tag_overlay",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=bgColor,bgOpacity,bgImage,fontColor,fontOpacity,fontSize,letterSpacing,showText; body={\"bgColor\":\"#ff80ff\",\"bgOpacity\":\"0.15\",\"bgImage\":\"\",\"fontColor\":\"#ffffff\",\"fontOpacity\":1,\"fontSize\":\"23\",\"letterSpacing\":\"5\",\"showText\":true}",
+    "trace": "Target: GET /api/settings/global_tag_overlay\nExpected: 200 JSON\nActual: 200; keys=bgColor,bgOpacity,bgImage,fontColor,fontOpacity,fontSize,letterSpacing,showText; body={\"bgColor\":\"#ff80ff\",\"bgOpacity\":\"0.15\",\"bgImage\":\"\",\"fontColor\":\"#ffffff\",\"fontOpacity\":1,\"fontSize\":\"23\",\"letterSpacing\":\"5\",\"showText\":true}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Settings"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/settings/global_tag_overlay"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "f1a51a9d-4919-4541-9ae6-6c7f36d2ca47-details",
+      "source": "f1a51a9d-4919-4541-9ae6-6c7f36d2ca47-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284181119,
+  "stop": 1781284181119
+}

@@ -1,0 +1,10 @@
+{
+  "suite": "API-Read",
+  "account": "管理员",
+  "role": "admin",
+  "target": "GET /api/prompts?page=1&limit=1",
+  "expected": "data.length <= 1",
+  "actual": "200; count=1",
+  "message": "",
+  "data": null
+}

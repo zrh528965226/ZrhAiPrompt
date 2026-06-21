@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZrhAiPrompts - 日程管理</title>
+<script>
+    window.getAuthPermissions = window.getAuthPermissions || function() {
+        let raw = localStorage.getItem('auth_permissions');
+        if (raw === 'undefined' || !raw) return [];
+        try {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+            console.warn('auth_permissions cache is invalid, fallback to []', err);
+            return [];
+        }
+    };
+    if (!localStorage.getItem('auth_token')) {
+        window.location.href = '../login.html';
+    } else {
+        const perms = window.getAuthPermissions();
+        const role = localStorage.getItem('auth_role');
+    }
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --accent: #111827;
+  --or: #f59e0b;
+  --or-hover: #d97706;
+  --t1: #1D1D1F;
+  --t2: #434345;
+  --t3: #86868B;
+  --bd: #e2e8f0;
+  --tg: #f1f5f9;
+  --tc: #64748b;
+  --red: #ef4444;
+  --green: #10b981;
+  --r: 18px;
+  --sh: 0 4px 24px rgba(0,0,0,0.04);
+  --shh: 0 12px 32px rgba(0,0,0,0.08);
+  --fd: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --fb: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--t1);font-family:var(--fb);min-height:100vh;overflow:hidden;}
+.hd{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(226,232,240,.6);height:62px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-family:var(--fd);font-size:1.25rem;font-weight:800;color:var(--t1);cursor:pointer;letter-spacing:-.02em;user-select:none;flex-shrink:0}.logo em{font-style:normal;color:var(--or)}
+.nav-area{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.nb{padding:5px 14px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;border:none;font-family:var(--fb);transition:all .2s}
+.nb.a{background:var(--accent);color:#fff}.nb:not(.a){background:0 0;color:var(--t2)}.nb:not(.a):hover{background:var(--tg);color:var(--t1)}
+.nb.logout { color: #ef4444; } .nb.logout:hover { background: #fef2f2; color: #dc2626; }
+
+.hd-right{display:flex;align-items:center;gap:10px;margin-left:auto;flex-shrink:0}
+.hd-right > * { flex-shrink: 0; word-break: keep-all; white-space: nowrap; }
+.dropdown { position: relative; display: inline-block; }
+.dropdown-content { display: none; position: absolute; background-color: var(--card, #fff); min-width: 100px; box-shadow: var(--sh, 0 4px 24px rgba(0,0,0,0.04)); z-index: 200; border-radius: 8px; top: 100%; left: 50%; transform: translateX(-50%); padding: 4px 0; border: 1px solid var(--bd, #e2e8f0); }
+.dropdown-content .nb-drop { display: block; width: 100%; text-align: center; background: none; border: none; color: var(--t2, #434345); padding: 8px 16px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background 0.2s; font-family: var(--fb); }
+.dropdown-content .nb-drop:hover { background-color: #fee2e2; color: #ef4444; }
+.dropdown-content .nb-drop.a { background-color: #fee2e2; color: #ef4444; }
+.dropdown:hover .dropdown-content { display: block; }
+.dropdown-content.show { display: block; }
+.dp-item { display: block; padding: 8px 16px; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--t2); transition: background 0.2s; font-family: var(--fb); text-align: center; }
+.dp-item:hover { background: var(--tg); color: var(--t1); }
+.dp-item.active { background: #f0f8ff; color: var(--accent); }
+
+/* Schedule specific */
+.dash-wrap { max-width: 100%; padding: 0 16px; margin: 24px auto; height: calc(100vh - 110px); display: flex; flex-direction: column; }
+.iframe-container { flex: 1; background: var(--card); border-radius: var(--r); box-shadow: var(--sh); overflow: hidden; border: 1px solid var(--bd); }
+iframe { width: 100%; height: 100%; border: none; display: block; }
+.sync-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid #dbeafe;
+    background: #eff6ff;
+    color: #1d4ed8;
+    white-space: nowrap;
+}
+.sync-status::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.85;
+}
+.sync-status.pending,
+.sync-status.syncing {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #b45309;
+}
+.sync-status.synced {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+    color: #15803d;
+}
+.sync-status.error,
+.sync-status.conflict {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+.sync-status.syncing::before {
+    animation: syncPulse 1.2s ease-in-out infinite;
+}
+@keyframes syncPulse {
+    0%, 100% { transform: scale(0.8); opacity: 0.45; }
+    50% { transform: scale(1.2); opacity: 1; }
+}
+.shared-collab-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    white-space: nowrap;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.shared-collab-status strong {
+    color: #0f172a;
+}
+.shared-collab-status.online {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+.shared-collab-status.updated {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+    color: #166534;
+}
+.shared-collab-status.hidden {
+    display: none;
+}
+</style>
+</head>
+<body>
+
+<div class="hd">
+    <div class="logo" onclick="location.href='../'">ZrhAi<em>Prompts</em></div>
+    <div class="nav-area" id="commonNavArea" data-prefix="../">
+        <!-- Common navigation will be injected here by nav-auth.js -->
+    </div>
+    
+    <div class="hd-right">
+        <button class="nb" id="clearScheduleBtn" onclick="clearAllScheduleData()" style="background:#ef4444;color:#fff;border-radius:18px;padding:6px 16px;margin-right:10px;">清空</button>
+        <div id="scheduleLastUpdated" class="shared-collab-status updated hidden">最后更新：暂无</div>
+        <div id="scheduleOnlineEditors" class="shared-collab-status online hidden">当前在线：0 人</div>
+        <div id="scheduleSyncStatus" class="sync-status">云端状态：准备中</div>
+        <div class="dropdown" id="scheduleViewDropdownWrap">
+            <button class="nb a" id="scheduleDropdownBtn" onclick="toggleDropdown()" style="border-radius:18px;padding:6px 16px;display:flex;align-items:center;gap:6px;">
+                月历日程 ▼
+            </button>
+            <div id="scheduleDropdown" class="dropdown-content">
+                <div class="dp-item active" data-page="index.html" onclick="switchTab('index.html', this, '月历日程')">月历日程</div>
+                <div class="dp-item" data-page="year.html" onclick="switchTab('year.html', this, '年度备忘')">年度备忘</div>
+                <div class="dp-item" data-page="year_stats.html" onclick="switchTab('year_stats.html', this, '统计总览')">统计总览</div>
+                <div class="dp-item" data-page="year_fields.html" onclick="switchTab('year_fields.html', this, '字段汇总')">字段汇总</div>
+            </div>
+        </div>
+    </div>
+    
+    
+</div>
+
+<div class="dash-wrap">
+    <div class="iframe-container">
+        <iframe id="scheduleFrame" src="about:blank"></iframe>
+    </div>
+</div>
+
+<script>
+
+let dynamicSchedulePassword = 'rihang123'; // fallback
+
+function logout() {
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('auth_user');
+    localStorage.removeItem('auth_role');
+    localStorage.removeItem('auth_permissions');
+    
+    // 清除当天的日程解锁状态，确保切换账号后重新验证
+    localStorage.removeItem('schedule_auth_date');
+    
+    window.location.href = '../login.html';
+}
+
+function toggleDropdown() {
+    document.getElementById('scheduleDropdown').classList.toggle('show');
+}
+
+// 点击外部区域时关闭下拉菜单
+window.onclick = function(event) {
+    if (!event.target.closest('#scheduleDropdownBtn')) {
+        const dropdowns = document.getElementsByClassName("dropdown-content");
+        for (let i = 0; i < dropdowns.length; i++) {
+            const openDropdown = dropdowns[i];
+            if (openDropdown.classList.contains('show')) {
+                openDropdown.classList.remove('show');
+            }
+        }
+    }
+}
+
+function switchTab(src, btn, label) {
+    document.querySelectorAll('.dp-item').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('scheduleDropdownBtn').innerHTML = label + ' ▼';
+    document.getElementById('scheduleDropdown').classList.remove('show');
+    document.getElementById('scheduleFrame').src = src + '?mode=' + mode;
+    if (mode === 'shared') {
+        postSharedPresence({ page: src });
+    }
+}
+
+// 自动同步日程数据到服务器
+const urlParams = new URLSearchParams(window.location.search);
+const mode = urlParams.get('mode') || 'personal';
+
+// 动态高亮当前模式按钮
+const personalBtn = document.getElementById('navPersonalBtn');
+const sharedBtn = document.getElementById('navSharedBtn');
+
+if (personalBtn) personalBtn.classList.remove('a');
+if (sharedBtn) sharedBtn.classList.remove('a');
+
+if (mode === 'shared' && sharedBtn) {
+    sharedBtn.classList.add('a');
+} else if (personalBtn) {
+    personalBtn.classList.add('a');
+}
+
+// 使用稳定用户名作为个人缓存键，避免退出重登后 token 变化导致旧缓存丢失
+const currentUserToken = localStorage.getItem('auth_token') || 'anonymous';
+const currentUsername = (localStorage.getItem('auth_user') || '').trim() || 'anonymous';
+const LEGACY_STORAGE_KEY = mode === 'shared' ? 'ZRH_SCHEDULE_SHARED' : `ZRH_SCHEDULE_PERSONAL_${currentUserToken}`;
+const STORAGE_KEY = mode === 'shared' ? 'ZRH_SCHEDULE_SHARED' : `ZRH_SCHEDULE_PERSONAL_${currentUsername}`;
+const SCHEDULE_BOOTSTRAP_DISABLED_KEY = mode === 'shared' ? 'ZRH_SCHEDULE_SKIP_BOOTSTRAP_SHARED' : `ZRH_SCHEDULE_SKIP_BOOTSTRAP_${currentUsername}`;
+const SHARED_PRESENCE_SESSION_KEY = 'ZRH_SHARED_SCHEDULE_SESSION_ID';
+
+let scheduleData = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY) || '{}');
+let scheduleServerVersion = 0;
+let sharedPresenceTimer = null;
+const sharedPresenceSessionId = mode === 'shared'
+    ? (sessionStorage.getItem(SHARED_PRESENCE_SESSION_KEY) || `shared_${Date.now()}_${Math.random().toString(16).slice(2, 10)}`)
+    : '';
+if (mode === 'shared' && sharedPresenceSessionId) {
+    sessionStorage.setItem(SHARED_PRESENCE_SESSION_KEY, sharedPresenceSessionId);
+}
+if (STORAGE_KEY !== LEGACY_STORAGE_KEY && !localStorage.getItem(STORAGE_KEY) && localStorage.getItem(LEGACY_STORAGE_KEY)) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(scheduleData));
+}
+
+function refreshScheduleDataFromStorage() {
+    try {
+        scheduleData = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY) || '{}');
+    } catch (e) {
+        console.warn('读取本地日程缓存失败，回退到当前内存数据', e);
+    }
+    return scheduleData;
+}
+
+function updateSyncStatus(status = 'idle', message = '准备就绪') {
+    const statusEl = document.getElementById('scheduleSyncStatus');
+    if (!statusEl) return;
+    statusEl.className = `sync-status ${status}`;
+    statusEl.textContent = `云端状态：${message}`;
+}
+
+function formatScheduleTime(timestamp) {
+    const value = Number(timestamp || 0);
+    if (!value) return '暂无';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '暂无';
+    const now = new Date();
+    const sameYear = date.getFullYear() === now.getFullYear();
+    const sameDay = sameYear && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
+    const hh = String(date.getHours()).padStart(2, '0');
+    const mm = String(date.getMinutes()).padStart(2, '0');
+    if (sameDay) return `${hh}:${mm}`;
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return sameYear ? `${month}-${day} ${hh}:${mm}` : `${date.getFullYear()}-${month}-${day} ${hh}:${mm}`;
+}
+
+function updateSharedMeta(meta = {}) {
+    if (mode !== 'shared') return;
+    const updatedEl = document.getElementById('scheduleLastUpdated');
+    const onlineEl = document.getElementById('scheduleOnlineEditors');
+    if (updatedEl) {
+        updatedEl.classList.remove('hidden');
+        const updatedBy = String(meta.updatedBy || '').trim();
+        const updatedAt = Number(meta.updatedAt || 0);
+        updatedEl.innerHTML = updatedBy
+            ? `最后更新：<strong>${updatedBy}</strong> ${formatScheduleTime(updatedAt)}`
+            : '最后更新：暂无';
+        updatedEl.title = updatedBy
+            ? `最后更新：${updatedBy} ${formatScheduleTime(updatedAt)}`
+            : '还没有共享更新记录';
+    }
+    if (onlineEl) {
+        onlineEl.classList.remove('hidden');
+        const editorCount = Number(meta.editorCount || 0);
+        const editors = Array.isArray(meta.editors) ? meta.editors : [];
+        const names = editors.map((item) => String(item?.username || '').trim()).filter(Boolean);
+        onlineEl.textContent = `当前在线编辑：${editorCount} 人`;
+        onlineEl.title = names.length ? `在线用户：${names.join('、')}` : '当前没有在线编辑者';
+    }
+}
+
+function getActiveSchedulePage() {
+    const frame = document.getElementById('scheduleFrame');
+    const raw = frame?.getAttribute('src') || '';
+    return String(raw || 'index.html').split('?')[0] || 'index.html';
+}
+
+function readCachedGlobalVisiblePages() {
+    try {
+        const raw = localStorage.getItem('global_visible_pages');
+        const parsed = JSON.parse(raw || '[]');
+        return new Set(Array.isArray(parsed) ? parsed : []);
+    } catch (e) {
+        return new Set();
+    }
+}
+
+async function postSharedPresence(options = {}) {
+    if (mode !== 'shared') return null;
+    const token = localStorage.getItem('auth_token');
+    if (!token || !sharedPresenceSessionId) return null;
+    const page = String(options.page || getActiveSchedulePage() || 'index.html').slice(0, 80);
+    const payload = {
+        sessionId: sharedPresenceSessionId,
+        page,
+        active: options.active !== false,
+        isEditing: options.isEditing !== false
+    };
+    try {
+        const res = await fetch('/api/schedule/presence?mode=shared', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload),
+            keepalive: true
+        });
+        if (!res.ok) return null;
+        const json = await res.json().catch(() => null);
+        if (json?.success) updateSharedMeta(json);
+        return json;
+    } catch (err) {
+        console.warn('共享在线状态更新失败', err);
+        return null;
+    }
+}
+
+function startSharedPresenceHeartbeat() {
+    if (mode !== 'shared') return;
+    if (sharedPresenceTimer) clearInterval(sharedPresenceTimer);
+    postSharedPresence({ page: getActiveSchedulePage() });
+    sharedPresenceTimer = setInterval(() => {
+        postSharedPresence({ page: getActiveSchedulePage() });
+    }, 20000);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            postSharedPresence({ page: getActiveSchedulePage() });
+        }
+    });
+    window.addEventListener('beforeunload', () => {
+        postSharedPresence({ page: getActiveSchedulePage(), active: false });
+    });
+}
+
+window.notifyScheduleSyncState = function(status, message = '', meta = {}) {
+    if (meta && meta.mode && meta.mode !== mode) return;
+    const nextVersion = Number(meta?.version || 0);
+    if (nextVersion > 0) scheduleServerVersion = nextVersion;
+    updateSyncStatus(status, message || '准备就绪');
+    updateSharedMeta(meta);
+    if (mode === 'shared' && (status === 'synced' || status === 'conflict')) {
+        postSharedPresence({ page: getActiveSchedulePage() });
+    }
+};
+
+function clearPendingSync() {
+    if (syncTimeout) {
+        clearTimeout(syncTimeout);
+        syncTimeout = null;
+    }
+}
+
+async function syncToServerImmediately(dataOverride = null) {
+    clearPendingSync();
+    const token = localStorage.getItem('auth_token');
+    refreshScheduleDataFromStorage();
+    const payload = JSON.stringify(dataOverride || scheduleData || {});
+    updateSyncStatus('syncing', '正在同步到云端');
+    const res = await fetch(`/api/schedule?mode=${mode}`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+            'X-Schedule-Version': String(scheduleServerVersion || 0)
+        },
+        body: payload
+    });
+    if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        updateSyncStatus(res.status === 409 ? 'conflict' : 'error', res.status === 409 ? '云端已更新，请先刷新最新内容' : '云端同步失败');
+        throw new Error(text || `HTTP ${res.status}`);
+    }
+    const json = await res.json().catch(() => ({}));
+    scheduleServerVersion = Number(json?.version || scheduleServerVersion || 0);
+    updateSharedMeta(json);
+    updateSyncStatus('synced', '已同步到云端');
+    return json;
+}
+
+function clearLegacyScheduleStorage() {
+    const exactKeys = new Set([
+        STORAGE_KEY,
+        LEGACY_STORAGE_KEY,
+        'ZRH_MONTH_CAL_V4',
+        'ZRH_MONTH_CAL_NOTE_V1',
+        'ZRH_YEAR_FIELD_RULES_V1'
+    ]);
+    const prefixKeys = [
+        mode === 'shared' ? 'SHARED_ZRH_' : 'PERSONAL_ZRH_',
+        'ZRH_MONTH_NOTE_',
+        'ZRH_MONTH_CAL_STATS_',
+        'ZRH_YEAR_TARGETS_',
+        'ZRH_YEAR_VISIBLE_',
+        'ZRH_YEAR_TARGET_'
+    ];
+
+    const currentUserRole = localStorage.getItem('auth_role');
+    const currentUsername = localStorage.getItem('auth_user');
+    const canPurgeBareLegacy = mode === 'personal' && (currentUserRole === 'admin' || currentUsername === 'zrh');
+
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key) continue;
+        if (exactKeys.has(key) || prefixKeys.some((prefix) => key.startsWith(prefix))) {
+            keysToRemove.push(key);
+            continue;
+        }
+        if (canPurgeBareLegacy && key.startsWith('ZRH_') && !key.startsWith('PERSONAL_') && !key.startsWith('SHARED_') && !key.startsWith('ZRH_SCHEDULE_')) {
+            keysToRemove.push(key);
+        }
+    }
+    keysToRemove.forEach((key) => localStorage.removeItem(key));
+}
+
+function clearScheduleBootstrapMarkers() {
+    localStorage.setItem(SCHEDULE_BOOTSTRAP_DISABLED_KEY, '1');
+    const sessionKeysToRemove = [];
+    for (let i = 0; i < sessionStorage.length; i++) {
+        const key = sessionStorage.key(i);
+        if (!key) continue;
+        if (key === 'ZRH_BOOTSTRAP_DAYJSON_V1' || key.startsWith('ZRH_BOOTSTRAP_YEARLYREMARKS_V1_') || key.startsWith('ZRH_BOOTSTRAP_YEARLYPLAN_V1_')) {
+            sessionKeysToRemove.push(key);
+        }
+    }
+    sessionKeysToRemove.forEach((key) => sessionStorage.removeItem(key));
+}
+
+// 数据迁移：把遗留的碎片化 ZRH_* 键迁移到统一对象，避免个人数据丢失
+function migrateOldData() {
+    let migrated = false;
+    const prefix = mode === 'shared' ? 'SHARED_ZRH_' : 'PERSONAL_ZRH_';
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(prefix)) {
+            const originalKey = key.substring(prefix.length); // 去掉 SHARED_ZRH_ / PERSONAL_ZRH_ 前缀
+            if (!scheduleData['ZRH_' + originalKey]) {
+                scheduleData['ZRH_' + originalKey] = localStorage.getItem(key);
+                migrated = true;
+            }
+        }
+    }
+    // 向下兼容未带前后缀的裸 ZRH_* 键，仅个人模式且当前是管理员 / zrh 时继承
+    const currentUserRole = localStorage.getItem('auth_role');
+    const currentUsername = localStorage.getItem('auth_user'); // 兼容管理员旧本地数据
+    if (mode === 'personal' && (currentUserRole === 'admin' || currentUsername === 'zrh')) {
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith('ZRH_') && !key.startsWith('PERSONAL_') && !key.startsWith('SHARED_') && !key.startsWith('ZRH_SCHEDULE_')) {
+                if (!scheduleData[key]) {
+                    scheduleData[key] = localStorage.getItem(key);
+                    migrated = true;
+                }
+            }
+        }
+    }
+    if (migrated) {
+        scheduleData['ZRH_LAST_MODIFIED'] = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(scheduleData));
+    }
+}
+migrateOldData();
+
+// 暴露给 iframe 调用的统一接口
+window.getScheduleData = function(key) {
+    return scheduleData[key] || null;
+};
+
+window.setScheduleData = function(key, value) {
+    scheduleData[key] = value;
+    scheduleData['ZRH_LAST_MODIFIED'] = Date.now();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(scheduleData));
+    syncToServer();
+};
+
+window.removeScheduleData = function(key) {
+    delete scheduleData[key];
+    scheduleData['ZRH_LAST_MODIFIED'] = Date.now();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(scheduleData));
+    syncToServer();
+};
+
+let syncTimeout = null;
+function syncToServer() {
+    // 节流处理，避免频繁触发同步
+    clearPendingSync();
+    refreshScheduleDataFromStorage();
+    updateSyncStatus('pending', '本地已修改，等待同步');
+    syncTimeout = setTimeout(() => {
+        const token = localStorage.getItem('auth_token');
+        const dataToSync = JSON.stringify(scheduleData);
+        fetch(`/api/schedule?mode=${mode}`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                'X-Schedule-Version': String(scheduleServerVersion || 0)
+            },
+            body: dataToSync,
+            keepalive: true
+        }).then(async (res) => {
+            const json = await res.json().catch(() => null);
+            if (res.status === 409 || json?.code === 'SCHEDULE_CONFLICT') {
+                updateSharedMeta(json || {});
+                updateSyncStatus('conflict', '云端已更新，请刷新最新内容');
+                return;
+            }
+            if (!res.ok || !json?.success) {
+                updateSyncStatus('error', '云端同步失败，可手动重试');
+                return;
+            }
+            scheduleServerVersion = Number(json.version || scheduleServerVersion || 0);
+            updateSharedMeta(json);
+            updateSyncStatus('synced', '已同步到云端');
+        }).catch(err => {
+            console.error('同步服务器失败', err);
+            updateSyncStatus('error', '云端同步失败，可手动重试');
+        });
+    }, 500);
+}
+
+function forceSyncToServer() {
+    refreshScheduleDataFromStorage();
+    const token = localStorage.getItem('auth_token');
+    scheduleData['ZRH_LAST_MODIFIED'] = Date.now();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(scheduleData));
+    updateSyncStatus('syncing', '正在手动同步到云端');
+    
+    fetch(`/api/schedule?mode=${mode}`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+            'X-Schedule-Version': String(scheduleServerVersion || 0)
+        },
+        body: JSON.stringify(scheduleData)
+    }).then(async res => {
+        const json = await res.json().catch(() => null);
+        if (res.status === 409 || json?.code === 'SCHEDULE_CONFLICT') {
+            updateSharedMeta(json || {});
+            updateSyncStatus('conflict', '云端已更新，请先刷新最新内容');
+            showToast(`提示：${json?.message || '云端日程已更新，请先刷新最新内容'}`, 'warning');
+            return;
+        }
+        if (json?.success) {
+            scheduleServerVersion = Number(json.version || scheduleServerVersion || 0);
+            updateSharedMeta(json);
+            updateSyncStatus('synced', '已同步到云端');
+            showToast('已成功将本地日程数据同步到数据库');
+        } else if (res.status === 404) {
+            updateSyncStatus('error', '找不到同步接口');
+            showToast('找不到同步接口 (404)，如果刚更新过代码，请重启 Node 服务。', 'error');
+        } else {
+            updateSyncStatus('error', '云端同步失败，可手动重试');
+            showToast('同步失败: ' + (json?.message || `HTTP ${res.status}`), 'error');
+        }
+    }).catch(err => {
+        console.error('网络请求失败:', err);
+        updateSyncStatus('error', '网络异常，云端同步失败');
+        showToast('网络请求失败，请检查网络连接或服务状态。', 'error');
+    });
+}
+
+function clearAllScheduleData() {
+    if (mode !== 'personal') {
+        showToast('清空功能仅在个人模式下可用', 'error');
+        return;
+    }
+    
+        showConfirm('清空数据', '确定要清空所有个人日程数据吗？\n\n这会删除：\n- 月历日程中的每日内容\n- 年度备注中的月度记录\n- 统计总览中的相关统计\n- 字段汇总中的相关数据\n\n此操作不可恢复。', () => {
+        showConfirm('再次确认', '再次确认：真的要清空所有个人日程数据吗？', async () => {
+            // 1. 清空本地 localStorage 中的相关数据
+            clearScheduleBootstrapMarkers();
+            clearLegacyScheduleStorage();
+            scheduleData = {};
+            scheduleData['ZRH_LAST_MODIFIED'] = Date.now();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(scheduleData));
+            
+            try {
+                // 2. 立即同步到服务器，避免旧云端数据重新覆盖回来
+                await syncToServerImmediately(scheduleData);
+
+                // 3. 刷新 iframe
+                document.getElementById('scheduleFrame').contentWindow.location.reload();
+                
+                showInfoDialog(
+                    '清空完成',
+                    '本次已完成以下清理：\n' +
+                    '1. 清空个人月历中的每日内容\n' +
+                    '2. 清空按月备注数据\n' +
+                    '3. 清空统计总览与字段汇总相关缓存\n' +
+                    '4. 清空年计划与可见项等本地遗留数据\n' +
+                    '5. 已立即同步云端空数据，避免旧云端内容回写\n' +
+                    '6. 已关闭 day.json / 年备注 / 年计划 的自动回填\n\n' +
+                    '如果后续还要重新导入静态 JSON，可在对应页面手动点击导入。'
+                );
+            } catch (err) {
+                console.error('清空后同步服务器失败:', err);
+                showToast('本地已清空，但云端清空失败，请稍后重试', 'warning');
+            }
+        });
+    });
+}
+
+// 页面加载时优先拉取云端最新数据
+async function loadFromServer() {
+    try {
+        updateSyncStatus('syncing', '正在加载云端数据');
+        const token = localStorage.getItem('auth_token');
+        const res = await fetch(`/api/schedule?mode=${mode}`, { headers: { 'Authorization': `Bearer ${token}` } });
+        if (res.ok) {
+            const json = await res.json();
+            scheduleServerVersion = Number(json?.version || 0);
+            updateSharedMeta(json);
+            if (json.success && json.data) {
+                const serverData = JSON.parse(json.data);
+
+                const serverModified = parseInt(serverData['ZRH_LAST_MODIFIED'] || '0', 10);
+                const localModified = parseInt(scheduleData['ZRH_LAST_MODIFIED'] || '0', 10);
+
+                if (Object.keys(serverData).length > 0 && serverModified >= localModified) {
+                    console.log('使用服务器中的最新日程数据');
+                    scheduleData = serverData;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(scheduleData));
+                } else if (localModified > serverModified && Object.keys(scheduleData).length > 0) {
+                    // 本地更新比服务端新时，以本地为准并补同步到云端
+                    console.log('服务端暂无数据，回填本地缓存到服务端');
+                    syncToServer();
+                }
+            }
+            if (!syncTimeout) updateSyncStatus('synced', '已连接云端');
+        } else {
+            updateSyncStatus('error', `加载失败 (${res.status})`);
+        }
+    } catch (e) {
+        console.error('无法拉取服务器日程，回退使用本地缓存:', e);
+        updateSyncStatus('error', '云端加载失败，已回退本地缓存');
+    }
+    
+    // iframe 的实际初始页在 DOMContentLoaded 中根据权限和全局可见配置统一决定
+}
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    const authOverlay = document.getElementById('scheduleAuthOverlay');
+    if (authOverlay) authOverlay.style.display = 'none';
+    
+    loadFromServer();
+    startSharedPresenceHeartbeat();
+
+    // 清空按钮仅在个人模式下显示
+    if (mode !== 'personal') {
+        document.getElementById('clearScheduleBtn').style.display = 'none';
+    } else {
+        document.getElementById('scheduleLastUpdated')?.classList.add('hidden');
+        document.getElementById('scheduleOnlineEditors')?.classList.add('hidden');
+    }
+
+    const perms = window.getAuthPermissions();
+    const role = localStorage.getItem('auth_role');
+    const scheduleViewDropdownWrap = document.getElementById('scheduleViewDropdownWrap');
+    const scheduleDropdownBtn = document.getElementById('scheduleDropdownBtn');
+    const scheduleFrame = document.getElementById('scheduleFrame');
+    const cachedGlobalVisiblePages = readCachedGlobalVisiblePages();
+    const scheduleViewPermMap = {
+        'index.html': ['richen/index.html'],
+        'year.html': ['richen/year.html'],
+        'year_stats.html': ['richen/year_stats.html'],
+        'year_fields.html': ['richen/year_fields.html']
+    };
+
+    const hasScheduleViewPermission = (page) => {
+        if (role === 'admin') return true;
+        const required = scheduleViewPermMap[page] || [];
+        return required.some((perm) => perms.includes(perm));
+    };
+
+    const isScheduleViewGloballyVisible = (page) => {
+        const required = scheduleViewPermMap[page] || [];
+        if (!required.length) return true;
+        if (!cachedGlobalVisiblePages.size) return true;
+        return required.some((perm) => cachedGlobalVisiblePages.has(perm));
+    };
+
+    const viewItems = Array.from(document.querySelectorAll('#scheduleDropdown .dp-item'));
+    const visibleViewItems = viewItems.filter((item) => {
+        const page = String(item.getAttribute('data-page') || '').trim();
+        const visible = hasScheduleViewPermission(page) && isScheduleViewGloballyVisible(page);
+        item.style.display = visible ? '' : 'none';
+        return visible;
+    });
+    if (!visibleViewItems.length) {
+        scheduleViewDropdownWrap?.remove();
+    } else {
+        const currentFramePage = getActiveSchedulePage();
+        let activeVisibleItem = visibleViewItems.find((item) => item.classList.contains('active'));
+        if (!activeVisibleItem || activeVisibleItem.style.display === 'none') {
+            activeVisibleItem = visibleViewItems.find((item) => String(item.getAttribute('data-page') || '').trim() === currentFramePage) || visibleViewItems[0];
+        }
+        viewItems.forEach((item) => item.classList.remove('active'));
+        activeVisibleItem.classList.add('active');
+        if (scheduleDropdownBtn && activeVisibleItem) {
+            scheduleDropdownBtn.innerHTML = `${activeVisibleItem.textContent.trim()} ▼`;
+        }
+        if (scheduleFrame) {
+            const nextPage = String(activeVisibleItem.getAttribute('data-page') || 'index.html').trim() || 'index.html';
+            const nextSrc = `${nextPage}?mode=${mode}`;
+            if (scheduleFrame.getAttribute('src') !== nextSrc) {
+                scheduleFrame.setAttribute('src', nextSrc);
+            }
+        }
+    }
+    
+    // We no longer need to check old nav-area buttons because they have been removed
+    // nav-auth.js handles the commonNavArea permissions now
+
+    // Update active dropdown item
+    const dpItems = document.querySelectorAll('.dp-item');
+});
+</script>
+<script src="../utils.js"></script>
+<script src="/nav-auth.js?v=1781600000000"></script>
+</body>
+</html>
+

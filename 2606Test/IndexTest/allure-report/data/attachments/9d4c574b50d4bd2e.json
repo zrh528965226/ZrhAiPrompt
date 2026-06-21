@@ -1,0 +1,10 @@
+{
+  "suite": "API-Settings",
+  "account": "管理员",
+  "role": "admin",
+  "target": "GET /api/settings/zrh_custom_tags",
+  "expected": "200 JSON",
+  "actual": "200; keys=value; body={\"value\":[\"Ai特靠谱\",\"101车库\",\"一图看世界\",\"比Ta美\",\"文案\"]}",
+  "message": "",
+  "data": null
+}

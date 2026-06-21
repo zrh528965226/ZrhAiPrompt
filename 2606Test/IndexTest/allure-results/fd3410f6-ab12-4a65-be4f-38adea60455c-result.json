@@ -1,0 +1,70 @@
+{
+  "uuid": "fd3410f6-ab12-4a65-be4f-38adea60455c",
+  "historyId": "40823e8cccaed120860bd2af232ff3e1",
+  "testCaseId": "f692555d928005593e9ecfd6f540adbf",
+  "name": "具备编辑权限账号的批量覆盖成功路径",
+  "fullName": "Index.Security.user.具备编辑权限账号的批量覆盖成功路径",
+  "status": "skipped",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "该接口成功路径会覆盖整张 prompts 表，自动化脚本默认只测非法入参和权限边界。",
+    "trace": "Target: POST /api/prompts\nExpected: 不执行\nActual: Skipped by safety guard"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Security"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "critical"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/prompts"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "fd3410f6-ab12-4a65-be4f-38adea60455c-details",
+      "source": "fd3410f6-ab12-4a65-be4f-38adea60455c-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487865,
+  "stop": 1781276487865
+}

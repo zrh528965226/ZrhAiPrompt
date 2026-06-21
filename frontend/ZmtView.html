@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZrhAiPrompts - ZmtView</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent: #ef4444;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --t1: #1D1D1F;
+  --t2: #434345;
+  --t3: #86868B;
+  --bd: #e2e8f0;
+  --or: #f97316;
+  --tg: #f1f5f9;
+  --sh: 0 4px 24px rgba(0,0,0,0.04);
+  --shh: 0 12px 32px rgba(0,0,0,0.08);
+  --fb: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif;
+  --gallery-panel-right: 18px;
+  --gallery-panel-width: 170px;
+  --gallery-toggle-width: 28px;
+  --gallery-toggle-gap: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--fb); background:
+  radial-gradient(circle at top left, rgba(249,115,22,.08), transparent 28%),
+  radial-gradient(circle at 85% 10%, rgba(14,165,233,.08), transparent 24%),
+  linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  color: var(--t1); line-height: 1.5; padding-top: 62px; padding-bottom: 90px; }
+/* Navigation Header */
+.hd-nav { position: fixed; top: 0; z-index: 1000; background: rgba(255,255,255,.85); backdrop-filter: blur(24px); border-bottom: 1px solid var(--bd); height: 62px; padding: 0 24px; display: flex; align-items: center; justify-content: flex-start; gap: 16px; left: 0; right: 0; }
+.logo { font-size: 1.25rem; font-weight: 800; color: var(--t1); cursor: pointer; user-select: none; flex-shrink: 0; }
+.logo em { color: var(--or); font-style: normal; }
+.nav-area { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.nb { padding: 5px 14px; border-radius: 8px; font-size: .78rem; font-weight: 600; cursor: pointer; border: none; font-family: inherit; transition: all .2s; background: 0 0; color: var(--t2); }
+.nb:hover { background: var(--tg); color: var(--t1); }
+.nb.a { background: var(--accent); color: #fff; }
+.nb.a:hover { background: var(--accent); color: #fff; }
+.dropdown { position: relative; display: inline-block; }
+.dropdown-content { display: none; position: absolute; background-color: var(--card); min-width: 100px; box-shadow: var(--sh); z-index: 200; border-radius: 8px; top: 100%; left: 50%; transform: translateX(-50%); padding: 4px 0; border: 1px solid var(--bd); }
+.dropdown:hover .dropdown-content { display: block; }
+.dropdown-content .nb-drop { display: block; width: 100%; text-align: center; background: none; border: none; color: var(--t2); padding: 8px 16px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background 0.2s; font-family: inherit; }
+.dropdown-content .nb-drop:hover { background-color: #fee2e2; color: #ef4444; }
+.dropdown-content .nb-drop.a { background-color: #fee2e2; color: #ef4444; }
+.logout { margin-left: 16px; color: var(--accent); }
+.logout:hover { background: #fef2f2; color: #dc2626; }
+
+/* Layout Grid */
+.container { max-width: 100%; width: 100%; margin: 0 auto; padding: 0 16px 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; box-sizing: border-box; }
+.card { background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,250,252,0.96)); border-radius: 22px; box-shadow: var(--sh); border: 1px solid rgba(226,232,240,.9); padding: 24px; display: flex; flex-direction: column; }
+
+/* Left Profile Area */
+.profile-section::-webkit-scrollbar { width: 6px; }
+.profile-section::-webkit-scrollbar-thumb { background: rgba(0,0,0,.12); border-radius: 3px; }
+.profile-section { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 78px; max-height: calc(100vh - 94px); overflow-y: auto; }
+.avatar-container { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 8px;}
+.avatar-img { width: 128px; height: 128px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(249,115,22,.18); cursor: pointer; background: linear-gradient(180deg, #f8fafc, #eef2ff); display: flex; align-items: center; justify-content: center; font-size: 36px; color: #cbd5e1; box-shadow: 0 14px 34px rgba(15,23,42,.08); }
+.avatar-img:hover { border-color: var(--or); }
+.btn { padding: 6px 16px; border-radius: 8px; border: 1px solid var(--bd); background: #fff; font-size: 0.8rem; font-weight: 600; color: var(--t1); cursor: pointer; transition: all 0.2s; }
+.btn:hover { background: var(--tg); border-color: #cbd5e1; }
+.btn-primary { background: var(--or); color: #fff; border-color: var(--or); }
+.btn-primary:hover { background: #ea580c; border-color: #ea580c; color: #fff; }
+.btn-sm { padding: 4px 10px; font-size: 0.75rem; }
+.profile-hero-card { display:flex; flex-direction:column; gap:10px; padding:16px 18px; border-radius:18px; background: linear-gradient(135deg, rgba(255,247,237,.95), rgba(255,255,255,.96)); border:1px solid rgba(251,146,60,.18); box-shadow: 0 10px 28px rgba(249,115,22,.08); }
+.profile-kicker { font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--or); }
+.profile-name { font-size:1.35rem; font-weight:800; line-height:1.2; color:var(--t1); }
+.profile-tagline { font-size:.92rem; line-height:1.6; color:var(--t2); }
+.profile-pill-row { display:flex; gap:8px; flex-wrap:wrap; }
+.profile-pill { display:inline-flex; align-items:center; min-height:30px; padding:5px 10px; border-radius:999px; background:#fff; border:1px solid rgba(226,232,240,.9); color:#475569; font-size:.74rem; font-weight:700; }
+.profile-meta-row { display:flex; gap:8px; flex-wrap:wrap; }
+.profile-meta-chip { display:inline-flex; align-items:center; min-height:28px; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.92); border:1px solid rgba(251,146,60,.18); color:#9a3412; font-size:.73rem; font-weight:700; }
+.profile-pill.is-saving { color:#b45309; background:#fffbeb; border-color:#fcd34d; }
+.profile-pill.is-saved { color:#0f766e; background:#ecfeff; border-color:#99f6e4; }
+.profile-pill.is-local { color:#7c3aed; background:#f5f3ff; border-color:#ddd6fe; }
+
+.info-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid rgba(226,232,240,.9); padding-bottom: 10px; }
+.info-title { font-weight: 700; font-size: 1.08rem; }
+.info-list { display: flex; flex-direction: column; gap: 12px; }
+.info-group { display:flex; flex-direction:column; gap:12px; }
+.info-group-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 2px; }
+.info-group-title { font-size:.88rem; font-weight:800; color:#0f172a; }
+.info-group-meta { font-size:.74rem; color:var(--t3); font-weight:700; }
+.info-group-body { display:flex; flex-direction:column; gap:10px; }
+.info-item { display: flex; flex-direction: column; gap: 6px; padding: 12px 12px 10px; border: 1px solid rgba(226,232,240,.88); border-radius: 14px; background: rgba(248,250,252,.88); transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+.info-item:hover { border-color: rgba(148,163,184,.35); box-shadow: 0 8px 22px rgba(15,23,42,.04); transform: translateY(-1px); }
+.info-item.editing { border-bottom-color: var(--bd); }
+.info-label { font-size: 0.8rem; font-weight: 600; color: var(--t3); display: flex; justify-content: space-between; align-items:center; gap:10px; }
+.info-value { font-size: 0.96rem; color: var(--t1); min-height: 42px; padding: 10px 12px; background: #fff; border-radius: 10px; border: 1px solid rgba(226,232,240,.85); line-height:1.6; }
+.info-input { font-size: 0.95rem; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--bd); outline: none; font-family: inherit; width: 100%; transition: border-color 0.2s; background:#fff; }
+.info-input:focus { border-color: var(--or); }
+.item-actions { display: none; gap: 6px; }
+.info-item.editing .item-actions { display: flex; }
+.info-item.editing .info-value { display: none; }
+.info-item:not(.editing) .info-input { display: none; }
+.action-icon { cursor: pointer; color: var(--t3); font-size: 0.8rem; padding: 2px 4px; }
+.action-icon:hover { color: var(--accent); }
+
+/* Right Area */
+.right-section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.hero-stat { min-width:auto; padding:6px 10px; border-radius:999px; background:#f8fafc; border:1px solid rgba(226,232,240,.88); display:inline-flex; align-items:center; gap:6px; }
+.hero-stat-value { display:inline; font-size:.82rem; font-weight:800; color:var(--t1); }
+.hero-stat-label { display:inline; margin-top:0; font-size:.72rem; color:var(--t3); font-weight:700; }
+.selection-badge { display:inline-flex; align-items:center; min-height:30px; padding:5px 10px; border-radius:999px; background:rgba(14,165,233,.07); color:#0369a1; border:1px solid rgba(125,211,252,.4); font-size:.76rem; font-weight:700; width:fit-content; white-space:nowrap; }
+.tag-rail { display:flex; gap:8px; flex-wrap:wrap; padding:10px 12px; background:rgba(255,255,255,.72); border-radius:16px; border:1px solid rgba(226,232,240,.88); box-shadow:var(--sh); }
+.tag-rail-label { font-size:.74rem; font-weight:800; color:#0f766e; min-height:30px; display:flex; align-items:center; }
+.tag-rail-list { display:flex; gap:8px; flex-wrap:wrap; flex:1; }
+.tag-rail-chip { display:inline-flex; align-items:center; min-height:30px; padding:5px 10px; border-radius:999px; border:1px solid rgba(125,211,252,.42); background:#f0f9ff; color:#0369a1; font-size:.76rem; font-weight:700; cursor:pointer; transition:.2s; }
+.tag-rail-chip:hover { background:#e0f2fe; border-color:#38bdf8; }
+.tag-rail-chip.active { background:#0284c7; color:#fff; border-color:#0284c7; }
+.ops-grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:10px; margin-top:6px; opacity:.84; }
+.ops-card { padding:12px 14px; border-radius:16px; background:rgba(255,255,255,.56); border:1px solid rgba(226,232,240,.78); box-shadow:none; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.ops-kicker { font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:#94a3b8; }
+.atlas-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+.atlas-card { position:relative; min-height:92px; border-radius:14px; overflow:hidden; border:1px solid rgba(226,232,240,.78); background:linear-gradient(135deg, #475569, #64748b); color:#fff; cursor:pointer; }
+.atlas-card:hover { transform:none; box-shadow:none; border-color:rgba(148,163,184,.55); }
+.atlas-card.active { border-color:rgba(59,130,246,.42); box-shadow:0 0 0 1px rgba(59,130,246,.14); }
+.atlas-card img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.22; }
+.atlas-overlay { position:absolute; inset:0; padding:10px; display:flex; flex-direction:column; justify-content:space-between; background:linear-gradient(180deg, rgba(51,65,85,.16), rgba(51,65,85,.58)); }
+.atlas-name { font-size:.82rem; font-weight:700; line-height:1.25; }
+.atlas-meta { font-size:.7rem; color:rgba(255,255,255,.74); font-weight:600; }
+.recent-list { display:flex; flex-direction:column; gap:8px; }
+.recent-item { display:grid; grid-template-columns:44px minmax(0, 1fr) auto; gap:10px; align-items:center; padding:8px; border-radius:14px; border:1px solid rgba(226,232,240,.8); background:rgba(255,255,255,.72); cursor:pointer; transition:.2s; }
+.recent-item:hover { border-color:rgba(148,163,184,.4); box-shadow:none; transform:none; }
+.recent-thumb { width:44px; height:44px; border-radius:10px; object-fit:cover; background:#f8fafc; opacity:.88; }
+.recent-body { min-width:0; display:flex; flex-direction:column; gap:2px; }
+.recent-title { font-size:.8rem; font-weight:700; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.recent-desc { display:none; }
+.recent-meta { font-size:.7rem; color:#94a3b8; font-weight:700; white-space:nowrap; }
+
+/* Filter & Gallery */
+.gallery-section { display: flex; flex-direction: column; gap: 0; min-height: 0; }
+.gallery-header { position:fixed; top:124px; right:var(--gallery-panel-right); z-index:900; width:var(--gallery-panel-width); max-height:calc(100vh - 156px); display:flex; flex-direction:column; gap:10px; background: rgba(255,255,255,.9); backdrop-filter: blur(18px); border-radius: 18px; box-shadow: 0 22px 60px rgba(15,23,42,.14); border: 1px solid rgba(226,232,240,.9); padding: 14px; overflow:auto; scrollbar-width:thin; transform:translateX(calc(100% + 22px)); transition:transform .24s ease; }
+.gallery-header.is-open { transform:translateX(0); }
+.gallery-panel-toggle { position:fixed; top:140px; right:0; z-index:901; width:var(--gallery-toggle-width); height:56px; border:none; border-radius:999px 0 0 999px; display:flex; align-items:center; justify-content:center; padding:0; background:linear-gradient(180deg, rgba(15,23,42,.88), rgba(30,41,59,.82)); color:rgba(255,255,255,.94); box-shadow:0 12px 28px rgba(15,23,42,.16); cursor:pointer; font-size:.8rem; line-height:1; font-weight:800; letter-spacing:-.02em; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); transition:right .24s ease, top .24s ease, background .2s ease, border-radius .24s ease, transform .24s ease, box-shadow .24s ease, opacity .24s ease; }
+.gallery-panel-toggle.is-open { border-radius:999px; transform:none; background:linear-gradient(180deg, rgba(15,23,42,.84), rgba(30,41,59,.8)); }
+.gallery-panel-toggle.is-drawer-handle { border-radius:999px; box-shadow:0 12px 26px rgba(15,23,42,.14), 0 0 0 1px rgba(255,255,255,.26); }
+.gallery-panel-toggle:hover { background:linear-gradient(180deg, rgba(15,23,42,.94), rgba(17,24,39,.88)); transform:translateX(-1px); box-shadow:0 16px 34px rgba(15,23,42,.2); opacity:1; }
+.gallery-panel-toggle:active { transform:scale(.98); }
+.gallery-header::-webkit-scrollbar { width: 6px; }
+.gallery-header::-webkit-scrollbar-thumb { background: rgba(148,163,184,.55); border-radius: 999px; }
+.gallery-topbar { display:flex; align-items:center; gap:8px; min-width:0; flex:0 0 auto; }
+.gallery-heading { display:flex; align-items:center; gap:8px; min-width:0; flex:0 0 auto; }
+.gallery-heading-main { display:flex; align-items:center; gap:8px; flex-wrap:nowrap; min-width:0; }
+.gallery-title-inline { font-size:.86rem; font-weight:800; color:var(--t2); white-space:nowrap; }
+.gallery-toolbar-actions { display:none; }
+.gallery-controls { display:flex; flex-direction:column; align-items:stretch; gap:10px; min-width:0; }
+.view-switch { display:inline-flex; align-items:center; gap:6px; padding:4px; border-radius:14px; background:#f8fafc; border:1px solid rgba(226,232,240,.9); }
+.view-switch-btn { min-width:62px; height:34px; padding:0 10px; border:none; border-radius:10px; background:transparent; color:#64748b; font:inherit; font-size:.78rem; font-weight:700; cursor:pointer; transition:.2s; }
+.view-switch-btn.active { background:#0f172a; color:#fff; box-shadow:0 10px 24px rgba(15,23,42,.15); }
+.filter-dropdown { position: relative; width: 100%; }
+.filter-btn { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--bd); background: #fff; font-weight: 600; font-size: 0.84rem; cursor: pointer; color: var(--t1); min-width: 0; width:100%; justify-content: space-between; box-shadow: inset 0 1px 0 rgba(255,255,255,.9); }
+.filter-btn:hover { border-color: #cbd5e1; }
+.filter-menu { position: absolute; top: 100%; right: 0; margin-top: 8px; background: #fff; border-radius: 14px; border: 1px solid var(--bd); box-shadow: var(--shh); width: 100%; min-width: 150px; max-height: 300px; overflow-y: auto; z-index: 10; display: none; padding:4px; }
+.filter-menu.show { display: block; }
+.filter-item { padding: 10px 12px; cursor: pointer; font-size: 0.85rem; transition: background 0.2s, color 0.2s; border-radius:10px; }
+.filter-menu::-webkit-scrollbar { width: 6px; }
+.filter-menu::-webkit-scrollbar-thumb { background: rgba(0,0,0,.12); border-radius: 3px; }
+.filter-item:hover { background: var(--tg); }
+.filter-item.active { background: #f0f8ff; color: #0284c7; font-weight: 600; }
+
+.gallery-search { display:none; }
+.gallery-sort { height:42px; width:100%; border-radius:12px; border:1px solid var(--bd); background:#fff; padding:0 12px; font:inherit; color:var(--t1); outline:none; }
+.gallery-search:focus, .gallery-sort:focus { border-color: var(--or); box-shadow: 0 0 0 3px rgba(249,115,22,.12); }
+.gallery-grid { column-width: 280px; column-gap: 20px; overflow: visible; padding: 0; min-height: 320px; margin-top: 0; }
+.gallery-grid.is-list { display:grid; grid-template-columns: 1fr; column-width:auto; column-gap:0; gap:18px; }
+.gallery-grid.is-list .gallery-card { display:grid; grid-template-columns: 220px minmax(0, 1fr); align-items:stretch; margin-bottom:0; }
+.gallery-grid.is-list .gallery-img { height:100%; aspect-ratio:auto; min-height:180px; max-height:320px; }
+.gallery-grid.is-list .gallery-img-wrap { height:100%; }
+.gallery-grid.is-list .gallery-body { padding:18px; }
+.gallery-card { break-inside: avoid; border-radius: 22px; overflow: hidden; border: 1px solid rgba(226,232,240,.95); box-shadow: 0 8px 28px rgba(15,23,42,0.05); transition: transform 0.28s, box-shadow 0.28s, border-color 0.28s; cursor: pointer; background: linear-gradient(180deg, rgba(255,255,255,.99), rgba(248,250,252,.96)); display: inline-flex; flex-direction: column; width: 100%; height: auto; justify-content: flex-start; position:relative; margin: 0 0 20px; }
+.gallery-card:hover { transform: translateY(-8px) scale(1.01); box-shadow: 0 24px 60px rgba(15,23,42,.16); border-color: rgba(249,115,22,.28); }
+.gallery-img-wrap { position:relative; overflow:hidden; background:linear-gradient(180deg, #f8fafc, #eef2ff); }
+.gallery-img { width: 100%; height: auto; object-fit: cover; display: block; flex-shrink: 0; transition: transform .45s ease; background:#f8fafc; }
+.gallery-card:hover .gallery-img { transform: scale(1.06); }
+.gallery-media-overlay { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:space-between; padding:14px; background:linear-gradient(180deg, rgba(15,23,42,.12) 0%, rgba(15,23,42,.06) 32%, rgba(15,23,42,.74) 100%); }
+.gallery-overlay-top { display:flex; justify-content:flex-start; }
+.gallery-overlay-bottom { display:flex; flex-direction:column; gap:8px; color:#fff; }
+.gallery-chip { display:inline-flex; align-items:center; min-height:28px; padding:4px 10px; border-radius:999px; background:rgba(15,23,42,.54); color:#fff; font-size:.72rem; font-weight:700; backdrop-filter:blur(10px); }
+.gallery-title { font-size: 1rem; font-weight: 800; line-height:1.45; color:#fff; text-align:left; display:block; width:100%; margin:0; white-space:normal; text-shadow:0 6px 18px rgba(15,23,42,.35); }
+.gallery-overlay-desc { font-size:.82rem; line-height:1.7; color:rgba(255,255,255,.86); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; opacity:.85; transform:translateY(6px); transition:opacity .28s ease, transform .28s ease; }
+.gallery-card:hover .gallery-overlay-desc { opacity:1; transform:translateY(0); }
+.gallery-body { display:flex; flex-direction:column; gap:8px; padding:12px 14px 14px; }
+.gallery-meta { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:auto; font-size:.75rem; color:var(--t3); font-weight:700; }
+.gallery-grid::-webkit-scrollbar { width: 6px; }
+.gallery-grid::-webkit-scrollbar-thumb { background: rgba(0,0,0,.12); border-radius: 3px; }
+.gallery-skeleton { pointer-events:none; border-style:none; overflow:hidden; }
+.gallery-skeleton-media { height:320px; background:linear-gradient(90deg, rgba(226,232,240,.72) 0%, rgba(248,250,252,.96) 50%, rgba(226,232,240,.72) 100%); background-size:220% 100%; animation:skeletonShimmer 1.25s linear infinite; }
+.gallery-skeleton-body { display:flex; flex-direction:column; gap:10px; padding:14px; }
+.gallery-skeleton-line { height:12px; border-radius:999px; background:linear-gradient(90deg, rgba(226,232,240,.72) 0%, rgba(248,250,252,.96) 50%, rgba(226,232,240,.72) 100%); background-size:220% 100%; animation:skeletonShimmer 1.25s linear infinite; }
+.gallery-skeleton-line.short { width:38%; }
+.gallery-skeleton-line.medium { width:62%; }
+.gallery-footer { display:flex; align-items:center; justify-content:center; min-height:58px; margin-top:4px; border-radius:16px; border:1px dashed rgba(226,232,240,.95); background:rgba(255,255,255,.76); color:var(--t3); font-size:.82rem; font-weight:700; }
+.gallery-footer.is-hidden { display:none; }
+.gallery-footer.is-loading { color:#0284c7; border-color:rgba(125,211,252,.75); background:rgba(240,249,255,.9); }
+.back-to-top { position:fixed; right:22px; bottom:24px; width:48px; height:48px; border:none; border-radius:999px; background:#0f172a; color:#fff; box-shadow:0 18px 40px rgba(15,23,42,.24); cursor:pointer; opacity:0; transform:translateY(16px); pointer-events:none; transition:right .24s ease, transform .24s ease, opacity .24s ease; z-index:1100; }
+.back-to-top.show { opacity:1; transform:translateY(0); pointer-events:auto; }
+.back-to-top.is-panel-open { right:calc(var(--gallery-panel-right) + var(--gallery-panel-width) + var(--gallery-toggle-width) + 18px); }
+@keyframes skeletonShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -20% 0; }
+}
+
+.gallery-grid:has(> .empty-gallery:only-child) { display:flex; justify-content:center; column-width:auto; column-gap:0; min-height:260px; }
+.empty-gallery { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; min-height: 150px; color: var(--t3); font-size: 0.9rem; background: linear-gradient(180deg, #f8fafc, #ffffff); border-radius: 20px; border: 1px dashed var(--bd); padding: 22px; text-align:center; line-height:1.8; }
+.gallery-grid > .empty-gallery { flex:0 1 420px; width:min(420px, 100%); margin:32px auto 0; }
+.detail-modal { position:fixed; inset:0; background:rgba(15,23,42,.62); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:22px; z-index:1200; }
+.detail-modal.show { display:flex; }
+.detail-dialog { width:min(1120px, 96vw); max-height:92vh; overflow:hidden; background:linear-gradient(180deg, rgba(255,255,255,.99), rgba(248,250,252,.98)); border:1px solid rgba(226,232,240,.95); border-radius:24px; box-shadow:0 28px 80px rgba(15,23,42,.24); display:grid; grid-template-columns:minmax(320px, 1.1fr) minmax(280px, .9fr); }
+.detail-media { background:#0f172a; min-height:320px; display:flex; align-items:center; justify-content:center; }
+.detail-media img { width:100%; height:100%; max-height:92vh; object-fit:contain; }
+.detail-body { padding:28px; display:flex; flex-direction:column; gap:14px; min-width:0; }
+.detail-eyebrow { font-size:.78rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:#0284c7; }
+.detail-title { font-size:1.55rem; line-height:1.25; font-weight:800; color:var(--t1); }
+.detail-desc { font-size:.95rem; line-height:1.75; color:var(--t2); white-space:pre-wrap; overflow:auto; }
+.detail-meta { display:flex; flex-wrap:wrap; gap:8px; }
+.detail-meta-chip { display:inline-flex; align-items:center; min-height:32px; padding:6px 10px; border-radius:999px; background:#f8fafc; border:1px solid rgba(226,232,240,.9); color:#475569; font-size:.78rem; font-weight:700; }
+.detail-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:auto; }
+.detail-close { position:absolute; top:16px; right:18px; width:40px; height:40px; border-radius:999px; border:none; background:rgba(15,23,42,.68); color:#fff; font-size:1.2rem; cursor:pointer; }
+.detail-nav { display:flex; gap:10px; }
+@media (max-width: 1100px) {
+  :root {
+    --gallery-panel-right: 12px;
+    --gallery-panel-width: 160px;
+  }
+  .container { grid-template-columns: 1fr; }
+  .right-section { max-height: none !important; }
+  .detail-dialog, .ops-grid { grid-template-columns: 1fr; }
+  .gallery-topbar { align-items:stretch; flex-direction:column; }
+  .gallery-heading, .gallery-toolbar-actions, .gallery-controls { width:100%; }
+  .gallery-toolbar-actions { justify-content:flex-start; }
+  .gallery-header { top:96px; }
+  .gallery-heading, .gallery-controls { flex-wrap:wrap; }
+  .gallery-controls { justify-content: stretch; }
+  .filter-dropdown, .gallery-search, .gallery-sort, .view-switch { width: 100%; min-width: 0; }
+  .gallery-grid.is-list .gallery-card { grid-template-columns: 1fr; }
+  .gallery-grid { column-width: 220px; }
+  .atlas-grid { grid-template-columns: 1fr; }
+  .recent-item { grid-template-columns:58px minmax(0, 1fr); }
+  .recent-meta { grid-column:2; }
+}
+@media (max-width: 720px), (max-height: 760px) {
+  :root {
+    --gallery-panel-right: 12px;
+    --gallery-panel-width: min(156px, calc(100vw - 64px));
+    --gallery-toggle-width: 26px;
+  }
+  .gallery-header { top:88px; max-height:calc(100vh - 164px); padding:12px; }
+  .gallery-panel-toggle { top:104px; height:50px; font-size:.74rem; }
+  .back-to-top { right:14px; bottom:16px; width:44px; height:44px; }
+}
+</style>
+<script src="utils.js"></script>
+<script src="/nav-auth.js?v=1781600000000" defer></script>
+</head>
+<body>
+
+<div class="hd-nav">
+  <div class="logo" onclick="location.href='index.html'">ZrhAi<em>Prompts</em></div>
+  <div class="nav-area" id="commonNavArea" data-prefix="">
+        <!-- Common navigation will be injected here by nav-auth.js -->
+  </div>
+</div>
+
+<div class="container">
+    <!-- Right Content Section -->
+    <div class="right-section">
+        <div class="gallery-section">
+            <button class="gallery-panel-toggle is-open" id="galleryPanelToggle" type="button" aria-label="收起关联展示功能栏" title="收起功能栏">›</button>
+            <div class="gallery-header is-open" id="galleryHeaderPanel">
+                <div class="gallery-topbar">
+                    <div class="gallery-heading">
+                        <div class="gallery-heading-main">
+                            <div class="gallery-title-inline">关联展示</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-controls">
+                    <div class="filter-dropdown" id="tagDropdownContainer">
+                        <div class="filter-btn" onclick="toggleFilterMenu()">
+                            <span id="currentTagText">请选择关联分类</span>
+                            <span style="font-size: 0.75rem;">▼</span>
+                        </div>
+                        <div class="filter-menu" id="filterMenu">
+                            <!-- Tags injected here -->
+                        </div>
+                    </div>
+                    <select class="gallery-sort" id="gallerySortSelect">
+                        <option value="default">默认排序</option>
+                        <option value="title">按标题 A-Z</option>
+                        <option value="newest">最近更新优先</option>
+                    </select>
+                    <div class="view-switch">
+                        <button class="view-switch-btn active" id="gridViewBtn" type="button">卡片</button>
+                        <button class="view-switch-btn" id="listViewBtn" type="button">列表</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="gallery-grid" id="galleryGrid">
+                <div class="empty-gallery">请选择一个关联分类，内容会显示在这里。</div>
+            </div>
+            <div class="gallery-footer is-hidden" id="galleryFooter"></div>
+        </div>
+    </div>
+</div>
+
+<button class="back-to-top" id="backToTopBtn" type="button" aria-label="回到顶部">↑</button>
+
+<div class="detail-modal" id="detailModal" aria-hidden="true">
+    <div class="detail-dialog" style="position:relative;">
+        <button class="detail-close" id="detailCloseBtn" type="button">×</button>
+        <div class="detail-media">
+            <img id="detailImage" alt="详情预览">
+        </div>
+        <div class="detail-body">
+            <div class="detail-eyebrow" id="detailEyebrow">关联内容</div>
+            <div class="detail-title" id="detailTitle">未命名</div>
+            <div class="detail-desc" id="detailDesc">暂无说明</div>
+            <div class="detail-meta" id="detailMeta"></div>
+            <div class="detail-actions">
+                <div class="detail-nav">
+                    <button class="btn" id="detailPrevBtn" type="button">上一项</button>
+                    <button class="btn" id="detailNextBtn" type="button">下一项</button>
+                </div>
+                <button class="btn" id="detailCopyTitleBtn" type="button">复制标题</button>
+                <button class="btn" id="detailCopyDescBtn" type="button">复制描述</button>
+                <button class="btn btn-primary" id="detailOpenImageBtn" type="button">打开原图</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Permission check init logic handled by nav-auth.js implicitly, but we enforce page block here
+    document.addEventListener('DOMContentLoaded', () => {
+        const perms = JSON.parse(localStorage.getItem('auth_permissions') || '[]');
+        const role = localStorage.getItem('auth_role');
+        if (role !== 'admin' && !perms.includes('ZmtView.html')) {
+            window.location.href = perms.length > 0 ? perms[0] : 'login.html';
+        }
+        
+        const user = localStorage.getItem('auth_user');
+        if (user) {
+            const userBtn = document.getElementById('usernameDisplay');
+            if (userBtn) {
+                userBtn.textContent = user + ' ▼';
+                userBtn.style.display = 'inline-block';
+            }
+        }
+        
+        initZmtView();
+    });
+
+    // --- State ---
+    let isEditingInfo = false;
+    let infoFields = [
+        { id: '1', label: '昵称', value: '张三' },
+        { id: '2', label: '个性签名', value: '探索无限AI创意灵感' }
+    ];
+    let allCards = [];
+    let currentTag = '';
+    let gallerySearchTerm = '';
+    let gallerySortMode = 'default';
+    let galleryViewMode = 'grid';
+    let renderedGalleryCards = [];
+    let galleryLoadedCount = 0;
+    let galleryLoadingMore = false;
+    let galleryLoadTimer = 0;
+    let detailImageSrc = '';
+    const GALLERY_BATCH_SIZE = 18;
+
+    const profileNameDisplay = document.getElementById('profileNameDisplay');
+    const profileTaglineDisplay = document.getElementById('profileTaglineDisplay');
+    const profileRoleChip = document.getElementById('profileRoleChip');
+    const profileFocusChip = document.getElementById('profileFocusChip');
+    const profileFieldCount = document.getElementById('profileFieldCount');
+    const profileSyncStatus = document.getElementById('profileSyncStatus');
+    const currentCategoryBadgeEl = document.getElementById('currentCategoryBadge');
+    const heroPreviewBtn = document.getElementById('heroPreviewBtn');
+    const heroResetBtn = document.getElementById('heroResetBtn');
+    const gallerySearchInput = document.getElementById('gallerySearchInput');
+    const gallerySortSelect = document.getElementById('gallerySortSelect');
+    const galleryGrid = document.getElementById('galleryGrid');
+    const galleryFooter = document.getElementById('galleryFooter');
+    const gridViewBtn = document.getElementById('gridViewBtn');
+    const listViewBtn = document.getElementById('listViewBtn');
+    const galleryPanelToggle = document.getElementById('galleryPanelToggle');
+    const galleryHeaderPanel = document.getElementById('galleryHeaderPanel');
+    const tagRailList = document.getElementById('tagRailList');
+    const categoryAtlas = document.getElementById('categoryAtlas');
+    const recentUpdatesList = document.getElementById('recentUpdatesList');
+    const detailModal = document.getElementById('detailModal');
+    const detailCloseBtn = document.getElementById('detailCloseBtn');
+    const detailImage = document.getElementById('detailImage');
+    const detailEyebrow = document.getElementById('detailEyebrow');
+    const detailTitle = document.getElementById('detailTitle');
+    const detailDesc = document.getElementById('detailDesc');
+    const detailMeta = document.getElementById('detailMeta');
+    const detailPrevBtn = document.getElementById('detailPrevBtn');
+    const detailNextBtn = document.getElementById('detailNextBtn');
+    const detailCopyTitleBtn = document.getElementById('detailCopyTitleBtn');
+    const detailCopyDescBtn = document.getElementById('detailCopyDescBtn');
+    const detailOpenImageBtn = document.getElementById('detailOpenImageBtn');
+    const backToTopBtn = document.getElementById('backToTopBtn');
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+    function escapeAttr(value) {
+        return escapeHtml(value);
+    }
+    function getFieldValueByKeywords(keywords) {
+        const match = infoFields.find(field => keywords.some(keyword => String(field.label || '').includes(keyword)));
+        return match ? String(match.value || '').trim() : '';
+    }
+    function getInfoFieldGroups() {
+        const buckets = [
+            { key: 'identity', title: '基础身份', labels: ['昵称', '姓名', '名称', '身份', '角色', '职业', '定位', '年龄', '生日', '地区', '城市'] },
+            { key: 'style', title: '风格定位', labels: ['个性签名', '简介', '介绍', '描述', '风格', '方向', '领域', '标签', '擅长'] },
+            { key: 'contact', title: '链接与联系', labels: ['微信', '邮箱', '电话', '网址', '主页', '链接', '社媒', '微博', '小红书'] },
+            { key: 'other', title: '补充信息', labels: [] }
+        ];
+        const grouped = buckets.map(bucket => ({ ...bucket, items: [] }));
+        infoFields.forEach(field => {
+            const label = String(field.label || '');
+            const target = grouped.find(group => group.key !== 'other' && group.labels.some(keyword => label.includes(keyword))) || grouped.find(group => group.key === 'other');
+            target.items.push(field);
+        });
+        return grouped.filter(group => group.items.length > 0);
+    }
+    function setProfileSyncState(mode, customText = '') {
+        if (!profileSyncStatus) return;
+        profileSyncStatus.className = 'profile-pill';
+        if (mode === 'saving') {
+            profileSyncStatus.classList.add('is-saving');
+            profileSyncStatus.textContent = customText || '保存中';
+            return;
+        }
+        if (mode === 'saved') {
+            profileSyncStatus.classList.add('is-saved');
+            profileSyncStatus.textContent = customText || '已同步';
+            return;
+        }
+        if (mode === 'local') {
+            profileSyncStatus.classList.add('is-local');
+            profileSyncStatus.textContent = customText || '仅本地更新';
+            return;
+        }
+        profileSyncStatus.textContent = customText || '已加载';
+    }
+    function updateProfileSummary() {
+        const displayName = getFieldValueByKeywords(['昵称', '姓名', '名称', '角色']) || String(infoFields[0]?.value || '').trim() || '未设置名称';
+        const tagline = getFieldValueByKeywords(['个性签名', '简介', '介绍', '描述']) || String(infoFields[1]?.value || '').trim() || '补充一句简介，让这个页面更像完整的人物展示主页。';
+        const roleText = getFieldValueByKeywords(['身份', '角色', '职业', '定位']) || '展示身份待补充';
+        const focusText = getFieldValueByKeywords(['风格', '方向', '领域', '标签']) || '内容方向待补充';
+        if (profileNameDisplay) profileNameDisplay.textContent = displayName;
+        if (profileTaglineDisplay) profileTaglineDisplay.textContent = tagline;
+        if (profileRoleChip) profileRoleChip.textContent = roleText;
+        if (profileFocusChip) profileFocusChip.textContent = focusText;
+        if (profileFieldCount) profileFieldCount.textContent = `${infoFields.length} 项资料`;
+    }
+    function renderTagRail() {
+        if (!tagRailList) return;
+        const tags = getConfiguredTags().slice(0, 8);
+        if (!tags.length) {
+            tagRailList.innerHTML = '<span class="tag-rail-chip">暂无分类</span>';
+            return;
+        }
+        tagRailList.innerHTML = tags.map(tag => `
+            <button type="button" class="tag-rail-chip ${currentTag === tag ? 'active' : ''}" data-tag="${tag}">
+                ${tag}
+            </button>
+        `).join('');
+    }
+    function getConfiguredTags() {
+        const configured = [];
+        try {
+            const raw = JSON.parse(localStorage.getItem('zrh_custom_tags') || '[]');
+            if (Array.isArray(raw)) configured.push(...raw.map(item => String(item || '').trim()).filter(Boolean));
+        } catch (e) {}
+        const fromCards = [];
+        allCards.forEach(card => {
+            if (Array.isArray(card.customTags)) {
+                fromCards.push(...card.customTags.map(tag => String(tag || '').trim()).filter(Boolean));
+            }
+        });
+        return Array.from(new Set([...configured, ...fromCards]));
+    }
+    function getCardDescription(card) {
+        return String(card?.description || card?.desc || card?.summary || card?.content || card?.prompt || card?.text || '').replace(/\s+/g, ' ').trim();
+    }
+    function getCardDisplayImage(card) {
+        const displayImg = (card?.imgs && card.imgs.length > 0) ? card.imgs[0] : (card?.imgSrc || '');
+        if (!displayImg) {
+            return "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='800'><rect width='100%' height='100%' fill='%23f8fafc'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%2394a3b8' font-size='28'>No Preview</text></svg>";
+        }
+        return displayImg.startsWith('img/') ? displayImg + '?token=' + (localStorage.getItem('auth_token') || '') : displayImg;
+    }
+    function getCardTimestamp(card) {
+        const raw = card?.updatedAt || card?.updateTime || card?.createdAt || card?.createTime || card?.timestamp || 0;
+        const numeric = Number(raw);
+        if (numeric) return numeric;
+        const parsed = Date.parse(raw);
+        return Number.isNaN(parsed) ? 0 : parsed;
+    }
+    function formatCardTime(timestamp) {
+        if (!timestamp) return '时间未知';
+        const date = new Date(timestamp);
+        if (Number.isNaN(date.getTime())) return '时间未知';
+        const yyyy = date.getFullYear();
+        const mm = String(date.getMonth() + 1).padStart(2, '0');
+        const dd = String(date.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    }
+    function getCardIdentity(card) {
+        return [card?.title || '', getCardDisplayImage(card), getCardTimestamp(card)].join('||');
+    }
+    function applyGalleryViewMode() {
+        if (!galleryGrid) return;
+        galleryGrid.classList.toggle('is-list', galleryViewMode === 'list');
+        if (gridViewBtn) gridViewBtn.classList.toggle('active', galleryViewMode === 'grid');
+        if (listViewBtn) listViewBtn.classList.toggle('active', galleryViewMode === 'list');
+    }
+    function clearGalleryLoadTimer() {
+        if (galleryLoadTimer) {
+            clearTimeout(galleryLoadTimer);
+            galleryLoadTimer = 0;
+        }
+    }
+    function clearGallerySkeletons() {
+        galleryGrid?.querySelectorAll('.gallery-skeleton').forEach(item => item.remove());
+    }
+    function createGallerySkeletonElement() {
+        const skeleton = document.createElement('div');
+        skeleton.className = 'gallery-card gallery-skeleton';
+        skeleton.innerHTML = `
+            <div class="gallery-skeleton-media"></div>
+            <div class="gallery-skeleton-body">
+                <div class="gallery-skeleton-line"></div>
+                <div class="gallery-skeleton-line medium"></div>
+                <div class="gallery-skeleton-line short"></div>
+            </div>
+        `;
+        return skeleton;
+    }
+    function showGallerySkeleton(count = 4) {
+        if (!galleryGrid) return;
+        clearGallerySkeletons();
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < count; i += 1) {
+            fragment.appendChild(createGallerySkeletonElement());
+        }
+        galleryGrid.appendChild(fragment);
+    }
+    function setGalleryFooter(message = '', mode = 'idle') {
+        if (!galleryFooter) return;
+        galleryFooter.textContent = message;
+        galleryFooter.classList.toggle('is-hidden', !message);
+        galleryFooter.classList.toggle('is-loading', mode === 'loading');
+    }
+    function createGalleryCardElement(card) {
+        const finalImgSrc = getCardDisplayImage(card);
+        const desc = getCardDescription(card);
+        const div = document.createElement('div');
+        div.className = 'gallery-card';
+        div.innerHTML = `
+            <div class="gallery-img-wrap">
+                <img src="${escapeAttr(finalImgSrc)}" class="gallery-img" alt="${escapeAttr(card.title || '图片')}" loading="lazy" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'800\' height=\'800\'><rect width=\'100%\' height=\'100%\' fill=\'%23f8fafc\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%2394a3b8\'>加载失败</text></svg>'">
+                <div class="gallery-media-overlay">
+                    <div class="gallery-overlay-top">
+                        <div class="gallery-chip">${escapeHtml(currentTag)}</div>
+                    </div>
+                    <div class="gallery-overlay-bottom">
+                        <div class="gallery-title" title="${escapeAttr(card.title || '未命名')}">${escapeHtml(card.title || '未命名')}</div>
+                        <div class="gallery-overlay-desc">${escapeHtml(desc || '当前内容暂无额外说明，可在原始数据中补充摘要、描述或 prompt 备注。')}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-body">
+                <div class="gallery-meta">
+                    <span>${Array.isArray(card.imgs) ? card.imgs.length : (card.imgSrc ? 1 : 0)} 张图片</span>
+                    <span>${formatCardTime(getCardTimestamp(card))}</span>
+                </div>
+            </div>
+        `;
+        div.onclick = () => openDetailModal(card);
+        return div;
+    }
+    function updateGalleryStatus() {
+        if (!galleryGrid) return;
+        if (!renderedGalleryCards.length) return;
+        setGalleryFooter(
+            galleryLoadedCount < renderedGalleryCards.length
+                ? `继续下滑，自动加载更多内容 (${galleryLoadedCount}/${renderedGalleryCards.length})`
+                : `已展示全部 ${renderedGalleryCards.length} 条内容`
+        );
+    }
+    function ensureGalleryFillViewport() {
+        if (galleryLoadingMore || galleryLoadedCount >= renderedGalleryCards.length) return;
+        const documentHeight = Math.max(
+            document.body.scrollHeight,
+            document.documentElement.scrollHeight
+        );
+        if (documentHeight <= window.innerHeight + 120) {
+            appendMoreGalleryCards();
+        }
+    }
+    function appendMoreGalleryCards() {
+        if (!galleryGrid || galleryLoadingMore || galleryLoadedCount >= renderedGalleryCards.length) {
+            updateGalleryStatus();
+            return;
+        }
+        galleryLoadingMore = true;
+        const isInitialLoad = galleryLoadedCount === 0;
+        setGalleryFooter('内容加载中...', 'loading');
+        showGallerySkeleton(isInitialLoad ? 6 : 3);
+        const nextCount = Math.min(galleryLoadedCount + GALLERY_BATCH_SIZE, renderedGalleryCards.length);
+        const nextBatch = renderedGalleryCards.slice(galleryLoadedCount, nextCount);
+        clearGalleryLoadTimer();
+        galleryLoadTimer = window.setTimeout(() => {
+            clearGallerySkeletons();
+            nextBatch.forEach(card => {
+                galleryGrid.appendChild(createGalleryCardElement(card));
+            });
+            galleryLoadedCount = nextCount;
+            galleryLoadingMore = false;
+            updateGalleryStatus();
+            requestAnimationFrame(() => ensureGalleryFillViewport());
+        }, isInitialLoad ? 180 : 120);
+    }
+    function renderCategoryAtlas() {
+        if (!categoryAtlas) return;
+        const tags = getConfiguredTags().slice(0, 4);
+        if (!tags.length) {
+            categoryAtlas.innerHTML = '<div class="empty-gallery" style="min-height:160px;">分类总览会根据现有标签和内容自动生成。</div>';
+            return;
+        }
+        categoryAtlas.innerHTML = tags.map(tag => {
+            const cards = allCards.filter(card => Array.isArray(card?.customTags) && card.customTags.includes(tag));
+            const cover = cards[0] ? getCardDisplayImage(cards[0]) : '';
+            const latest = cards.reduce((max, card) => Math.max(max, getCardTimestamp(card)), 0);
+            return `
+                <button type="button" class="atlas-card ${currentTag === tag ? 'active' : ''}" data-tag="${escapeAttr(tag)}">
+                    ${cover ? `<img src="${escapeAttr(cover)}" alt="${escapeAttr(tag)}">` : ''}
+                    <div class="atlas-overlay">
+                        <div class="atlas-name">${escapeHtml(tag)}</div>
+                        <div class="atlas-meta">${cards.length} 条内容 · ${latest ? formatCardTime(latest) : '等待更新'}</div>
+                    </div>
+                </button>
+            `;
+        }).join('');
+    }
+    function renderRecentUpdates() {
+        if (!recentUpdatesList) return;
+        const source = currentTag
+            ? allCards.filter(card => Array.isArray(card?.customTags) && card.customTags.includes(currentTag))
+            : allCards.slice();
+        const recentCards = source
+            .slice()
+            .sort((a, b) => getCardTimestamp(b) - getCardTimestamp(a))
+            .slice(0, 5);
+        if (!recentCards.length) {
+            recentUpdatesList.innerHTML = '<div class="empty-gallery" style="min-height:160px;">最近更新内容会在这里出现，方便你快速回看。</div>';
+            return;
+        }
+        recentUpdatesList.innerHTML = recentCards.map(card => `
+            <button type="button" class="recent-item" data-card-key="${escapeAttr(getCardIdentity(card))}">
+                <img class="recent-thumb" src="${escapeAttr(getCardDisplayImage(card))}" alt="${escapeAttr(card.title || '缩略图')}">
+                <div class="recent-body">
+                    <div class="recent-title">${escapeHtml(card.title || '未命名')}</div>
+                    <div class="recent-desc">${escapeHtml(getCardDescription(card) || '当前内容暂无额外说明，可作为近期更新的快速回看入口。')}</div>
+                </div>
+                <div class="recent-meta">${formatCardTime(getCardTimestamp(card))}</div>
+            </button>
+        `).join('');
+    }
+    async function copyTextContent(value, successText) {
+        const text = String(value || '').trim();
+        if (!text) {
+            showToast('当前没有可复制的内容', 'error');
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast(successText || '已复制');
+        } catch (err) {
+            console.error('复制失败', err);
+            showToast('复制失败，请稍后重试', 'error');
+        }
+    }
+    function updateHeroSummary(cards) {
+        const visibleCount = cards.length;
+        if (currentCategoryBadgeEl) currentCategoryBadgeEl.textContent = currentTag ? `当前分类：${currentTag}` : '当前分类：未选择';
+        if (heroPreviewBtn) heroPreviewBtn.disabled = visibleCount === 0;
+        renderCategoryAtlas();
+        renderRecentUpdates();
+    }
+    function openDetailModal(card) {
+        if (!detailModal || !detailImage || !detailTitle || !detailDesc || !detailMeta) return;
+        detailImageSrc = getCardDisplayImage(card);
+        detailImage.src = detailImageSrc;
+        detailEyebrow.textContent = Array.isArray(card?.customTags) && card.customTags.length ? card.customTags.join(' / ') : (currentTag || '关联内容');
+        detailTitle.textContent = card?.title || '未命名';
+        detailDesc.textContent = getCardDescription(card) || '当前内容没有填写额外说明，你可以在原始数据里补充描述、摘要或 prompt 说明。';
+        const metaItems = [
+            `图片数 ${Array.isArray(card?.imgs) ? card.imgs.length : (card?.imgSrc ? 1 : 0)}`,
+            `更新时间 ${formatCardTime(getCardTimestamp(card))}`
+        ];
+        if (card?.author) metaItems.push(`作者 ${card.author}`);
+        detailMeta.innerHTML = metaItems.map(text => `<span class="detail-meta-chip">${text}</span>`).join('');
+        const currentIndex = renderedGalleryCards.findIndex(item => item === card || (item?.title === card?.title && getCardDisplayImage(item) === detailImageSrc));
+        if (detailPrevBtn) detailPrevBtn.disabled = currentIndex <= 0;
+        if (detailNextBtn) detailNextBtn.disabled = currentIndex < 0 || currentIndex >= renderedGalleryCards.length - 1;
+        detailModal.classList.add('show');
+        detailModal.setAttribute('aria-hidden', 'false');
+    }
+    function closeDetailModal() {
+        if (!detailModal) return;
+        detailModal.classList.remove('show');
+        detailModal.setAttribute('aria-hidden', 'true');
+    }
+    
+    // --- Initialization ---
+    async function initZmtView() {
+        await loadDataFromLS();
+        
+        try {
+            const token = localStorage.getItem('auth_token') || '';
+            const res = await fetch('/api/prompts', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                allCards = await res.json();
+            }
+        } catch(e) {
+            console.error('Failed to load prompts from API, falling back to local storage', e);
+            let promptsData = localStorage.getItem('zrh_cards2') || localStorage.getItem('zrh_prompts');
+            if (promptsData) {
+                try {
+                    let parsedData = JSON.parse(promptsData);
+                    allCards = Array.isArray(parsedData) ? parsedData : (parsedData.data || []);
+                } catch (e) { console.error(e); }
+            }
+        }
+        
+        extractAndRenderTags();
+        
+        // Let's try to set the initial tag from the extracted tags instead of just custom_tags
+        const menu = document.getElementById('filterMenu');
+        if (menu && menu.children.length > 0 && !currentTag) {
+             const firstItem = menu.children[0];
+             if (firstItem.textContent !== '暂无分类数据') {
+                 selectTag(firstItem.textContent);
+             }
+        }
+        
+        // If there is still no tag selected, ensure empty state is rendered
+        if (!currentTag) {
+            renderGallery();
+        }
+        updateProfileSummary();
+        renderTagRail();
+        setProfileSyncState('saved', '资料已就绪');
+    }
+
+    async function loadDataFromLS() {
+        const savedAvatar = localStorage.getItem('zmt_avatar');
+        if (savedAvatar) {
+            const preview = document.getElementById('avatarPreview');
+            if (preview) preview.innerHTML = `<img src="${savedAvatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+        }
+        
+        try {
+            const token = localStorage.getItem('auth_token') || '';
+            const res = await fetch('/api/settings/zmt_fields', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    infoFields = data;
+                    localStorage.setItem('zmt_fields', JSON.stringify(infoFields));
+                } else {
+                    const savedFields = localStorage.getItem('zmt_fields');
+                    if (savedFields) {
+                        try { infoFields = JSON.parse(savedFields); } catch(e){}
+                        saveDataToLS(); // Sync local to server
+                    }
+                }
+            }
+        } catch (e) {
+            console.error('Failed to load fields from API', e);
+            const savedFields = localStorage.getItem('zmt_fields');
+            if (savedFields) {
+                try { infoFields = JSON.parse(savedFields); } catch(e){}
+            }
+        }
+        renderInfoList();
+        updateProfileSummary();
+        renderTagRail();
+    }
+
+    async function saveDataToLS() {
+        localStorage.setItem('zmt_fields', JSON.stringify(infoFields));
+        updateProfileSummary();
+        setProfileSyncState('saving');
+        try {
+            const token = localStorage.getItem('auth_token') || '';
+            await fetch('/api/settings/zmt_fields', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(infoFields)
+            });
+            setProfileSyncState('saved', '已同步');
+        } catch (e) {
+            console.error('Failed to save fields to API', e);
+            setProfileSyncState('local', '本地已保存');
+        }
+    }
+
+    // --- Avatar ---
+    function handleAvatarUpload(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const base64 = event.target.result;
+            const preview = document.getElementById('avatarPreview');
+            if (preview) preview.innerHTML = `<img src="${base64}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+            localStorage.setItem('zmt_avatar', base64);
+            setProfileSyncState('local', '头像已更新');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // --- Profile Info Area ---
+    function renderInfoList() {
+        const container = document.getElementById('infoList');
+        if (!container) {
+            updateProfileSummary();
+            return;
+        }
+        container.innerHTML = '';
+
+        if (!infoFields.length) {
+            container.innerHTML = '<div class="empty-gallery" style="min-height:180px;">当前还没有资料字段，点击右上角“新增”即可开始补充人物信息。</div>';
+            updateProfileSummary();
+            return;
+        }
+
+        const groups = getInfoFieldGroups();
+        groups.forEach(group => {
+            const groupEl = document.createElement('section');
+            groupEl.className = 'info-group';
+            groupEl.innerHTML = `
+                <div class="info-group-head">
+                    <div class="info-group-title">${escapeHtml(group.title)}</div>
+                    <div class="info-group-meta">${group.items.length} 项信息</div>
+                </div>
+                <div class="info-group-body"></div>
+            `;
+
+            const body = groupEl.querySelector('.info-group-body');
+            group.items.forEach(field => {
+                const div = document.createElement('div');
+                div.className = `info-item ${isEditingInfo ? 'editing' : ''}`;
+                div.dataset.id = field.id;
+                div.innerHTML = `
+                    <div class="info-label">
+                        <span class="label-text" ${isEditingInfo ? 'contenteditable="true" style="border-bottom:1px dashed #ccc;min-width:40px;" onblur="updateFieldLabel(this, \'' + field.id + '\')"' : ''}>${escapeHtml(field.label)}</span>
+                        <div class="item-actions">
+                            <span class="action-icon" onclick="deleteInfoField('${field.id}')">❌</span>
+                        </div>
+                    </div>
+                    <div class="info-value">${escapeHtml(field.value)}</div>
+                    <input type="text" class="info-input" value="${escapeAttr(field.value)}" onchange="updateFieldValue(this, '${field.id}')">
+                `;
+                body.appendChild(div);
+            });
+            container.appendChild(groupEl);
+        });
+        updateProfileSummary();
+    }
+
+    function toggleEditMode() {
+        isEditingInfo = !isEditingInfo;
+        const btn = document.getElementById('editInfoBtn');
+        if (!btn) return;
+        btn.textContent = isEditingInfo ? '完成' : '编辑';
+        btn.classList.toggle('btn-primary', isEditingInfo);
+        
+        const addBtn = document.getElementById('addInfoBtn');
+        if (addBtn) addBtn.style.display = isEditingInfo ? 'inline-block' : 'none';
+        
+        renderInfoList();
+    }
+
+    function addInfoField() {
+        infoFields.push({ id: Date.now().toString(), label: '新属性', value: '点击编辑内容' });
+        if (!isEditingInfo) toggleEditMode();
+        else renderInfoList();
+        saveDataToLS();
+        
+        // Auto-focus the newly added label
+        setTimeout(() => {
+            const labels = document.querySelectorAll('#infoList .label-text');
+            if (labels.length > 0) {
+                const lastLabel = labels[labels.length - 1];
+                lastLabel.focus();
+                
+                // Select all text in contenteditable
+                const range = document.createRange();
+                range.selectNodeContents(lastLabel);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+            }
+        }, 50);
+    }
+
+    function deleteInfoField(id) {
+        showConfirm('删除属性', '确定删除此属性吗？', () => {
+            infoFields = infoFields.filter(f => f.id !== id);
+            renderInfoList();
+            saveDataToLS();
+        });
+    }
+
+    function updateFieldLabel(el, id) {
+        const field = infoFields.find(f => f.id === id);
+        if (field) { 
+            // Avoid empty labels
+            if (!el.textContent.trim()) {
+                el.textContent = '属性名';
+            }
+            field.label = el.textContent; 
+            saveDataToLS(); 
+        }
+    }
+
+    function updateFieldValue(input, id) {
+        const field = infoFields.find(f => f.id === id);
+        if (field) { field.value = input.value; saveDataToLS(); }
+    }
+
+    // --- Gallery & Filter ---
+    function extractAndRenderTags() {
+        // Read custom tags from our global settings or fetch if missing
+        let customTagsStr = localStorage.getItem('zrh_custom_tags');
+        if (!customTagsStr) {
+            fetch('/api/settings/zrh_custom_tags')
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.success && data.data) {
+                    localStorage.setItem('zrh_custom_tags', JSON.stringify(data.data));
+                    extractAndRenderTags();
+                }
+            }).catch(e => console.error(e));
+            return;
+        }
+        let sortedTags = [];
+        
+        if (customTagsStr) {
+            try {
+                sortedTags = JSON.parse(customTagsStr);
+                if (!Array.isArray(sortedTags)) {
+                    sortedTags = [];
+                }
+            } catch (e) {
+                console.error('Failed to parse zrh_custom_tags', e);
+            }
+        }
+        
+        const menu = document.getElementById('filterMenu');
+        menu.innerHTML = '';
+        
+        if (sortedTags.length === 0) {
+            menu.innerHTML = '<div class="filter-item" style="color: var(--t3); text-align: center; cursor: default; pointer-events: none;">暂无分类数据</div>';
+            return;
+        }
+
+        sortedTags.forEach(tag => {
+            const div = document.createElement('div');
+            div.className = 'filter-item';
+            div.textContent = tag;
+            div.onclick = () => selectTag(tag);
+            menu.appendChild(div);
+        });
+        renderTagRail();
+        updateHeroSummary(renderedGalleryCards);
+    }
+
+    function toggleFilterMenu() {
+        // Refresh tags right before opening to ensure latest data from index page
+        extractAndRenderTags();
+        
+        const menu = document.getElementById('filterMenu');
+        menu.classList.toggle('show');
+        
+        // Ensure "No data" state is visually handled when clicking
+        if (menu.children.length === 0) {
+             menu.innerHTML = '<div class="filter-item" style="color: var(--t3); text-align: center; cursor: default; pointer-events: none;">暂无分类数据</div>';
+        }
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#tagDropdownContainer')) {
+            document.getElementById('filterMenu').classList.remove('show');
+        }
+    });
+
+    function selectTag(tag) {
+        currentTag = tag;
+        document.getElementById('currentTagText').textContent = tag;
+        document.getElementById('filterMenu').classList.remove('show');
+        
+        // Update active styling in menu
+        document.querySelectorAll('.filter-item').forEach(el => {
+            if (el.textContent === tag) {
+                el.classList.add('active');
+            } else {
+                el.classList.remove('active');
+            }
+        });
+
+        renderTagRail();
+        renderGallery();
+    }
+
+    function syncGalleryPanelHandle() {
+        if (!galleryPanelToggle || !galleryHeaderPanel) return;
+        const isOpen = galleryHeaderPanel.classList.contains('is-open');
+        galleryPanelToggle.classList.toggle('is-open', isOpen);
+        galleryPanelToggle.classList.toggle('is-drawer-handle', isOpen);
+        backToTopBtn?.classList.toggle('is-panel-open', isOpen);
+        if (!isOpen) {
+            galleryPanelToggle.style.top = '';
+            galleryPanelToggle.style.right = '';
+            return;
+        }
+        const rect = galleryHeaderPanel.getBoundingClientRect();
+        const panelStyles = window.getComputedStyle(galleryHeaderPanel);
+        const panelRight = parseFloat(panelStyles.right) || 0;
+        const panelWidth = parseFloat(panelStyles.width) || galleryHeaderPanel.offsetWidth || rect.width || 0;
+        const handleGap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gallery-toggle-gap')) || 8;
+        const toggleHeight = galleryPanelToggle.offsetHeight || 46;
+        const top = Math.max(96, Math.min(rect.top + (rect.height / 2) - (toggleHeight / 2), window.innerHeight - toggleHeight - 18));
+        const right = Math.max(0, panelRight + panelWidth + handleGap);
+        galleryPanelToggle.style.top = `${Math.round(top)}px`;
+        galleryPanelToggle.style.right = `${Math.round(right)}px`;
+    }
+
+    function renderGallery() {
+        const grid = document.getElementById('galleryGrid');
+        clearGalleryLoadTimer();
+        grid.innerHTML = '';
+        applyGalleryViewMode();
+        galleryLoadedCount = 0;
+        galleryLoadingMore = false;
+        setGalleryFooter();
+        
+        if (!currentTag) {
+             renderedGalleryCards = [];
+             updateHeroSummary(renderedGalleryCards);
+             grid.innerHTML = '<div class="empty-gallery">请选择一个关联分类，内容会显示在这里。</div>';
+             return;
+        }
+        
+        let filteredCards = allCards.filter(c => {
+            return c.customTags && Array.isArray(c.customTags) && c.customTags.includes(currentTag);
+        });
+        if (gallerySearchTerm) {
+            const keyword = gallerySearchTerm.toLowerCase();
+            filteredCards = filteredCards.filter(card => {
+                const tagText = Array.isArray(card.customTags) ? card.customTags.join(' ') : '';
+                const fullText = `${card.title || ''} ${getCardDescription(card)} ${tagText}`.toLowerCase();
+                return fullText.includes(keyword);
+            });
+        }
+        if (gallerySortMode === 'title') {
+            filteredCards.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'zh-CN'));
+        } else if (gallerySortMode === 'newest') {
+            filteredCards.sort((a, b) => getCardTimestamp(b) - getCardTimestamp(a));
+        }
+        renderedGalleryCards = filteredCards;
+        updateHeroSummary(renderedGalleryCards);
+        
+        if (filteredCards.length === 0) {
+            grid.innerHTML = '<div class="empty-gallery">当前分类暂无内容，请切换其他分类查看。</div>';
+            return;
+        }
+
+        appendMoreGalleryCards();
+    }
+
+    gallerySearchInput?.addEventListener('input', (e) => {
+        gallerySearchTerm = String(e.target.value || '').trim();
+        renderGallery();
+    });
+    gallerySortSelect?.addEventListener('change', (e) => {
+        gallerySortMode = e.target.value || 'default';
+        renderGallery();
+    });
+    gridViewBtn?.addEventListener('click', () => {
+        galleryViewMode = 'grid';
+        applyGalleryViewMode();
+    });
+    listViewBtn?.addEventListener('click', () => {
+        galleryViewMode = 'list';
+        applyGalleryViewMode();
+    });
+    galleryPanelToggle?.addEventListener('click', () => {
+        const isOpen = !galleryHeaderPanel?.classList.contains('is-open');
+        galleryHeaderPanel?.classList.toggle('is-open', isOpen);
+        galleryPanelToggle.textContent = isOpen ? '›' : '‹';
+        galleryPanelToggle.setAttribute('aria-label', isOpen ? '收起关联展示功能栏' : '展开关联展示功能栏');
+        galleryPanelToggle.title = isOpen ? '收起功能栏' : '展开功能栏';
+        if (!isOpen) document.getElementById('filterMenu')?.classList.remove('show');
+        syncGalleryPanelHandle();
+    });
+    window.addEventListener('resize', syncGalleryPanelHandle);
+    window.addEventListener('scroll', () => {
+        if (backToTopBtn) backToTopBtn.classList.toggle('show', window.scrollY > 520);
+        if (!renderedGalleryCards.length) return;
+        const remaining = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
+        if (remaining < 260) {
+            appendMoreGalleryCards();
+        }
+    }, { passive: true });
+    heroPreviewBtn?.addEventListener('click', () => {
+        if (renderedGalleryCards.length) openDetailModal(renderedGalleryCards[0]);
+    });
+    heroResetBtn?.addEventListener('click', () => {
+        gallerySearchTerm = '';
+        gallerySortMode = 'default';
+        currentTag = '';
+        if (gallerySearchInput) gallerySearchInput.value = '';
+        if (gallerySortSelect) gallerySortSelect.value = 'default';
+        const currentTagText = document.getElementById('currentTagText');
+        if (currentTagText) currentTagText.textContent = '请选择关联分类';
+        document.querySelectorAll('.filter-item').forEach(el => el.classList.remove('active'));
+        renderTagRail();
+        renderGallery();
+    });
+    tagRailList?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tag]');
+        if (!btn) return;
+        const tag = btn.getAttribute('data-tag') || '';
+        if (!tag) return;
+        selectTag(tag);
+    });
+    categoryAtlas?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tag]');
+        if (!btn) return;
+        const tag = btn.getAttribute('data-tag') || '';
+        if (!tag) return;
+        selectTag(tag);
+    });
+    recentUpdatesList?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-card-key]');
+        if (!btn) return;
+        const cardKey = btn.getAttribute('data-card-key') || '';
+        const target = allCards.find(card => getCardIdentity(card) === cardKey);
+        if (target) openDetailModal(target);
+    });
+    detailCloseBtn?.addEventListener('click', closeDetailModal);
+    detailModal?.addEventListener('click', (e) => {
+        if (e.target === detailModal) closeDetailModal();
+    });
+    detailOpenImageBtn?.addEventListener('click', () => {
+        if (detailImageSrc) window.open(detailImageSrc, '_blank', 'noopener');
+    });
+    detailCopyTitleBtn?.addEventListener('click', () => {
+        copyTextContent(detailTitle?.textContent || '', '标题已复制');
+    });
+    detailCopyDescBtn?.addEventListener('click', () => {
+        copyTextContent(detailDesc?.textContent || '', '描述已复制');
+    });
+    detailPrevBtn?.addEventListener('click', () => {
+        const currentIndex = renderedGalleryCards.findIndex(card => getCardDisplayImage(card) === detailImageSrc);
+        if (currentIndex > 0) openDetailModal(renderedGalleryCards[currentIndex - 1]);
+    });
+    detailNextBtn?.addEventListener('click', () => {
+        const currentIndex = renderedGalleryCards.findIndex(card => getCardDisplayImage(card) === detailImageSrc);
+        if (currentIndex >= 0 && currentIndex < renderedGalleryCards.length - 1) openDetailModal(renderedGalleryCards[currentIndex + 1]);
+    });
+    backToTopBtn?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    syncGalleryPanelHandle();
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDetailModal();
+        if (!detailModal?.classList.contains('show')) return;
+        if (e.key === 'ArrowLeft') {
+            const currentIndex = renderedGalleryCards.findIndex(card => getCardDisplayImage(card) === detailImageSrc);
+            if (currentIndex > 0) openDetailModal(renderedGalleryCards[currentIndex - 1]);
+        }
+        if (e.key === 'ArrowRight') {
+            const currentIndex = renderedGalleryCards.findIndex(card => getCardDisplayImage(card) === detailImageSrc);
+            if (currentIndex >= 0 && currentIndex < renderedGalleryCards.length - 1) openDetailModal(renderedGalleryCards[currentIndex + 1]);
+        }
+    });
+</script>
+</body>
+</html>

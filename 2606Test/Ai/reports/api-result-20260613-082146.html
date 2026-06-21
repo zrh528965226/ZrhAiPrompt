@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>Ai.html 接口自动化测试报告</title>
+  <style>
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:24px;color:#111827;background:#f8fafc}
+    h1{font-size:22px;margin:0 0 12px}
+    .summary{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+    .card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px 16px}
+    table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e7eb}
+    th,td{border-bottom:1px solid #e5e7eb;padding:8px 10px;text-align:left;vertical-align:top;font-size:13px}
+    th{background:#111827;color:#fff;position:sticky;top:0}
+    tr.pass td:first-child{color:#059669;font-weight:700}
+    tr.fail td:first-child{color:#dc2626;font-weight:700}
+    tr.skip td:first-child{color:#d97706;font-weight:700}
+  </style>
+</head>
+<body>
+  <h1>Ai.html 接口自动化测试报告</h1>
+  <div>目标地址：http://127.0.0.1:3000　运行时间：2026-06-13T00:21:46.597Z</div>
+  <div class="summary">
+    <div class="card">总数：18</div>
+    <div class="card">通过：15</div>
+    <div class="card">失败：0</div>
+    <div class="card">跳过：3</div>
+  </div>
+  <table>
+    <thead><tr><th>状态</th><th>套件</th><th>用例</th><th>账号</th><th>目标</th><th>预期</th><th>实际</th><th>备注</th></tr></thead>
+    <tbody>
+    <tr class="pass">
+      <td>PASS</td>
+      <td>Security</td>
+      <td>无 token 读取 AI 日志被拒绝</td>
+      <td></td>
+      <td>GET /api/ai/logs?limit=1</td>
+      <td>401/403</td>
+      <td>401; keys=success,message; body={&quot;success&quot;:false,&quot;message&quot;:&quot;未授权访问: 缺少 Token&quot;}</td>
+      <td></td>
+    </tr>
+    <tr class="pass">
+      <td>PASS</td>
+      <td>Auth</td>
+      <td>账号登录并返回 token</td>
+      <td>普通用户</td>
+      <td>POST /api/login</td>
+      <td>200 + token</td>
+      <td>200; keys=success,message,token,user; body={&quot;success&quot;:true,&quot;message&quot;:&quot;登录成功&quot;,&quot;token&quot;:&quot;77edf95bc2868341089168d5ca617b40a1ee37972a9114fc10ba0f442cd36218&quot;,&quot;user&quot;:{&quot;id&quot;:&quot;17795859945790.5921934210406514&quot;,&quot;username&quot;:&quot;zrh006&quot;,&quot;role</td>
+      <td></td>
+    </tr>
+    <tr class="pass">
+      <td>PASS</td>
+      <td>Settings</td>
+      <td>读取 ai_config 设置</td>
+      <td>普通用户</td>
+      <td>GET /api/settings/ai_config</td>
+      <td>200 JSON/null</td>
+      <td>200; keys=gpt2,aiDrawing,ai6800BaseUrl,deepseek,minimax,minimaxRegion,minimaxGroupId; body={&quot;gpt2&quot;:{&quot;url&quot;:&quot;https://api.lk888.ai&quot;},&quot;aiDrawing&quot;:{&quot;url&quot;:&quot;https://ggapi.timiai.cc&quot;},&quot;ai6800BaseUrl&quot;:&quot;https://api.lk888.ai&quot;,&quot;deepseek&quot;:{&quot;url&quot;:&quot;https://api.deepseek.com&quot;},&quot;minimax&quot;:</td>
+      <td></td>
+    </tr>
+    <tr class="skip">
+      <td>SKIP</td>
+      <td>Settings</td>
+      <td>写入 ai_config 成功路径</td>
+      <td>普通用户</td>
+      <td>POST /api/settings/ai_config</td>
+      <td>Skipped</td>
+      <td>Skipped by safety guard</td>
+      <td>该接口会覆盖真实 AI 配置，自动化默认不执行。</td>
+    </tr>
+    <tr class="pass">
+      <td>PASS</td>
+      <td>AI日志</td>
+      <td>缺少必填字段时保存失败</td>
+      <td>普通用户</td>
+      <td>POST /api/ai/logs</td>
+      <td>400</td>
+      <td>400; keys=error; body={&quot;error&quot;:&quot;Missing required fields&quot;}</td>
+      <td></td>
+    </tr>
+    <tr class="pass">
+      <td>PASS</td>
+      <td>AI日志</td>
+      <td>保存完整 AI 日志成功</td>
+      <td>普通用户</td>
+      <td>POST /api/ai/logs</td>
+      <td>2xx</td>
+      <td>200; keys=success,id; body={&quot;success&quot;:true,&quot;id&quot;:119}</td>
+      <td></td>
+    </tr>
+    <tr class="pass">
+      <td>PASS</td>
+      <td>AI日志</td>
+      <td>按 limit 查询 AI 日志列表</td>
+      <td>普通用户</td>
+      <td>GET /api/ai/logs?limit=10</td>
+      <td>200 + array</td>
+      <td>200; keys=0,1,2,3,4,5,6,7; body=[{&quot;id&quot;:119,&quot;username&quot;:&quot;unknown&quot;,&quot;model&quot;:&quot;Ai.html API Test&quot;,&quot;prompt&quot;:&quot;自动化测试提示词 ai_api_test_1781310106315&quot;,&quot;response&quot;:&quot;自动化测试响应&quot;,&quot;timestamp&quot;:1781310106412},{&quot;id&quot;:118,&quot;username&quot;:&quot;unkno</td>
+      <td></td>
+    </tr>
+    <tr class="pass">
+      <td>PASS</td>
+      <td>AI日志</td>
+      <td>按日期区间查询 AI 日志</td>
+      <td>普通用户</td>
+      <td>GET /api/ai/logs?startDate&amp;endDate</td>
+      <td>200</td>
+      <td>200; keys=; body=[]</td>
+      <td></td>
+    </tr>
+    <tr class="skip">
+      <td>SKIP</td>
+      <td>博客导入</td>
+      <td>普通用户不执行博客写入清理</td>
+      <td>普通用户</td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td>博客写入使用管理员账号执行。</td>
+    </tr>
+    <tr class="pass">
+      <td>PASS</td>
+      <td>Auth</td>
+      <td>账号登录并返回 token</td>
+      <td>管理员</td>
+      <td>POST /api/login</td>
+      <td>200 + token</td>
+      <td>200; keys=success,message,token,user; body={&quot;success&quot;:true,&quot;message&quot;:&quot;登录成功&quot;,&quot;token&quot;:&quot;c19cf1b83c01bc4f46c8296252cb00b5e28ef2cb1c7b8e882f40a0f717d67880&quot;,&quot;user&quot;:{&quot;id&quot;:&quot;17769066416370.3222374753946976&quot;,&quot;username&quot;:&quot;zrh&quot;,&quot;role&quot;:&quot;</td>
+      <td></td>
+    </tr>
+    <tr class="pass">
+      <td>PASS</td>
+      <td>Settings</td>
+      <td>读取 ai_config 设置</td>
+      <td>管理员</td>
+      <td>GET /api/settings/ai_config</td>
+      <td>200 JSON/null</td>
+      <td>200; keys=deepseek,minimax,aiDrawing,gpt2,selectedModel,cardTypes,cardCategories,relations; body={&quot;deepseek&quot;:{&quot;key&quot;:&quot;sk-35b0919a8efe45aa8a8fe729e3d78f9b&quot;,&quot;url&quot;:&quot;https://api.deepseek.com&quot;,&quot;model&quot;:&quot;deepseek-chat&quot;},&quot;minimax&quot;:{&quot;key&quot;:&quot;sk-cp-1iEZ6R4LseQXyZBJuHUal1NTuLRS5VkJxy1wH59w0</td>
+      <td></td>
+    </tr>
+    <tr class="skip">
+      <td>SKIP</td>
+      <td>Settings</td>
+      <td>写入 ai_config 成功路径</td>
+      <td>管理员</td>
+      <td>POST /api/settings/ai_config</td>
+      <td>Skipped</td>
+      <td>Skipped by safety guard</td>
+      <td>该接口会覆盖真实 AI 配置，自动化默认不执行。</td>
+    </tr>
+    <tr class="pass">
+      <td>PASS</td>
+      <td>AI日志</td>
+      <td>缺少必填字段时保存失败</td>
+      <td>管理员</td>
+      <td>POST /api/ai/logs</td>
+      <td>400</td>
+      <td>400; keys=error; body={&quot;error&quot;:&quot;Missing required fields&quot;}</td>
+      <td></td>
+    </tr>
+    <tr class="pass">
+      <td>PASS</td>
+      <td>AI日志</td>
+      <td>保存完整 AI 日志成功</td>
+      <td>管理员</td>
+      <td>POST /api/ai/logs</td>
+      <td>2xx</td>
+      <td>200; keys=success,id; body={&quot;success&quot;:true,&quot;id&quot;:120}</td>
+      <td></td>
+    </tr>
+    <tr class="pass">
+      <td>PASS</td>
+      <td>AI日志</td>
+      <td>按 limit 查询 AI 日志列表</td>
+      <td>管理员</td>
+      <td>GET /api/ai/logs?limit=10</td>
+      <td>200 + array</td>
+      <td>200; keys=0,1,2,3,4,5,6,7; body=[{&quot;id&quot;:120,&quot;username&quot;:&quot;unknown&quot;,&quot;model&quot;:&quot;Ai.html API Test&quot;,&quot;prompt&quot;:&quot;自动化测试提示词 ai_api_test_1781310106315&quot;,&quot;response&quot;:&quot;自动化测试响应&quot;,&quot;timestamp&quot;:1781310106484},{&quot;id&quot;:119,&quot;username&quot;:&quot;unkno</td>
+      <td></td>
+    </tr>
+    <tr class="pass">
+      <td>PASS</td>
+      <td>AI日志</td>
+      <td>按日期区间查询 AI 日志</td>
+      <td>管理员</td>
+      <td>GET /api/ai/logs?startDate&amp;endDate</td>
+      <td>200</td>
+      <td>200; keys=; body=[]</td>
+      <td></td>
+    </tr>
+    <tr class="pass">
+      <td>PASS</td>
+      <td>博客导入</td>
+      <td>空博客内容保存失败</td>
+      <td>管理员</td>
+      <td>POST /api/blogs/item</td>
+      <td>4xx</td>
+      <td>400; keys=none; body=&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;title&gt;Error&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;pre&gt;SyntaxError: Unexpected token &amp;#39;n&amp;#39;, &amp;quot;null&amp;quot; is not valid JSO</td>
+      <td></td>
+    </tr>
+    <tr class="pass">
+      <td>PASS</td>
+      <td>博客导入</td>
+      <td>保存临时博客成功</td>
+      <td>管理员</td>
+      <td>POST /api/blogs/item</td>
+      <td>2xx</td>
+      <td>200; keys=success,message,item,revision; body={&quot;success&quot;:true,&quot;message&quot;:&quot;Blog saved successfully.&quot;,&quot;item&quot;:{&quot;id&quot;:&quot;ai-api-1781310106509&quot;,&quot;title&quot;:&quot;__ai_api_blog_1781310106509__&quot;,&quot;content&quot;:&quot;Ai.html API 自动化临时内容 ai_api_test_17813101</td>
+      <td></td>
+    </tr></tbody>
+  </table>
+</body>
+</html>

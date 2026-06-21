@@ -1,0 +1,2881 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN">
+
+
+<head>
+
+
+<meta charset="UTF-8">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+<title>ZrhAiPrompts - News 资讯</title>
+
+
+<script>
+    window.getAuthPermissions = window.getAuthPermissions || function() {
+        let raw = localStorage.getItem('auth_permissions');
+        if (raw === 'undefined' || !raw) return [];
+        try {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+            console.warn('auth_permissions cache is invalid, fallback to []', err);
+            return [];
+        }
+    };
+
+
+    if (!localStorage.getItem('auth_token')) {
+
+
+        window.location.href = 'login.html';
+
+
+    } else {
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof window.applyNewsToolbarPermissions === 'function') {
+                window.applyNewsToolbarPermissions();
+            }
+        });
+    }
+
+
+</script>
+
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/ui-system.css?v=20260606a">
+
+
+<!-- SortableJS for drag and drop -->
+
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+
+
+<style>
+
+
+.hd{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(226,232,240,.6);height:62px;padding:0 24px;display:flex;align-items:center;gap:16px}
+
+
+.logo{font-family:var(--fd);font-size:1.25rem;font-weight:800;color:var(--t1);cursor:pointer;letter-spacing:-.02em;user-select:none;flex-shrink:0}.logo em{font-style:normal;color:var(--or)}
+
+
+.nav-area{display:flex;align-items:center;gap:10px;flex-shrink:0}
+
+
+.nb{padding:5px 14px;border-radius:10px;font-size:.78rem;font-weight:600;cursor:pointer;border:none;font-family:var(--fb);transition:all .25s cubic-bezier(.4,0,.2,1);white-space:nowrap}
+
+
+.nb.a{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(17,24,39,.15)}.nb:not(.a){background:0 0;color:var(--t2)}.nb:not(.a):hover{background:var(--tg);color:var(--t1);transform:translateY(-1px)}
+
+
+.nb.logout { color: #ef4444; } .nb.logout:hover { background: #fef2f2; color: #dc2626; }
+.nb:active{transform:translateY(0) scale(.97)}
+.toolbar-soft{background:#fff!important;border:1px solid rgba(226,232,240,.75)!important;color:var(--t2)!important;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+.toolbar-soft:hover{border-color:#cbd5e1!important;background:#f8fafc!important;color:var(--t1)!important}
+.content-popup-trigger.is-primary{background:linear-gradient(135deg,#111827,#374151)!important;color:#fff!important;border:none!important;box-shadow:0 8px 20px rgba(17,24,39,.18)}
+.content-popup-trigger.is-primary:hover{background:linear-gradient(135deg,#0f172a,#1f2937)!important;transform:translateY(-1px);box-shadow:0 12px 26px rgba(17,24,39,.24)}
+
+
+
+
+
+:root {
+
+
+  --bg: #f8fafc;
+
+
+  --card: #ffffff;
+
+
+  --accent: #111827;
+
+
+  --or: #f59e0b;
+
+
+  --or-hover: #d97706;
+
+
+  --t1: #1D1D1F;
+
+
+  --t2: #434345;
+
+
+  --t3: #86868B;
+
+
+  --bd: #e2e8f0;
+
+
+  --tg: #f1f5f9;
+
+
+  --tc: #64748b;
+
+
+  --red: #ef4444;
+
+
+  --green: #10b981;
+
+
+  --r: 18px;
+
+
+  --sh: 0 4px 24px rgba(0,0,0,0.04);
+
+
+  --shh: 0 12px 32px rgba(0,0,0,0.08);
+
+
+  --line-color: #cbd5e1;
+
+
+  --fd: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+
+  --fb: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+
+}
+
+
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--t1);font-family:var(--fb);min-height:100vh;overflow-x:hidden;}
+
+
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:rgba(0,0,0,.12);border-radius:3px}
+
+
+@keyframes ci{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+
+@keyframes ms{from{opacity:0;transform:scale(.97) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+/* P0: Staggered card entry */
+@keyframes cardStaggerIn{0%{opacity:0;transform:translateY(22px) scale(.96);filter:blur(4px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+/* P0: Filter slider indicator */
+@keyframes filterSlideActive{from{transform:scaleX(.85);opacity:.7}to{transform:scaleX(1);opacity:1}}
+/* P1: Skeleton shimmer */
+@keyframes skeletonShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skeleton-card-news{display:flex;flex-direction:column;gap:0;border-radius:12px;background:#fff;border:1px solid rgba(226,232,240,.6);overflow:hidden;margin-bottom:15px;break-inside:avoid}
+.skeleton-thumb-news{width:100%;height:96px;background:linear-gradient(90deg,#f1f5f9 25%,#e8ecf1 37%,#f1f5f9 63%);background-size:400% 100%;animation:skeletonShimmer 1.6s ease infinite}
+.skeleton-body-news{padding:12px;display:flex;flex-direction:column;gap:8px}
+.skeleton-line{height:12px;border-radius:6px;background:linear-gradient(90deg,#f1f5f9 25%,#e8ecf1 37%,#f1f5f9 63%);background-size:400% 100%;animation:skeletonShimmer 1.6s ease infinite}
+.skeleton-line.w60{width:60%}.skeleton-line.w80{width:80%}.skeleton-line.w40{width:40%}
+/* P1: Search glow */
+.sb{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.sb:focus-within{transform:scale(1.06)}
+.si{transition:border-color .3s,box-shadow .3s cubic-bezier(.22,1,.36,1)}
+.si:focus{border-color:rgba(17,24,39,.3);box-shadow:0 0 0 4px rgba(17,24,39,.07),0 6px 18px rgba(0,0,0,.06)}
+/* P1: Stat counter animation */
+.news-workspace-stat strong{display:inline-block;transition:transform .2s}
+/* P2: Parallax thumbnail */
+.cd-thumb img{transition:transform .4s cubic-bezier(.22,1,.36,1),filter .3s}
+.cd:hover .cd-thumb img{transform:scale(1.08)}
+/* P2: Time-based stat accent */
+.news-workspace-stat.stat-time strong{color:var(--or)}
+.news-workspace-stat.stat-time span{color:#b45309}
+
+/* Phase1: Pinned/starred */
+.cd-pin{position:absolute;top:6px;left:6px;width:20px;height:20px;border-radius:50%;background:rgba(245,158,11,.12);color:var(--or);font-size:.65rem;display:flex;align-items:center;justify-content:center;z-index:5;cursor:pointer;transition:all .2s;opacity:0;border:none}
+.cd:hover .cd-pin,.cd-pin.is-pinned{opacity:1}
+.cd-pin.is-pinned{background:var(--or);color:#fff;box-shadow:0 2px 8px rgba(245,158,11,.3)}
+.cd-pin:hover{transform:scale(1.15)}
+
+/* Phase1: Word count bar in editor */
+.editor-wordcount{display:flex;align-items:center;gap:12px;padding:6px 14px;border-radius:10px;background:rgba(241,245,249,.8);border:1px solid rgba(226,232,240,.6);font-size:.72rem;color:var(--t3);font-weight:600;white-space:nowrap;margin-left:auto}
+.editor-wordcount span{color:var(--t2);font-weight:800}
+
+/* Phase1: Publish checklist */
+.publish-checklist{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:12px;background:#fffbeb;border:1px solid rgba(245,158,11,.2);margin-top:6px;animation:cardStaggerIn .3s cubic-bezier(.22,1,.36,1) both}
+.publish-checklist.all-pass{background:#ecfdf5;border-color:rgba(16,185,129,.2)}
+.publish-check-item{display:flex;align-items:center;gap:8px;font-size:.74rem;font-weight:600;color:var(--t2);padding:3px 0}
+.publish-check-item .check-icon{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;flex-shrink:0}
+.publish-check-item.pass .check-icon{background:#ecfdf5;color:#047857}
+.publish-check-item.fail .check-icon{background:#fef2f2;color:#dc2626}
+.publish-check-item.pass{color:var(--t3)}
+.publish-check-item.fail{color:#dc2626;font-weight:700}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+.hd-right{display:flex;align-items:center;gap:10px;margin-left:auto;flex-shrink:0}
+
+
+
+
+
+/* Search & Tags */
+
+
+.sb{position:relative;width:240px}.si{width:100%;padding:8px 34px 8px 12px;border-radius:9px;border:1px solid var(--bd);background:#fff;color:var(--t1);font-size:.8rem;outline:none;font-family:var(--fb);transition:all .2s}
+
+
+.si::placeholder{color:var(--t3)}
+
+
+.sic{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:.8rem;pointer-events:none}
+
+
+
+
+
+.dropdown { position: relative; display: inline-block; margin-right: 10px; }    
+
+
+.dropbtn { background: transparent; border: none; color: var(--t2); font-size: .85rem; font-weight: 600; cursor: pointer; padding: 6px 12px; border-radius: 20px; transition: all .2s; display: flex; align-items: center; gap: 4px; }
+
+
+.dropbtn:hover { background: var(--hover); color: var(--t1); }
+
+
+.dropdown-content { display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); background-color: #fff; min-width: 100px; box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.1); border-radius: 8px; z-index: 100; overflow: hidden; border: 1px solid var(--bd); padding: 4px 0; }
+
+
+.dropdown-content button { color: var(--t2); padding: 8px 16px; text-decoration: none; display: block; border: none; background: none; width: 100%; text-align: center; cursor: pointer; font-size: .8rem; font-weight: 500; transition: background .2s; white-space: nowrap; }
+
+
+.dropdown-content .nb-drop:hover { background-color: #fee2e2; color: #ef4444; }
+.dropdown-content .nb-drop.a { background-color: #fee2e2; color: #ef4444; }
+.dropdown:hover .dropdown-content { display: block; }
+
+.content-popup-dropdown{position:relative;display:inline-flex;align-items:center}
+.content-popup-trigger{display:inline-flex;align-items:center;gap:7px}
+.content-popup-menu{position:absolute;right:0;top:calc(100% + 10px);width:292px;padding:8px;border-radius:14px;background:rgba(255,255,255,.96);border:1px solid rgba(226,232,240,.9);box-shadow:0 20px 50px rgba(15,23,42,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:none;z-index:180}
+.content-popup-dropdown.open .content-popup-menu{display:flex;flex-direction:column;gap:6px;animation:menuSlideIn .25s cubic-bezier(.22,1,.36,1) both}
+@keyframes menuSlideIn{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.content-popup-menu button{width:100%;border:none;background:transparent;color:var(--t2);border-radius:10px;padding:11px 12px;text-align:left;cursor:pointer;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;transition:background .2s,color .2s,transform .2s cubic-bezier(.22,1,.36,1)}
+.content-popup-dropdown.open .content-popup-menu button{opacity:0;animation:menuItemIn .3s cubic-bezier(.22,1,.36,1) both}
+.content-popup-dropdown.open .content-popup-menu button:nth-child(1){animation-delay:50ms}
+.content-popup-dropdown.open .content-popup-menu button:nth-child(2){animation-delay:100ms}
+.content-popup-dropdown.open .content-popup-menu button:nth-child(3){animation-delay:150ms}
+@keyframes menuItemIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.content-popup-menu button:hover{background:#f8fafc;color:var(--t1);transform:translateY(-1px)}
+.content-popup-menu button:hover .content-popup-option-icon{transform:scale(1.1) rotate(-3deg);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.content-popup-option-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#f1f5f9;color:#111827;font-size:.9rem;font-weight:900;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.content-popup-menu button:nth-child(2) .content-popup-option-icon{background:#fff7ed;color:#b45309}
+.content-popup-menu button:nth-child(3) .content-popup-option-icon{background:#ecfdf5;color:#047857}
+.content-popup-option-title{display:block;font-size:.84rem;font-weight:900;color:var(--t1);line-height:1.2}
+.content-popup-option-desc{display:block;margin-top:3px;font-size:.72rem;font-weight:600;color:var(--t3);line-height:1.35;white-space:normal}
+.content-popup-iframe{width:100%;height:100%;border:0;border-radius:16px;background:#fff}
+.md-box.content-popup-frame-mode{max-width:min(1120px,96vw);width:min(1120px,96vw);padding:18px;height:92vh}
+.md-box.content-popup-frame-mode .md-wide-btn{display:none}
+
+
+
+
+
+.tb-wrap{padding:12px 24px 8px;border-bottom:1px solid rgba(226,232,240,.6);background:rgba(255,255,255,.4)}
+
+
+.tb{display:flex;gap:8px;flex-wrap:wrap}
+
+
+.tbn{padding:5px 14px;border-radius:20px;border:none;font-size:.72rem;font-weight:600;cursor:pointer;font-family:var(--fb);transition:all .3s cubic-bezier(.22,1,.36,1);background:rgba(255,255,255,.8);color:var(--t2);box-shadow:0 2px 6px rgba(0,0,0,.02)}
+
+
+.tbn.a{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(59,130,246,.3);animation:filterSlideActive .3s cubic-bezier(.22,1,.36,1) both}.tbn:not(.a):hover{background:#fff;color:var(--t1);transform:translateY(-2px) scale(1.04);box-shadow:0 4px 10px rgba(0,0,0,.05)}
+.tbn:active{transform:scale(.95)!important}
+
+
+
+
+
+/* Calendar & Split Layout */
+.news-main-container { display: flex; gap: 16px; max-width: 100%; margin: 20px 0; padding: 0 14px; align-items: flex-start; }
+.calendar-section { flex: 0 0 77.77%; display: flex; flex-direction: column; min-width: 0; }
+.sidebar-section { flex: 0 0 calc(22.22% - 16px); background: var(--card); border-radius: 14px; border: 1px solid var(--bd); display: flex; flex-direction: column; min-height: 500px; max-height: calc(100vh - 120px); min-width: 0; }
+
+/* Toolbar */
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+.left, .right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { border: 1px solid var(--bd); background: #fff; color: var(--t2); border-radius: 10px; padding: 9px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: .15s; user-select: none; white-space: nowrap; }
+.btn:hover { background: var(--tg); color: var(--t1); border-color: #cbd5e1; }
+.monthText { font-size: 14px; font-weight: 700; color: var(--t1); padding: 0 6px; white-space: nowrap; }
+
+/* Grid */
+.weekHead { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 8px; margin-bottom: 8px; padding: 0 2px; }
+.wk { text-align: center; font-size: 12px; font-weight: 600; color: var(--t2); opacity: .9; }
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 8px; }
+.day { background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 10px; min-height: 120px; display: flex; flex-direction: column; transition: .12s; overflow: hidden; }
+.day:hover { border-color: #cbd5e1; box-shadow: var(--sh); transform: translateY(-1px); }
+.day.muted { opacity: .55; background: var(--tg); }
+.day.today { border-color: var(--or); box-shadow: 0 0 0 1px var(--or); animation: todayPulse 2.5s ease-in-out infinite; }
+@keyframes todayPulse{0%,100%{box-shadow:0 0 0 1px var(--or),0 0 0 3px rgba(245,158,11,0)}50%{box-shadow:0 0 0 1px var(--or),0 0 0 5px rgba(245,158,11,.12)}}
+.dTop { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.dNum { font-weight: 700; color: var(--t1); font-size: 14px; line-height: 1; }
+.day-content { flex: 1; min-height: 30px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+
+/* Drop zones */
+.drop-zone { border: 2px dashed transparent; border-radius: 8px; transition: all 0.2s; }
+.drop-zone.drag-over { border-color: var(--or); background: rgba(245,158,11,0.05); }
+
+/* Sidebar */
+.sidebar-header { padding: 12px; font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--bd); text-align: center; background: var(--tg); color: var(--t1); border-radius: 14px 14px 0 0; }
+
+
+.unassigned-zone { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+
+
+.unassigned-zone::-webkit-scrollbar { width: 6px; }
+
+
+.unassigned-zone::-webkit-scrollbar-thumb { background: rgba(0,0,0,.1); border-radius: 3px; }
+
+
+
+
+
+/* Cards in sidebar */
+
+
+.cd { background: #fff; border-radius: 12px; overflow: hidden; cursor: grab; box-shadow: 0 4px 24px rgba(0,0,0,0.04); transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s cubic-bezier(.22,1,.36,1); width: 100%; flex-shrink: 0; display: flex; flex-direction: column; position: relative; z-index: 1; border: 1px solid #e2e8f0; animation: cardStaggerIn .5s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--ci,0) * 60ms); }
+.cd.published{border:5px solid transparent;background-image:linear-gradient(#fff,#fff),linear-gradient(135deg,#6ee7b7,#34d399,#10b981,#6ee7b7);background-origin:padding-box,border-box;background-clip:padding-box,border-box;}
+
+
+.cd:active { cursor: grabbing; }
+
+
+.cd:hover { transform: translateY(-3px) scale(1.012); box-shadow: 0 16px 40px rgba(0,0,0,0.1); z-index: 10; }
+
+
+.cd-thumb { width: 100%; height: 96px; background: #f0f0f0; overflow: hidden; flex-shrink: 0; display: none; }
+
+
+.cd-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+
+.cd-info { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; }
+
+
+.cd-info .ct { font-size: 0.95rem; font-weight: 700; color: #1D1D1F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+
+
+.cd-info .cd-meta { font-size: 0.78rem; color: #64748b; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.55; min-height: 2.4em; }
+
+
+.cd-info .cg-row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+
+
+.cd-info .cg{display:flex;gap:5px;flex-wrap:wrap;overflow:hidden}
+
+
+.cd-info .ctg{padding:2px 8px;border-radius:12px;font-size:0.7rem;background:#f1f5f9;color:#64748b;font-weight:600;white-space:nowrap;}
+.cd-badges{position:absolute;top:8px;right:8px;display:flex;flex-direction:row;gap:4px;z-index:2;}
+.cd-badge{padding:2px 6px;border-radius:4px;font-size:0.7rem;font-weight:600;color:#fff;background:#f59e0b;box-shadow:0 2px 4px rgba(0,0,0,0.1);white-space:nowrap;}
+.cd-topline{display:flex;align-items:center;gap:6px;min-width:0;margin-bottom:3px}
+.cd-type{height:21px;padding:0 8px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:.62rem;font-weight:900;display:inline-flex;align-items:center;white-space:nowrap}
+.cd-type.type-Headlines{background:#fff7ed;color:#b45309}
+.cd-type.type-Compare{background:#ecfdf5;color:#047857}
+.cd-status{height:21px;padding:0 8px;border-radius:999px;background:#f8fafc;color:#94a3b8;border:1px solid rgba(226,232,240,.75);font-size:.62rem;font-weight:900;display:inline-flex;align-items:center;white-space:nowrap}
+.cd-status.is-published{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+
+
+
+
+
+/* Card inside Calendar Cell */
+.cal-card { display: flex; align-items: center; gap: 4px; background: #fff; border: 1px solid var(--bd); border-radius: 6px; padding: 4px 6px; font-size: 12px; color: var(--t2); cursor: pointer; font-weight: 600; transition: all 0.15s; }
+.cal-card:hover { background: var(--tg); color: var(--t1); border-color: #cbd5e1; }
+.cal-badge { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: #f59e0b; color: #fff; font-size: 10px; font-weight: bold; flex-shrink: 0; }
+.cal-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+
+
+
+
+/* Flyout */
+
+
+.flyout { position: absolute; display: none; background: rgba(255,255,255,0.98); backdrop-filter: blur(10px); border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.15); padding: 20px; z-index: 1000; width: 320px; border: 1px solid rgba(255,255,255,0.5); pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+
+
+.flyout.show { display: block; opacity: 1; }
+
+
+.flyout-title { font-size: 1.1rem; font-weight: 700; color: var(--t1); margin-bottom: 8px; }
+
+
+.flyout-img { width: 100%; height: 140px; border-radius: 8px; object-fit: cover; margin-bottom: 12px; display: none; }
+
+
+.flyout-content { font-size: 0.85rem; color: var(--t2); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+
+
+
+
+.row-3{display:flex;gap:10px;margin-bottom:10px}.row-3>div{flex:1;min-width:0}
+.add-btn{padding:6px 16px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;border:1px solid var(--or);background:#fff;color:var(--or);font-family:var(--fb);transition:all .2s}
+
+
+.add-btn:hover{background:var(--or);color:#fff}
+
+
+
+
+
+/* Recycle Bin */
+
+
+.rb-item {display:flex;align-items:center;padding:12px;background:var(--bg);border-radius:12px;gap:15px;transition:background .2s;}
+
+
+.rb-item:hover {background:var(--tg);}
+
+
+.rb-thumb {width:60px;height:60px;border-radius:8px;object-fit:cover;background:#e2e8f0;flex-shrink:0;}
+
+
+.rb-info {flex:1;min-width:0;display:flex;flex-direction:column;}
+
+
+.rb-title {font-size:1.05rem;font-weight:600;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+
+.rb-time {font-size:0.8rem;color:var(--t3);margin-top:4px;}
+
+
+.rb-actions {display:flex;gap:8px;flex-shrink:0;}
+
+
+
+
+
+/* Image viewer */
+
+
+.img-viewer{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;flex-direction:column}
+
+
+.img-viewer.open{display:flex}
+
+
+.img-viewer img{max-width:88vw;max-height:82vh;border-radius:8px;object-fit:contain;user-select:none}
+
+
+.iv-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.85);border:none;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.2);z-index:3;transition:all .15s}
+
+
+.iv-nav:hover{background:#fff;transform:translateY(-50%) scale(1.08)}
+
+
+.iv-prev{left:16px}.iv-next{right:16px}
+
+
+.iv-close{position:absolute;top:16px;right:20px;color:#fff;font-size:1.8rem;cursor:pointer;opacity:.75;z-index:3;user-select:none;line-height:1}
+
+
+.iv-close:hover{opacity:1}
+
+
+.iv-counter{position:absolute;bottom:20px;color:rgba(255,255,255,.7);font-size:.78rem;z-index:3}
+.news-workspace-bar{padding:12px 24px 0;background:rgba(255,255,255,.38)}
+.news-workspace-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border:1px solid rgba(226,232,240,.72);border-radius:16px;background:rgba(255,255,255,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(15,23,42,.05)}
+.news-workspace-stats{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.news-workspace-stat{display:flex;flex-direction:column;gap:2px;padding:0 12px;border-right:1px solid rgba(226,232,240,.8)}
+.news-workspace-stat:last-child{border-right:none}
+.news-workspace-stat strong{font-size:1rem;font-weight:900;color:var(--t1);line-height:1}
+.news-workspace-stat span{font-size:.68rem;font-weight:800;color:var(--t3);white-space:nowrap}
+.news-workspace-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.news-filter-chip{height:28px;padding:0 12px;border:none;border-radius:999px;background:#fff;color:var(--t2);font-size:.72rem;font-weight:800;cursor:pointer;border:1px solid rgba(226,232,240,.78);transition:color .25s,background .25s,border-color .25s,transform .2s,box-shadow .25s}
+.news-filter-chip:hover:not(.active){background:rgba(241,245,249,.8);color:var(--t1);transform:scale(1.03)}
+.news-filter-chip.active{background:#111827;color:#fff;border-color:#111827;box-shadow:0 4px 14px rgba(17,24,39,.18);animation:filterSlideActive .3s cubic-bezier(.22,1,.36,1) both}
+.news-filter-chip:active{transform:scale(.96)}
+
+
+</style>
+<link rel="stylesheet" href="ContentPopup/news-editor-shared.css">
+
+
+</head>
+
+
+<body class="news-page">
+
+
+<div class="hd">
+
+
+    <div class="logo" onclick="location.href='/'">ZrhAi<em>Prompts</em></div>
+
+
+    <div class="nav-area" id="commonNavArea" data-prefix="">
+        <!-- Common navigation will be injected here by nav-auth.js -->
+    </div>
+
+
+
+    
+
+
+    <div class="hd-right">
+
+
+        <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" onchange="importJson(event)">
+
+
+        <div class="dropdown">
+
+
+            <button class="dropbtn">工具 ▼</button>
+
+
+            <div class="dropdown-content">
+
+
+                <button onclick="triggerJsonImport()">导入</button>
+
+
+                <button onclick="exportJson()">导出</button>
+
+
+            </div>
+
+
+        </div>
+
+
+        
+
+
+        <div class="sb">
+
+
+            <input type="text" class="si" id="searchInput" placeholder="搜索资讯..." oninput="renderView()">
+
+
+            <span class="sic">🔍</span>
+
+
+        </div>
+
+
+        <button class="nb toolbar-soft" id="newsRecycleBtn" onclick="openRecycleModal()" style="padding:5px 12px;border-radius:16px;white-space:nowrap;">回收站</button>
+
+
+        <div class="content-popup-dropdown" id="newsCreateDropdown">
+            <button class="nb content-popup-trigger is-primary" id="newsAddBtn" type="button" onclick="toggleNewsCreateMenu(event)" style="padding:6px 15px;border-radius:16px;">新建 <span>▾</span></button>
+            <div class="content-popup-menu" id="newsCreateMenu">
+                <button type="button" onclick="openBaseContentPopup()"><span class="content-popup-option-icon">文</span><span><span class="content-popup-option-title">标准资讯</span><span class="content-popup-option-desc">完整资讯编辑器，适合图文、摘要和发布配置。</span></span></button>
+                <button type="button" onclick="openStandaloneContentPopup('ContentPopup/Headlines.html', 'Headlines')"><span class="content-popup-option-icon">头</span><span><span class="content-popup-option-title">头条卡片</span><span class="content-popup-option-desc">批量创建标题、链接和短文案，适合快速整理。</span></span></button>
+                <button type="button" onclick="openStandaloneContentPopup('ContentPopup/Compare.html', 'Compare')"><span class="content-popup-option-icon">比</span><span><span class="content-popup-option-title">文案比对</span><span class="content-popup-option-desc">逐行检查原文与二创内容，快速定位重复段落。</span></span></button>
+            </div>
+        </div>
+
+
+    </div>
+
+
+    
+
+
+</div>
+
+
+
+
+
+<div class="tb-wrap">
+
+
+    <div class="tb" id="tagBar"></div>
+
+
+</div>
+<section class="news-workspace-bar">
+  <div class="news-workspace-inner">
+    <div class="news-workspace-stats" id="newsWorkspaceStats"></div>
+    <div class="news-workspace-filters">
+      <button class="news-filter-chip active" type="button" data-news-type-filter="all" onclick="setNewsTypeFilter('all')">全部类型</button>
+      <button class="news-filter-chip" type="button" data-news-type-filter="BasePop" onclick="setNewsTypeFilter('BasePop')">标准资讯</button>
+      <button class="news-filter-chip" type="button" data-news-type-filter="Headlines" onclick="setNewsTypeFilter('Headlines')">头条卡片</button>
+      <button class="news-filter-chip" type="button" data-news-type-filter="Compare" onclick="setNewsTypeFilter('Compare')">文案比对</button>
+      <button class="news-filter-chip active" type="button" data-news-status-filter="all" onclick="setNewsStatusFilter('all')">全部状态</button>
+      <button class="news-filter-chip" type="button" data-news-status-filter="published" onclick="setNewsStatusFilter('published')">已发布</button>
+      <button class="news-filter-chip" type="button" data-news-status-filter="draft" onclick="setNewsStatusFilter('draft')">草稿</button>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+<main class="news-main-container">
+
+
+    <div class="calendar-section">
+
+
+        <div class="toolbar">
+
+
+            <div class="left">
+
+
+                <button class="btn" id="prevMonth" onclick="navMonth(-1)">← 上个月</button>
+
+
+                <div class="monthText" id="monthText"></div>
+
+
+                <button class="btn" id="nextMonth" onclick="navMonth(1)">下个月 →</button>
+
+
+                <button class="btn" id="goToday" onclick="goToday()">回到今天</button>
+                
+                <button class="btn" id="toggleViewModeBtn" onclick="toggleViewMode()" style="margin-left: 10px; background: #e0e7ff; color: #2c5282;">月列表</button>
+
+
+            </div>
+
+
+            <div class="right">
+
+
+                <span style="font-size:12px;font-weight:1000;color:#2c5282;">跳到日期：</span>
+
+
+                <input class="datePick" id="datePick" type="date" onchange="jumpToDate(this.value)" style="border:1px solid var(--bd);border-radius:10px;padding:5px 8px;font-size:12px;outline:none;color:var(--t2);background:#fff;"/>
+
+
+            </div>
+
+
+        </div>
+
+
+<style>
+#monthListView {
+    display: none;
+    column-count: 4;
+    column-gap: 15px;
+    padding: 10px;
+}
+#monthListView .cd {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 15px;
+    display: inline-block;
+    width: 100%;
+    height: auto;
+}
+@media(max-width: 1200px) {
+    #monthListView { column-count: 3; }
+}
+@media(max-width: 900px) {
+    #monthListView { column-count: 2; }
+}
+@media(max-width: 600px) {
+    #monthListView { column-count: 1; }
+}
+</style>
+
+        <div class="weekHead" id="weekHead">
+
+
+            <div class="wk">一</div><div class="wk">二</div><div class="wk">三</div><div class="wk">四</div><div class="wk">五</div><div class="wk">六</div><div class="wk">日</div>
+
+
+        </div>
+
+
+        <div class="grid" id="calGrid"></div>
+        <div id="monthListView"></div>
+
+
+    </div>
+
+
+    <div class="sidebar-section">
+
+
+        <div class="sidebar-header">新增资讯暂放区</div>
+
+
+        <div class="drop-zone unassigned-zone" id="unassignedZone" data-date="">
+
+
+            <!-- unassigned cards here -->
+
+
+        </div>
+
+
+    </div>
+
+
+</main>
+
+
+
+
+
+<div class="flyout" id="flyout">
+
+
+    <img class="flyout-img" id="flyoutImg" src="">
+
+
+    <div class="flyout-title" id="flyoutTitle"></div>
+
+
+    <div class="flyout-content" id="flyoutContent"></div>
+
+
+</div>
+
+
+
+
+
+<div class="mo" id="mo" onclick="if(event.target===this) closeAnyContentPopup()"><div class="md-box" id="moBox"><button class="md-wide-btn" onclick="toggleWideMode()" title="超宽模式">全屏</button><button class="md-close" onclick="closeAnyContentPopup()" title="关闭">×</button><div id="modalContent" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div></div>
+
+
+
+
+
+<div class="mo" id="moRecycle">
+
+
+  <div class="md-box" style="max-width: 800px; height: 80vh; max-height: 80vh;">
+
+
+    <button class="md-close" onclick="closeRecycleModal()">×</button>
+
+
+    <h2 style="margin-bottom: 20px; font-size: 1.4rem; color: var(--t1); display: flex; align-items: center; justify-content: space-between;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+          回收站
+          <span style="font-size: 0.85rem; font-weight: normal; color: var(--t3);">被删除的资讯会暂时保存在这里</span>
+      </div>
+      <button class="btn btn-danger" style="margin: 0; padding: 4px 12px; font-size: 0.8rem; border-radius: 6px;" onclick="clearNewsRecycleBin()">清空</button>
+    </h2>
+
+
+    <div id="recycleContent" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px;">
+
+
+      <!-- Recycle Bin Items -->
+
+
+    </div>
+
+
+  </div>
+
+
+</div>
+
+
+
+
+
+<div class="mo" id="moBadge" onclick="if(event.target===this) closeBadgeModal()">
+
+
+  <div class="md-box" style="max-width: 400px; height: auto; max-height: 80vh;">
+
+
+    <button class="md-close" onclick="closeBadgeModal()">×</button>
+
+
+    <h2 style="margin-bottom: 20px; font-size: 1.2rem; color: var(--t1);">管理角标</h2>
+
+
+    <div style="display:flex; gap:10px; margin-bottom: 15px;">
+
+
+        <input type="text" class="ef ef-sm" id="newBadgeInput" placeholder="输入新角标名称，多个请用逗号分隔" style="flex:1;">
+
+
+        <button class="add-btn" onclick="addNewBadges()">新增</button>
+
+
+    </div>
+
+
+    <div id="badgeList" style="display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto; padding-right:5px;">
+
+
+        <!-- Badge items will be injected here -->
+
+
+    </div>
+
+
+
+<div class="mo" id="moHistory" onclick="if(event.target===this) closeEditorHistoryModal()">
+  <div class="md-box news-history-modal">
+    <button class="md-close" onclick="closeEditorHistoryModal()" title="关闭">×</button>
+    <h2 style="margin-bottom: 10px; font-size: 1.2rem; color: var(--t1);">版本历史</h2>
+    <div class="news-history-desc">每次手动保存都会生成一个本地快照。恢复后不会直接覆盖服务器内容，你还需要再次点击保存。</div>
+    <div id="editorHistoryList" class="news-history-list"></div>
+  </div>
+</div>
+
+
+</div>
+
+
+
+
+
+<div class="img-viewer" id="imgViewer">
+
+
+<span class="iv-close" onclick="closeViewer()">×</span>
+
+
+<button class="iv-nav iv-prev" onclick="event.stopPropagation();viewerNav(-1)">‹</button>
+
+
+<img id="imgViewerImg" src="">
+
+
+<button class="iv-nav iv-next" onclick="event.stopPropagation();viewerNav(1)">›</button>
+
+
+<div class="iv-counter" id="ivCounter"></div>
+
+
+</div>
+
+
+
+
+
+<script>
+
+
+const LS_KEY = 'zrh_news_items';
+
+
+let initialNewsItems = [];
+try {
+    initialNewsItems = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+} catch (err) {
+    console.error('资讯本地缓存损坏，已回退为空数组:', err);
+    initialNewsItems = [];
+    try {
+        localStorage.removeItem(LS_KEY);
+    } catch (storageErr) {
+        console.error('清理损坏的资讯缓存失败:', storageErr);
+    }
+}
+let newsItems = Array.isArray(initialNewsItems) ? initialNewsItems.map(normalizeNewsItem) : [];
+let newsRevision = '';
+let curNews = null;
+let editorDirty = false;
+let currentSelectedEditorImage = null;
+let editorFocusMode = false;
+let editorHeadCollapsed = true;
+let editorOutlineCollapsed = false;
+let editorDraftTimer = null;
+const EDITOR_DRAFT_PREFIX = 'zrh_news_editor_draft_';
+const EDITOR_HISTORY_PREFIX = 'zrh_news_editor_history_';
+const EDITOR_HISTORY_LIMIT = 20;
+const NEWS_DEBUG_MODE = /(?:\?|&)debug=1(?:&|$)/.test(window.location.search);
+
+function getNewsPermissionState() {
+    let perms = [];
+    try {
+        perms = window.getAuthPermissions();
+    } catch (err) {
+        perms = [];
+    }
+    const role = localStorage.getItem('auth_role');
+    const canEditMode = role === 'admin'
+        || perms.includes('content_edit_mode')
+        || perms.includes('edit_card')
+        || perms.includes('edit_index');
+    const canViewRecycle = role === 'admin'
+        || canEditMode
+        || perms.includes('view_recycle');
+    return { canEditMode, canViewRecycle };
+}
+
+function applyNewsToolbarPermissions() {
+    const state = getNewsPermissionState();
+    const addBtn = document.getElementById('newsAddBtn');
+    const recycleBtn = document.getElementById('newsRecycleBtn');
+    if (addBtn) addBtn.style.display = state.canEditMode ? '' : 'none';
+    if (recycleBtn) recycleBtn.style.display = state.canViewRecycle ? '' : 'none';
+}
+
+function pushNewsDebug(message) {
+    if (!NEWS_DEBUG_MODE) return;
+    let panel = document.getElementById('newsDebugPanel');
+    if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'newsDebugPanel';
+        panel.style.cssText = 'position:fixed;right:12px;bottom:12px;width:min(420px,46vw);max-height:50vh;overflow:auto;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,.96);color:#e2e8f0;font:12px/1.5 Consolas,monospace;z-index:100000;white-space:pre-wrap;box-shadow:0 16px 32px rgba(0,0,0,.3)';
+        document.body.appendChild(panel);
+    }
+    panel.textContent += `${new Date().toLocaleTimeString('zh-CN', { hour12: false })} ${String(message)}\n`;
+}
+
+
+
+
+let sortableInstances = [];
+
+
+let currentTag = '';
+let newsTypeFilter = 'all';
+let newsStatusFilter = 'all';
+
+
+let allBadgeOptions = [];
+
+
+
+
+
+// Initialize
+
+
+function renderNewsSkeleton() {
+    let cards = '';
+    for (let i = 0; i < 8; i++) {
+        cards += `<div class="skeleton-card-news" style="animation-delay:${i*80}ms">
+            <div class="skeleton-thumb-news" style="animation-delay:${i*80}ms"></div>
+            <div class="skeleton-body-news">
+                <div class="skeleton-line w60" style="animation-delay:${i*80+100}ms"></div>
+                <div class="skeleton-line w80" style="animation-delay:${i*80+200}ms"></div>
+                <div class="skeleton-line w40" style="animation-delay:${i*80+300}ms"></div>
+            </div>
+        </div>`;
+    }
+    return cards;
+}
+
+async function init() {
+    pushNewsDebug('init:start');
+    const unassignedZone = document.getElementById('unassignedZone');
+    if (unassignedZone) unassignedZone.innerHTML = renderNewsSkeleton();
+    await fetchNewsFromServer();
+    pushNewsDebug(`init:after fetchNews newsItems=${Array.isArray(newsItems) ? newsItems.length : 'na'}`);
+    await fetchBadgesFromServer();
+    pushNewsDebug(`init:after fetchBadges badges=${Array.isArray(allBadgeOptions) ? allBadgeOptions.length : 'na'}`);
+    renderTags();
+    pushNewsDebug('init:after renderTags');
+    renderView();
+    pushNewsDebug('init:after renderView');
+    setupFlyout();
+    pushNewsDebug('init:after setupFlyout');
+}
+
+
+
+
+
+async function fetchNewsFromServer() {
+    pushNewsDebug('fetchNews:start');
+    try {
+        const res = await fetch('/api/news', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('auth_token') } });
+        pushNewsDebug(`fetchNews:status ${res.status}`);
+        if (res.ok) {
+            const data = await res.json();
+            newsRevision = res.headers.get('X-News-Revision') || '';
+            if (Array.isArray(data)) {
+                newsItems = data.map(normalizeNewsItem);
+                localStorage.setItem(LS_KEY, JSON.stringify(newsItems));
+                pushNewsDebug(`fetchNews:loaded ${newsItems.length}`);
+            }
+        }
+    } catch (e) {
+        console.error('获取服务器资讯失败，使用本地缓存:', e);
+        pushNewsDebug(`fetchNews:error ${e.message || e}`);
+    }
+}
+
+
+
+
+
+async function fetchBadgesFromServer() {
+    pushNewsDebug('fetchBadges:start');
+    try {
+        const res = await fetch('/api/settings/zrh_news_badges', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('auth_token') } });
+        pushNewsDebug(`fetchBadges:status ${res.status}`);
+        if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data) && data.length > 0) {
+                allBadgeOptions = data;
+                localStorage.setItem('zrh_news_badges', JSON.stringify(allBadgeOptions));
+                pushNewsDebug(`fetchBadges:loaded ${allBadgeOptions.length}`);
+            } else {
+                // Migrate from localStorage if server has no data
+                const localData = JSON.parse(localStorage.getItem('zrh_news_badges') || '[]');
+                if (localData.length > 0) {
+                    allBadgeOptions = localData;
+                    await saveBadgesToServer();
+                    pushNewsDebug(`fetchBadges:migrated ${allBadgeOptions.length}`);
+                }
+            }
+        } else {
+            console.warn('服务器返回非 200 状态码，改用本地缓存');
+            allBadgeOptions = JSON.parse(localStorage.getItem('zrh_news_badges') || '[]');
+            pushNewsDebug(`fetchBadges:fallback ${allBadgeOptions.length}`);
+        }
+    } catch (e) {
+        console.error('获取服务器角标失败:', e);
+        allBadgeOptions = JSON.parse(localStorage.getItem('zrh_news_badges') || '[]');
+        pushNewsDebug(`fetchBadges:error ${e.message || e}`);
+    }
+}
+
+
+
+
+
+async function saveBadgesToServer() {
+
+
+    localStorage.setItem('zrh_news_badges', JSON.stringify(allBadgeOptions));
+
+
+    try {
+
+
+        const token = localStorage.getItem('auth_token') || '';
+
+
+        await fetch('/api/settings/zrh_news_badges', {
+
+
+            method: 'POST',
+
+
+            headers: { 
+
+
+                'Content-Type': 'application/json',
+
+
+                'Authorization': `Bearer ${token}`
+
+
+            },
+
+
+            body: JSON.stringify(allBadgeOptions)
+
+
+        });
+
+
+    } catch (e) {
+
+
+        console.error('同步角标到服务器失败:', e);
+
+
+    }
+
+
+}
+
+
+
+
+
+function logout() {
+
+
+    localStorage.removeItem('auth_token');
+
+
+    localStorage.removeItem('auth_user');
+
+
+    localStorage.removeItem('auth_role');
+
+
+    localStorage.removeItem('auth_permissions');
+
+
+    window.location.href = 'login.html';
+
+
+}
+
+
+
+
+
+async function save(options = {}) {
+
+
+    const { silent = false } = options;
+
+
+    try {
+        const { res, data } = await window.newsPageServices.saveCollection(newsItems, {
+            headers: {
+                'If-Match': newsRevision || ''
+            }
+        });
+
+        if (res.status === 401) {
+            if (!silent) showToast('登录已失效，请重新登录');
+            return { ok: false, reason: 'unauthorized', message: '登录已失效，请重新登录' };
+        }
+
+        if (res.status === 403) {
+            const message = data?.message || '当前账号没有资讯编辑权限';
+            if (!silent) showToast(message);
+            return { ok: false, reason: 'forbidden', message };
+        }
+
+        if (res.status === 409) {
+            if (Array.isArray(data?.items)) {
+                newsItems = data.items.map(normalizeNewsItem);
+                localStorage.setItem(LS_KEY, JSON.stringify(newsItems));
+                newsRevision = data.revision || res.headers.get('X-News-Revision') || '';
+                renderTags();
+                renderView();
+            }
+            if (!silent) showToast('保存冲突，已刷新到最新数据，请重新应用刚才的修改');
+            return { ok: false, reason: 'conflict' };
+        }
+
+        if (!res.ok) {
+            throw new Error(data?.message || data?.error || '同步服务器失败');
+        }
+
+        newsRevision = res.headers.get('X-News-Revision') || newsRevision;
+        localStorage.setItem(LS_KEY, JSON.stringify(newsItems));
+        return { ok: true, reason: 'success' };
+    } catch (err) {
+        console.error('同步服务器失败:', err);
+        const message = err.message || '同步服务器失败';
+        if (!silent) showToast(message);
+        return { ok: false, reason: 'error', message };
+    }
+
+
+}
+
+
+
+
+
+function triggerJsonImport(){
+
+
+    const input = document.getElementById('jsonFileInput');
+
+
+    input.value = '';
+
+
+    input.click();
+
+
+}
+
+
+
+
+
+function importJson(event){
+
+
+    const file = event.target.files && event.target.files[0];
+
+
+    if(!file) return;
+
+
+    const reader = new FileReader();
+
+
+    reader.onload = function(e){
+
+
+        try{
+
+
+            const data = JSON.parse(e.target.result);
+
+
+            if (!Array.isArray(data)) throw new Error("数据格式错误");
+            newsItems = data.map(normalizeNewsItem);
+            save();
+            renderTags();
+            renderView();
+            showToast('已导入 JSON 数据');
+        }catch(err){
+            showToast('导入失败: ' + err.message, 'error');
+        }
+    };
+    reader.readAsText(file,'utf-8');
+}
+
+
+
+
+
+function exportJson(){
+
+
+    const payload = JSON.stringify(newsItems, null, 2);
+
+
+    const blob = new Blob([payload], {type:'application/json;charset=utf-8'});
+
+
+    const a = document.createElement('a');
+
+
+    const url = URL.createObjectURL(blob);
+
+
+    a.href = url;
+
+
+    a.download = 'zrhnews.json';
+
+
+    document.body.appendChild(a);
+
+
+    a.click();
+
+
+    a.remove();
+
+
+    URL.revokeObjectURL(url);
+
+
+}
+
+
+
+
+
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escAttr(s) { return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function normalizeNewsItem(item = {}) {
+    const safe = item && typeof item === 'object' ? item : {};
+    return {
+        ...safe,
+        id: safe.id ? String(safe.id) : genId(),
+        title: typeof safe.title === 'string' ? safe.title : '',
+        summary: typeof safe.summary === 'string' ? safe.summary : '',
+        imgs: Array.isArray(safe.imgs) ? safe.imgs.filter(Boolean).map(s => String(s).trim()).filter(Boolean) : [],
+        tags: Array.isArray(safe.tags) ? safe.tags.filter(Boolean).map(s => String(s).trim()).filter(Boolean) : [],
+        badges: Array.isArray(safe.badges) ? safe.badges.filter(Boolean).map(s => String(s).trim()).filter(Boolean) : [],
+        content: typeof safe.content === 'string' ? safe.content : '',
+        isRead: typeof safe.isRead === 'boolean' ? safe.isRead : false,
+        status: ['draft', 'scheduled', 'published', 'archived'].includes(safe.status) ? safe.status : 'draft',
+        publishAt: typeof safe.publishAt === 'string' ? safe.publishAt : '',
+        slug: typeof safe.slug === 'string' ? safe.slug : '',
+        metaDescription: typeof safe.metaDescription === 'string' ? safe.metaDescription : '',
+        seoKeywords: typeof safe.seoKeywords === 'string' ? safe.seoKeywords : '',
+        coverFocusX: Number.isFinite(Number(safe.coverFocusX)) ? Math.max(0, Math.min(100, Number(safe.coverFocusX))) : 50,
+        coverFocusY: Number.isFinite(Number(safe.coverFocusY)) ? Math.max(0, Math.min(100, Number(safe.coverFocusY))) : 50,
+        pinned: !!safe.pinned
+    };
+}
+
+function toPlainText(html) {
+    return String(html || '')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function countTags(tagValue) {
+    return String(tagValue || '')
+        .replace(/，/g, ',')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean).length;
+}
+
+function parseTagValues(tagValue) {
+    return Array.from(new Set(
+        String(tagValue || '')
+            .replace(/，/g, ',')
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean)
+    ));
+}
+
+function getNewsSummary(item) {
+    const explicitSummary = String(item?.summary || '').replace(/\s+/g, ' ').trim();
+    if (explicitSummary) return explicitSummary;
+    return toPlainText(item?.content || '');
+}
+
+function matchesNewsQuery(item, query) {
+    if (!query) return true;
+    const q = String(query).toLowerCase().trim();
+    if (!q) return true;
+    return [item?.title, item?.summary, toPlainText(item?.content || '')]
+        .some(text => String(text || '').toLowerCase().includes(q));
+}
+
+function getNewsContentType(item = {}) {
+    const tags = Array.isArray(item.tags) ? item.tags : [];
+    if (item._headlinesData || tags.includes('Headlines')) return 'Headlines';
+    if (item._compareData || tags.includes('Compare')) return 'Compare';
+    return 'BasePop';
+}
+
+function getNewsPublishState(item = {}) {
+    return item.published || item.status === 'published' ? 'published' : 'draft';
+}
+
+function matchesNewsWorkspaceFilters(item) {
+    return (newsTypeFilter === 'all' || getNewsContentType(item) === newsTypeFilter)
+        && (newsStatusFilter === 'all' || getNewsPublishState(item) === newsStatusFilter);
+}
+
+function animateCounter(el, target) {
+    const duration = 500;
+    const start = performance.now();
+    const from = parseInt(el.textContent) || 0;
+    if (from === target) return;
+    function tick(now) {
+        const t = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(from + (target - from) * ease);
+        if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+}
+
+function getTimeBounds() {
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const dayOfWeek = now.getDay() || 7;
+    const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek + 1).getTime();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    return { todayStart, weekStart, monthStart };
+}
+
+function renderNewsWorkspaceStats() {
+    const el = document.getElementById('newsWorkspaceStats');
+    if (el) {
+        const total = newsItems.length;
+        const published = newsItems.filter((item) => getNewsPublishState(item) === 'published').length;
+        const headlines = newsItems.filter((item) => getNewsContentType(item) === 'Headlines').length;
+        const compare = newsItems.filter((item) => getNewsContentType(item) === 'Compare').length;
+        const { todayStart, weekStart, monthStart } = getTimeBounds();
+        const todayCount = newsItems.filter((item) => (item.updatedAt || item.time || 0) >= todayStart).length;
+        const weekCount = newsItems.filter((item) => (item.updatedAt || item.time || 0) >= weekStart).length;
+        const monthCount = newsItems.filter((item) => (item.updatedAt || item.time || 0) >= monthStart).length;
+        const vals = [total, published, headlines, compare, todayCount, weekCount, monthCount];
+        const labels = ['全部资讯','已发布','头条卡片','文案比对','今日更新','本周更新','本月更新'];
+        const timeIdx = [4, 5, 6];
+        if (!el.children.length) {
+            el.innerHTML = vals.map((v, i) => `<div class="news-workspace-stat${timeIdx.includes(i) ? ' stat-time' : ''}"><strong data-counter="${i}">0</strong><span>${labels[i]}</span></div>`).join('');
+        }
+        vals.forEach((v, i) => {
+            const counter = el.querySelector(`[data-counter="${i}"]`);
+            if (counter) animateCounter(counter, v);
+        });
+    }
+    document.querySelectorAll('[data-news-type-filter]').forEach((btn) => btn.classList.toggle('active', btn.dataset.newsTypeFilter === newsTypeFilter));
+    document.querySelectorAll('[data-news-status-filter]').forEach((btn) => btn.classList.toggle('active', btn.dataset.newsStatusFilter === newsStatusFilter));
+}
+
+function setNewsTypeFilter(value) {
+    newsTypeFilter = value || 'all';
+    renderView();
+}
+
+function setNewsStatusFilter(value) {
+    newsStatusFilter = value || 'all';
+    renderView();
+}
+
+
+function fmtDate(ts) { const d=new Date(ts); return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+
+
+function fmtDay(ts) { const d=new Date(ts); return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+
+
+
+
+function renderTags() {
+
+
+    const tb = document.getElementById('tagBar');
+
+
+    if(!tb) return;
+
+
+    const counts = {};
+
+
+    newsItems.forEach(n => {
+
+
+        (n.tags||[]).forEach(t => {
+
+
+            if(!t.trim()) return;
+
+
+            counts[t] = (counts[t]||0)+1;
+
+
+        });
+
+
+    });
+
+
+    const sorted = Object.keys(counts).sort((a,b) => counts[b] - counts[a]);
+
+
+    let html = `<button type="button" class="tbn ${!currentTag?'a':''}" data-tag="">全部</button>`;
+
+
+    sorted.forEach(t => {
+
+
+        html += `<button type="button" class="tbn ${currentTag===t?'a':''}" data-tag="${escAttr(t)}">${esc(t)}</button>`;
+
+
+    });
+
+
+    tb.innerHTML = html;
+
+
+}
+
+
+
+
+
+function setTag(tag) {
+
+
+    currentTag = tag;
+
+
+    renderTags();
+
+
+    renderView();
+
+
+}
+
+
+
+
+
+// --- Calendar State & Utils ---
+
+
+let viewDate = new Date(); viewDate.setDate(1);
+
+
+
+
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+
+function iso(d) { return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
+
+
+function todayIso() { return iso(new Date()); }
+
+
+function ymText(d) { return `${d.getFullYear()}-${pad2(d.getMonth()+1)}`; }
+
+
+function monFirstIndex(jsDay) { return (jsDay + 6) % 7; }
+
+
+function firstDayOfMonth(v) { return new Date(v.getFullYear(), v.getMonth(), 1); }
+
+
+function daysInMonth(v) { return new Date(v.getFullYear(), v.getMonth()+1, 0).getDate(); }
+
+
+
+
+
+function renderView() {
+    pushNewsDebug(`renderView:start mode=${currentViewMode} items=${Array.isArray(newsItems) ? newsItems.length : 'na'}`);
+    renderNewsWorkspaceStats();
+    if (currentViewMode === 'calendar') {
+        renderCalendar();
+    } else {
+        renderMonthList();
+        // Update month text in header as renderCalendar usually does
+        document.getElementById('monthText').textContent = ymText(viewDate);
+    }
+    pushNewsDebug('renderView:done');
+}
+
+function navMonth(dir) {
+    viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + dir, 1);
+    renderView();
+}
+function goToday() {
+    const t = new Date();
+    viewDate = new Date(t.getFullYear(), t.getMonth(), 1);
+    document.getElementById('datePick').value = todayIso();
+    renderView();
+}
+function jumpToDate(val) {
+    if (!val) return;
+    const y = parseInt(val.slice(0,4),10);
+    const m = parseInt(val.slice(5,7),10) - 1;
+    viewDate = new Date(y, m, 1);
+    renderView();
+}
+
+
+
+
+
+let currentViewMode = 'calendar';
+
+function toggleViewMode() {
+    if (currentViewMode === 'calendar') {
+        currentViewMode = 'list';
+        document.getElementById('toggleViewModeBtn').textContent = '日历视图';
+        document.getElementById('weekHead').style.display = 'none';
+        document.getElementById('calGrid').style.display = 'none';
+        document.getElementById('monthListView').style.display = 'block';
+        renderMonthList();
+    } else {
+        currentViewMode = 'calendar';
+        document.getElementById('toggleViewModeBtn').textContent = '月列表';
+        document.getElementById('weekHead').style.display = 'grid';
+        document.getElementById('calGrid').style.display = 'grid';
+        document.getElementById('monthListView').style.display = 'none';
+        renderView();
+    }
+}
+
+function renderMonthList() {
+    const listContainer = document.getElementById('monthListView');
+    const y = viewDate.getFullYear();
+    const m = viewDate.getMonth() + 1;
+    const prefix = `${y}-${m.toString().padStart(2, '0')}`;
+    
+    const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+    
+    // Filter cards for the current month
+    const monthItems = newsItems.filter(item => {
+        if (currentTag && !(item.tags||[]).includes(currentTag)) return false;
+        if (!matchesNewsQuery(item, q)) return false;
+        if (!matchesNewsWorkspaceFilters(item)) return false;
+        return item.assignedDate && item.assignedDate.startsWith(prefix);
+    });
+    
+    // Sort: pinned first, then descending by date
+    monthItems.sort((a, b) => {
+        if (a.pinned && !b.pinned) return -1;
+        if (!a.pinned && b.pinned) return 1;
+        return b.assignedDate.localeCompare(a.assignedDate);
+    });
+    
+    const token = localStorage.getItem('auth_token') || '';
+    listContainer.innerHTML = renderCards(monthItems, token);
+}
+
+function renderCalendar() {
+    pushNewsDebug(`renderCalendar:start ${ymText(viewDate)}`);
+    document.getElementById('monthText').textContent = ymText(viewDate);
+
+
+    const today = todayIso();
+
+
+    const first = firstDayOfMonth(viewDate);
+
+
+    const startPad = monFirstIndex(first.getDay());
+
+
+    const dim = daysInMonth(viewDate);
+
+
+
+
+
+    const totalCells = 42;
+
+
+    const cells = [];
+
+
+    const prevMonthLastDay = new Date(viewDate.getFullYear(), viewDate.getMonth(), 0).getDate();
+
+
+
+
+
+    for(let i=0;i<startPad;i++){
+
+
+        const dayNum = prevMonthLastDay - (startPad - 1 - i);
+
+
+        const d = new Date(viewDate.getFullYear(), viewDate.getMonth()-1, dayNum);
+
+
+        cells.push({date: iso(d), inMonth:false});
+
+
+    }
+
+
+    for(let d=1; d<=dim; d++){
+
+
+        const dt = new Date(viewDate.getFullYear(), viewDate.getMonth(), d);
+
+
+        cells.push({date: iso(dt), inMonth:true});
+
+
+    }
+
+
+    while(cells.length < totalCells){
+
+
+        const idx = cells.length - (startPad + dim) + 1;
+
+
+        const dt = new Date(viewDate.getFullYear(), viewDate.getMonth()+1, idx);
+
+
+        cells.push({date: iso(dt), inMonth:false});
+
+
+    }
+
+
+
+
+
+    const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+
+
+    
+
+
+    // Split items
+
+
+    const unassignedItems = [];
+
+
+    const assignedMap = {};
+
+
+    
+
+
+    newsItems.forEach(item => {
+
+
+        if (currentTag && !(item.tags||[]).includes(currentTag)) return;
+
+
+        if (!matchesNewsQuery(item, q)) return;
+        if (!matchesNewsWorkspaceFilters(item)) return;
+
+
+        
+
+
+        if (item.assignedDate) {
+
+
+            if (!assignedMap[item.assignedDate]) assignedMap[item.assignedDate] = [];
+
+
+            assignedMap[item.assignedDate].push(item);
+
+
+        } else {
+
+
+            unassignedItems.push(item);
+
+
+        }
+
+
+    });
+
+
+
+
+
+    // Render Grid
+
+
+    const calGrid = document.getElementById('calGrid');
+
+
+    calGrid.innerHTML = "";
+
+
+    cells.forEach(c => {
+
+
+        const dNum = parseInt(c.date.slice(-2), 10);
+
+
+        const items = assignedMap[c.date] || [];
+
+
+        
+
+
+        const el = document.createElement('div');
+
+
+        el.className = "day" + (c.inMonth ? "" : " muted") + (c.date === today ? " today" : "");
+
+
+        
+
+
+        el.innerHTML = `
+
+
+        <div class="dTop">
+
+
+          <div class="dNum">${dNum}</div>
+
+
+        </div>
+
+
+        <div class="day-content drop-zone" data-date="${c.date}">
+          ${items.map(item => {
+              let titleStr = item.title || '无标题';
+              if (titleStr.length > 8) titleStr = titleStr.slice(0, 8) + '...';
+              let badgeHtml = '';
+              if (item.badges && item.badges.length > 0 && item.badges[0]) {
+                  const firstChar = item.badges[0].charAt(0);
+                  badgeHtml = `<span class="cal-badge">${esc(firstChar)}</span>`;
+              }
+              return `<div class="cal-card" data-news-id="${escAttr(item.id)}" data-id="${escAttr(item.id)}">${badgeHtml}<span class="cal-title">${esc(titleStr)}</span></div>`;
+          }).join('')}
+        </div>
+
+
+        `;
+
+
+        calGrid.appendChild(el);
+
+
+    });
+
+
+
+
+
+    // Render Unassigned Sidebar
+
+
+    const unassignedZone = document.getElementById('unassignedZone');
+
+
+    unassignedItems.sort((a, b) => {
+        if (a.pinned && !b.pinned) return -1;
+        if (!a.pinned && b.pinned) return 1;
+        return (b.updatedAt || b.time || 0) - (a.updatedAt || a.time || 0);
+    });
+    const token = localStorage.getItem('auth_token') || '';
+
+
+    unassignedZone.innerHTML = renderCards(unassignedItems, token);
+    pushNewsDebug(`renderCalendar:done cells=${cells.length} unassigned=${unassignedItems.length}`);
+
+
+
+
+
+    // Setup SortableJS when CDN is available. If it fails to load,
+    // the page still renders normally, only drag-and-drop is disabled.
+    sortableInstances.forEach(inst => inst.destroy());
+    sortableInstances = [];
+
+    if (typeof window.Sortable !== 'function') {
+        console.warn('SortableJS 未加载，已跳过拖拽初始化');
+        return;
+    }
+
+    const allZones = Array.from(document.querySelectorAll('.drop-zone'));
+    allZones.forEach(zone => {
+        const inst = new Sortable(zone, {
+            group: 'shared',
+            animation: 150,
+            ghostClass: 'drag-over',
+            onEnd: handleDragEnd
+        });
+        sortableInstances.push(inst);
+    });
+
+
+}
+
+
+
+
+
+function renderCards(items, token) {
+    return items.map((item, cardIdx) => {
+        const safeItem = normalizeNewsItem(item);
+        const summaryText = getNewsSummary(safeItem);
+        const rawImg = (safeItem.imgs && safeItem.imgs[0]) || '';
+        let thumbH = '';
+        let img = '';
+
+        if (rawImg) {
+            img = buildNewsImageSrc(rawImg, token, true);
+            const fallbackImg = buildNewsImageSrc(rawImg, token, false);
+            const coverPosition = typeof getEditorCoverObjectPosition === 'function' ? getEditorCoverObjectPosition(safeItem) : '50% 50%';
+            thumbH = `<div class="cd-thumb" style="display:block"><img src="${escAttr(img)}" data-fallback-src="${escAttr(fallbackImg)}" loading="lazy" style="object-position:${escAttr(coverPosition)}"></div>`;
+        }
+
+        const excerpt = summaryText.slice(0, 72);
+        const hasMoreExcerpt = summaryText.length > 72;
+
+        let tagsH = '<div class="cg-row"><div class="cg">';
+        if (safeItem.tags && safeItem.tags.length > 0) {
+            tagsH += safeItem.tags.slice(0,3).map(t => `<span class="ctg">${esc(t)}</span>`).join('');
+        }
+        const displayDate = safeItem.assignedDate || (safeItem.time ? fmtDay(safeItem.time) : (safeItem.id ? fmtDay(parseInt(safeItem.id.substring(0, 8), 36)) : ''));
+        tagsH += `</div><div style="font-size: 0.7rem; color: #86868b;">${displayDate}</div></div>`;
+
+        let badgesH = '';
+        if (safeItem.badges && safeItem.badges.length > 0) {
+            badgesH = `<div class="cd-badges">${safeItem.badges.map(b => `<div class="cd-badge">${esc(b)}</div>`).join('')}</div>`;
+        }
+        const contentType = getNewsContentType(safeItem);
+        const typeLabel = contentType === 'Headlines' ? '头条卡片' : (contentType === 'Compare' ? '文案比对' : '标准资讯');
+        const publishState = getNewsPublishState(safeItem);
+        const statusLabel = publishState === 'published' ? '已发布' : '草稿';
+
+        return `
+        <div class="cd${safeItem.published?' published':''}" style="--ci:${cardIdx}" data-news-id="${escAttr(safeItem.id)}" data-id="${escAttr(safeItem.id)}">
+            <span class="cd-pin${safeItem.pinned ? ' is-pinned' : ''}" onclick="event.stopPropagation();toggleNewsPin('${escAttr(safeItem.id)}')" title="置顶">&#9733;</span>
+            ${badgesH}
+            ${thumbH}
+            <div class="cd-info">
+                <div class="cd-topline"><span class="cd-type type-${contentType}">${typeLabel}</span><span class="cd-status ${publishState==='published'?'is-published':''}">${statusLabel}</span></div>
+                <div class="ct">${esc(safeItem.title || '无标题')}</div>
+                ${excerpt ? `<div class="cd-meta">${esc(excerpt)}${hasMoreExcerpt ? '...' : ''}</div>` : ''}
+                ${tagsH}
+            </div>
+        </div>
+        `;
+    }).join('');
+
+
+}
+
+
+
+
+
+async function handleDragEnd(evt) {
+
+
+    const id = evt.item.getAttribute('data-news-id') || evt.item.getAttribute('data-id');
+
+
+    const toList = evt.to;
+
+
+    const newDate = toList.getAttribute('data-date'); // empty string if sidebar
+
+
+    
+
+
+    const itemIndex = newsItems.findIndex(n => n.id === id);
+
+
+    if (itemIndex === -1) return;
+
+
+    
+
+
+    const previousDate = newsItems[itemIndex].assignedDate || '';
+
+    if (newDate) {
+
+
+        newsItems[itemIndex].assignedDate = newDate;
+
+
+    } else {
+
+
+        delete newsItems[itemIndex].assignedDate;
+
+
+    }
+
+
+    
+
+
+    let saveResult = await save({ silent: true });
+    if (!saveResult.ok && saveResult.reason === 'conflict') {
+        const refreshedIndex = newsItems.findIndex(n => n.id === id);
+        if (refreshedIndex !== -1) {
+            if (newDate) {
+                newsItems[refreshedIndex].assignedDate = newDate;
+            } else {
+                delete newsItems[refreshedIndex].assignedDate;
+            }
+            saveResult = await save({ silent: true });
+        }
+    }
+
+    if (!saveResult.ok) {
+        const rollbackIndex = newsItems.findIndex(n => n.id === id);
+        if (rollbackIndex !== -1) {
+            if (previousDate) {
+                newsItems[rollbackIndex].assignedDate = previousDate;
+            } else {
+                delete newsItems[rollbackIndex].assignedDate;
+            }
+        }
+        renderView();
+        if (saveResult.reason === 'forbidden' || saveResult.reason === 'unauthorized') {
+            showToast(saveResult.message || '当前账号不能保存此次移动');
+        } else if (saveResult.reason === 'conflict') {
+            showToast('移动冲突，已恢复原位置');
+        } else {
+            showToast(saveResult.message || '移动未保存，已恢复原位置');
+        }
+        return;
+    }
+
+
+    renderView();
+
+
+}
+
+
+
+
+
+function setupFlyout() {
+
+
+    const flyout = document.getElementById('flyout');
+
+
+    const flyoutImg = document.getElementById('flyoutImg');
+
+
+    const flyoutTitle = document.getElementById('flyoutTitle');
+
+
+    const flyoutContent = document.getElementById('flyoutContent');
+
+
+    const token = localStorage.getItem('auth_token') || '';
+
+
+    let flyoutTimeout;
+
+
+
+
+
+    const mainContainer = document.querySelector('.news-main-container');
+
+
+    if (!mainContainer) return;
+
+
+
+
+
+    mainContainer.addEventListener('mouseover', (e) => {
+
+
+        const cd = e.target.closest('.cd') || e.target.closest('.cal-card');
+
+
+        if (cd) {
+
+
+            clearTimeout(flyoutTimeout);
+
+
+            const id = cd.getAttribute('data-news-id') || cd.getAttribute('data-id');
+
+
+            const item = newsItems.find(n => n.id === id);
+
+
+            if (!item) return;
+
+
+
+
+
+            // Populate flyout
+
+
+            flyoutTitle.textContent = item.title || '无标题';
+
+
+            const previewText = getNewsSummary(item);
+            flyoutContent.textContent = previewText.slice(0, 150) + (previewText.length > 150 ? '...' : '');
+
+
+            
+
+
+            if (item.imgs && item.imgs[0]) {
+
+
+                let img = item.imgs[0];
+                let thumbSrc = img.replace(/^(?:\.\/)?img\//, 'img_thumb/');
+                if (img.startsWith('http') || img.startsWith('data:')) {
+                    flyoutImg.src = img;
+                    flyoutImg.onerror = null;
+                } else {
+                    flyoutImg.src = `${thumbSrc}${thumbSrc.includes('?') ? '&' : '?'}token=${token}`;
+                    flyoutImg.onerror = () => { flyoutImg.src = `${img}${img.includes('?') ? '&' : '?'}token=${token}`; };
+                }
+
+
+                flyoutImg.style.display = 'block';
+
+
+            } else {
+
+
+                flyoutImg.style.display = 'none';
+
+
+            }
+
+
+
+
+
+            // Position flyout
+
+
+            const rect = cd.getBoundingClientRect();
+
+
+            let top = rect.top - 20;
+
+
+            let left = rect.right + 20;
+
+
+            
+
+
+            // Adjust if goes off screen
+
+
+            if (left + 320 > window.innerWidth) {
+
+
+                left = rect.left - 340;
+
+
+            }
+
+
+            
+
+
+            flyout.style.top = `${top + window.scrollY}px`;
+
+
+            flyout.style.left = `${left + window.scrollX}px`;
+
+
+            flyout.classList.add('show');
+
+
+        }
+
+
+    });
+
+
+
+
+
+    mainContainer.addEventListener('mouseout', (e) => {
+
+
+        const cd = e.target.closest('.cd') || e.target.closest('.cal-card');
+
+
+        if (cd) {
+
+
+            flyoutTimeout = setTimeout(() => {
+
+
+                flyout.classList.remove('show');
+
+
+            }, 100);
+
+
+        }
+
+
+    });
+
+
+}
+
+
+
+
+
+// === Phase 1: Pin/Star for News ===
+async function toggleNewsPin(id) {
+    const item = newsItems.find(n => n.id === id);
+    if (!item) return;
+    item.pinned = !item.pinned;
+    item.updatedAt = Date.now();
+    await save({ silent: true });
+    renderView();
+    showToast(item.pinned ? '已置顶' : '已取消置顶');
+}
+
+// === Phase 1: Word Count for News Editor ===
+function getEditorWordCount() {
+    const edContent = document.getElementById('edContent');
+    if (!edContent) return { chars: 0, words: 0, paragraphs: 0 };
+    const text = edContent.innerText || '';
+    const chars = text.replace(/\s/g, '').length;
+    const cjk = (text.match(/[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]/g) || []).length;
+    const latin = text.replace(/[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+    const words = cjk + latin;
+    const paragraphs = edContent.querySelectorAll('p,h1,h2,h3,h4,h5,li,blockquote,pre').length || 1;
+    return { chars, words, paragraphs };
+}
+
+function updateEditorWordCount() {
+    let bar = document.getElementById('editorWordCount');
+    if (!bar) {
+        const topbar = document.querySelector('.news-editor-topbar-secondary');
+        if (!topbar) return;
+        bar = document.createElement('div');
+        bar.id = 'editorWordCount';
+        bar.className = 'editor-wordcount';
+        topbar.insertBefore(bar, topbar.firstChild);
+    }
+    const { chars, words, paragraphs } = getEditorWordCount();
+    bar.innerHTML = `<span>${chars}</span> 字符 &nbsp; <span>${words}</span> 词 &nbsp; <span>${paragraphs}</span> 段`;
+}
+
+(function() {
+    let wcTimer = null;
+    document.addEventListener('input', function(e) {
+        if (e.target.id === 'edContent' || e.target.closest?.('#edContent')) {
+            clearTimeout(wcTimer);
+            wcTimer = setTimeout(updateEditorWordCount, 300);
+        }
+    });
+    const mo = document.getElementById('mo');
+    if (mo) {
+        new MutationObserver((mutations) => {
+            for (const m of mutations) {
+                if (m.attributeName === 'class' && mo.classList.contains('open')) {
+                    setTimeout(updateEditorWordCount, 200);
+                }
+            }
+        }).observe(mo, { attributes: true });
+    }
+})();
+
+// === Phase 1: Publish Checklist for News ===
+window.canProceedEditorSave = function() { return true; };
+
+function renderPublishChecklist() {
+    const title = document.getElementById('edTitle')?.value?.trim() || '';
+    const summary = document.getElementById('edSummary')?.value?.trim() || '';
+    const imgs = document.getElementById('edImgs')?.value?.trim() || '';
+    const content = document.getElementById('edContent')?.innerText?.replace(/\s/g, '') || '';
+    const status = document.getElementById('edStatus')?.value || 'draft';
+    const seoKeywords = document.getElementById('edSeoKeywords')?.value?.trim() || '';
+    const metaDesc = document.getElementById('edMetaDescription')?.value?.trim() || '';
+
+    const checks = [
+        { label: '标题已填写', pass: title.length > 0 },
+        { label: '标题长度适中（5-60字）', pass: title.length >= 5 && title.length <= 60 },
+        { label: '摘要已填写', pass: summary.length > 0 },
+        { label: '正文不少于50字', pass: content.length >= 50 },
+        { label: '封面图已上传', pass: imgs.length > 0 },
+        { label: 'SEO 关键词已填写', pass: seoKeywords.length > 0 },
+        { label: 'SEO 描述已填写', pass: metaDesc.length > 0 },
+    ];
+    const allPass = checks.every(c => c.pass);
+    let container = document.getElementById('publishChecklist');
+    if (!container) {
+        const topbar = document.querySelector('.news-editor-topbar-secondary');
+        if (!topbar) return;
+        container = document.createElement('div');
+        container.id = 'publishChecklist';
+        container.style.cssText = 'position:absolute;top:calc(100% + 8px);right:0;z-index:20;width:280px';
+        topbar.style.position = 'relative';
+        topbar.appendChild(container);
+    }
+    if (status !== 'published') { container.innerHTML = ''; return; }
+    container.innerHTML = `<div class="publish-checklist${allPass ? ' all-pass' : ''}">
+        <div style="font-size:.76rem;font-weight:900;color:${allPass ? '#047857' : '#b45309'};margin-bottom:4px">${allPass ? '发布检查全部通过' : '发布前检查'}</div>
+        ${checks.map(c => `<div class="publish-check-item ${c.pass ? 'pass' : 'fail'}"><span class="check-icon">${c.pass ? '\u2713' : '\u2717'}</span>${c.label}</div>`).join('')}
+    </div>`;
+}
+
+(function() {
+    let checkTimer = null;
+    document.addEventListener('input', function(e) {
+        const el = e.target;
+        if (['edTitle','edSummary','edImgs','edContent','edSeoKeywords','edMetaDescription'].includes(el.id) || el.closest?.('#edContent')) {
+            clearTimeout(checkTimer);
+            checkTimer = setTimeout(renderPublishChecklist, 500);
+        }
+    });
+    document.addEventListener('change', function(e) {
+        if (e.target.id === 'edStatus') setTimeout(renderPublishChecklist, 100);
+    });
+})();
+
+// P2: Parallax thumbnail on mousemove
+(function() {
+    let activeCard = null;
+    document.addEventListener('mousemove', function(e) {
+        const card = e.target.closest('.cd');
+        if (card !== activeCard && activeCard) {
+            const oldThumb = activeCard.querySelector('.cd-thumb img');
+            if (oldThumb) oldThumb.style.transform = '';
+        }
+        activeCard = card;
+        if (!card) return;
+        const thumb = card.querySelector('.cd-thumb img');
+        if (!thumb) return;
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        thumb.style.transform = `scale(1.08) translate(${x * -8}px, ${y * -6}px)`;
+    });
+})();
+
+// ------------------------------------------------------------------
+
+
+// Details modal logic moved to news-editor-modal.js
+
+window.__activeContentPopup = null;
+
+function toggleNewsCreateMenu(event) {
+    event?.stopPropagation?.();
+    document.getElementById('newsCreateDropdown')?.classList.toggle('open');
+}
+
+function closeNewsCreateMenu() {
+    document.getElementById('newsCreateDropdown')?.classList.remove('open');
+}
+
+function openBaseContentPopup() {
+    closeNewsCreateMenu();
+    window.__activeContentPopup = null;
+    const moBox = document.getElementById('moBox');
+    moBox?.classList.remove('content-popup-frame-mode');
+    return openNew();
+}
+
+function openStandaloneContentPopup(src, title) {
+    closeNewsCreateMenu();
+    window.__activeContentPopup = { src, title };
+    const modal = document.getElementById('mo');
+    const moBox = document.getElementById('moBox');
+    const modalContent = document.getElementById('modalContent');
+    if (!modal || !moBox || !modalContent) return;
+    moBox.classList.remove('editor-focus-mode');
+    moBox.classList.add('content-popup-frame-mode');
+    moBox.classList.add('ultra-wide');
+    modalContent.innerHTML = `<iframe class="content-popup-iframe" title="${escAttr(title || 'Content popup')}" src="${escAttr(src)}"></iframe>`;
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeAnyContentPopup() {
+    if (window.__activeContentPopup) {
+        window.__activeContentPopup = null;
+        const modal = document.getElementById('mo');
+        const moBox = document.getElementById('moBox');
+        const modalContent = document.getElementById('modalContent');
+        if (modal && modal.classList.contains('open')) {
+            modal.classList.add('closing');
+            modal.classList.remove('open');
+            setTimeout(() => {
+                modal.classList.remove('closing');
+                moBox?.classList.remove('content-popup-frame-mode', 'ultra-wide', 'editor-focus-mode');
+                if (modalContent) modalContent.innerHTML = '';
+                document.body.style.overflow = '';
+            }, 300);
+        } else {
+            if (modal) modal.classList.remove('open');
+            moBox?.classList.remove('content-popup-frame-mode', 'ultra-wide', 'editor-focus-mode');
+            if (modalContent) modalContent.innerHTML = '';
+            document.body.style.overflow = '';
+        }
+        return;
+    }
+    if (typeof closeModal === 'function') closeModal();
+}
+
+document.addEventListener('click', (event) => {
+    if (!event.target.closest?.('#newsCreateDropdown')) closeNewsCreateMenu();
+});
+
+// 图片查看器
+let viewerImgs=[],viewerIdx=0;
+function getViewerSrc(src){
+  const token=localStorage.getItem('auth_token')||'';
+  if(!src)return'';
+  if(src.startsWith('http')||src.startsWith('data:'))return src;
+  return src.includes('?')?src+'&token='+token:src+'?token='+token;
+}
+function openViewer(imgs,idx){
+  viewerImgs=imgs||[];viewerIdx=idx||0;
+  document.getElementById('imgViewerImg').src=getViewerSrc(viewerImgs[viewerIdx]);
+  document.getElementById('ivCounter').textContent=viewerImgs.length>1?`${viewerIdx+1} / ${viewerImgs.length}`:'';
+  document.getElementById('imgViewer').classList.add('open');
+  document.querySelector('.iv-prev').style.display=viewerImgs.length>1?'flex':'none';
+  document.querySelector('.iv-next').style.display=viewerImgs.length>1?'flex':'none';
+}
+function viewerNav(dir){
+  viewerIdx=(viewerIdx+dir+viewerImgs.length)%viewerImgs.length;
+  document.getElementById('imgViewerImg').src=getViewerSrc(viewerImgs[viewerIdx]);
+  document.getElementById('ivCounter').textContent=`${viewerIdx+1} / ${viewerImgs.length}`;
+}
+function closeViewer(){document.getElementById('imgViewer').classList.remove('open');document.getElementById('imgViewerImg').src='';}
+document.getElementById('imgViewer').onclick=function(e){if(e.target===this||e.target===document.getElementById('imgViewerImg'))closeViewer();};
+
+// 图片交互：左键展示大图 + 悬浮显示工具条，右键跳转链接
+document.getElementById('mo').addEventListener('click', function(e) {
+  if (e.target.closest('.editor-floating-toolbar')) return;
+  var img = e.target.closest('#edContent img, #editorPreviewContent img');
+  if (!img) return;
+  e.preventDefault();
+  e.stopPropagation();
+  var rawSrc = (img.getAttribute('data-raw-src') || img.getAttribute('src') || '').replace(/\?token=[^&]+/g, '').replace(/^(?:\.\/)?img_thumb\//, 'img/');
+  if (rawSrc) openViewer([rawSrc], 0);
+}, true);
+document.getElementById('mo').addEventListener('contextmenu', function(e) {
+  var img = e.target.closest('#edContent img, #editorPreviewContent img');
+  if (!img) return;
+  var link = img.closest('a[href]');
+  if (!link) return;
+  e.preventDefault();
+  e.stopPropagation();
+  window.open(link.href, '_blank', 'noopener,noreferrer');
+});
+var _imgToolbarHideTimer = null;
+function cancelImgToolbarHide() { clearTimeout(_imgToolbarHideTimer); _imgToolbarHideTimer = null; }
+function scheduleImgToolbarHide() {
+  cancelImgToolbarHide();
+  _imgToolbarHideTimer = setTimeout(function() { window.clearSelectedEditorImage?.(); }, 200);
+}
+document.getElementById('mo').addEventListener('mouseover', function(e) {
+  var toolbar = e.target.closest('.editor-floating-toolbar.editor-image-toolbar');
+  if (toolbar) { cancelImgToolbarHide(); return; }
+  var img = e.target.closest('#edContent img');
+  if (!img) return;
+  var edContent = document.getElementById('edContent');
+  if (!edContent || !edContent.isContentEditable) return;
+  cancelImgToolbarHide();
+  window.selectEditorImage?.(img);
+});
+document.getElementById('mo').addEventListener('mouseout', function(e) {
+  var fromImg = e.target.closest('#edContent img') || e.target.closest('#edContent figure.editor-figure');
+  var fromToolbar = e.target.closest('.editor-floating-toolbar.editor-image-toolbar');
+  if (!fromImg && !fromToolbar) return;
+  var related = e.relatedTarget;
+  if (related && (related.closest('.editor-floating-toolbar.editor-image-toolbar') || related.closest('#edContent figure.editor-figure') || related.closest('#edContent img'))) {
+    cancelImgToolbarHide(); return;
+  }
+  scheduleImgToolbarHide();
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key==='Escape' && document.getElementById('imgViewer').classList.contains('open')) closeViewer();
+  if (document.getElementById('imgViewer').classList.contains('open')) {
+    if (e.key==='ArrowLeft') viewerNav(-1);
+    if (e.key==='ArrowRight') viewerNav(1);
+  }
+});
+
+
+
+
+
+// 杞婚噺绾?Toast 鎻愮ず
+
+
+function showToast(msg) {
+    const t = document.createElement('div');
+    t.textContent = msg;
+    t.style.cssText = 'position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-10px);background:rgba(15,23,42,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#f8fafc;padding:11px 22px;border-radius:14px;z-index:9999;font-size:13px;font-weight:600;pointer-events:none;transition:all .35s cubic-bezier(.4,0,.2,1);opacity:0;box-shadow:0 8px 28px rgba(15,23,42,.22);letter-spacing:.01em;';
+    document.body.appendChild(t);
+    requestAnimationFrame(() => { t.style.opacity = '1'; t.style.transform = 'translateX(-50%) translateY(0)'; });
+    setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(-10px)'; setTimeout(() => t.remove(), 350); }, 2000);
+}
+
+
+
+
+
+function readFileAsDataURL(file) {
+
+
+    return new Promise((resolve, reject) => {
+
+
+        const reader = new FileReader();
+
+
+        reader.onload = () => resolve(reader.result);
+
+
+        reader.onerror = reject;
+
+
+        reader.readAsDataURL(file);
+
+
+    });
+
+
+}
+
+async function importImgFiles(input) {
+    if (!input) return;
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+
+    const ta = document.getElementById('edImgs');
+    if (!ta) return;
+
+    const existing = ta.value.trim();
+    const titleValue = (document.getElementById('edTitle')?.value || '').trim();
+
+    try {
+        const token = localStorage.getItem('auth_token') || '';
+        const payload = await Promise.all(files.map(async f => ({ name: f.name, dataUrl: await readFileAsDataURL(f) })));
+        const res = await fetch('/api/upload-images', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ files: payload, title: titleValue, folder: 'News' })
+        });
+
+        if (!res.ok) throw new Error('上传失败');
+
+        const data = await res.json();
+        const uploadedPaths = (data.paths || []).filter(Boolean);
+        if (!uploadedPaths.length) throw new Error('未返回图片路径');
+
+        ta.value = (existing ? `${existing}, ` : '') + uploadedPaths.join(', ');
+        markEditorDirty();
+        refreshThumbs();
+    } catch (e) {
+        console.error(e);
+        showToast('导入失败，请确认已登录且拥有权限');
+    }
+
+    input.value = '';
+}
+
+
+
+
+
+
+// ------------------------------------------------------------------
+
+
+// Recycle Bin Functions
+
+
+// ------------------------------------------------------------------
+
+
+function openRecycleModal() {
+    return window.newsRecycleModalController.openModal();
+}
+
+
+
+
+
+function closeRecycleModal() {
+    return window.newsRecycleModalController.closeModal();
+}
+
+
+
+
+
+async function loadRecycleBin() {
+    return window.newsRecycleModalController.loadItems();
+}
+
+
+
+
+
+async function restoreFromRecycle(id) {
+    return window.newsRecycleModalController.restoreItem(id);
+}
+
+
+
+
+
+async function permanentlyDelete(id) {
+    return window.newsRecycleModalController.deleteItem(id);
+}
+
+async function clearNewsRecycleBin() {
+    showConfirm('清空回收站', '确定要清空回收站吗？所有已删除的资讯都会被永久清除，此操作不可恢复。', async () => {
+        try {
+            const { res } = await window.newsPageServices.clearRecycleBin();
+            if (!res.ok) throw new Error('清空失败');
+            showToast('回收站已清空');
+            loadRecycleBin();
+        } catch (e) {
+            console.error(e);
+            showToast('清空失败', 'error');
+        }
+    });
+}
+
+
+
+
+
+// Handle paste and drop in rich text editor
+document.addEventListener('DOMContentLoaded', () => {
+    document.body.addEventListener('paste', async (e) => {
+        const edContent = document.getElementById('edContent');
+        if (document.activeElement !== edContent && !edContent?.contains(document.activeElement)) return;
+        
+        const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+        const files = [];
+        for (let item of items) {
+            if (item.type.indexOf('image/') === 0) {
+                files.push(item.getAsFile());
+            }
+        }
+        if (files.length > 0) {
+            e.preventDefault();
+            await uploadContentImages(files);
+        }
+    });
+
+    if (typeof bindSharedEditorRuntimeOnce === 'function') {
+        bindSharedEditorRuntimeOnce({
+            onBadgeDelete: deleteBadge,
+            onUploadImages: uploadContentImages,
+            onSave: saveNote,
+            onBeforeClick: (e) => {
+                const tagButton = e.target.closest('[data-tag]');
+                if (tagButton) {
+                    setTag(tagButton.dataset.tag || '');
+                    return true;
+                }
+
+                const recycleActionButton = e.target.closest('[data-recycle-action]');
+                if (recycleActionButton) {
+                    const id = recycleActionButton.dataset.newsId || '';
+                    if (!id) return true;
+                    if (recycleActionButton.dataset.recycleAction === 'restore') {
+                        restoreFromRecycle(id);
+                    } else if (recycleActionButton.dataset.recycleAction === 'delete') {
+                        permanentlyDelete(id);
+                    }
+                    return true;
+                }
+
+                const newsCard = e.target.closest('.cd[data-news-id], .cal-card[data-news-id]');
+                if (newsCard) {
+                    openNote(newsCard.dataset.newsId || '');
+                    return true;
+                }
+
+                return false;
+            },
+            onContextMenu: (e) => {
+                const newsCard = e.target.closest('.cd[data-news-id], .cal-card[data-news-id]');
+                if (!newsCard) return;
+                handleRightClick(e, newsCard.dataset.newsId || '');
+            },
+            onError: (e) => {
+                const target = e.target;
+                if (!(target instanceof HTMLImageElement)) return;
+                const fallbackSrc = target.getAttribute('data-fallback-src') || '';
+                if (fallbackSrc && target.src !== fallbackSrc) {
+                    target.src = fallbackSrc;
+                    target.removeAttribute('data-fallback-src');
+                    return;
+                }
+                if (target.hasAttribute('data-clear-on-error')) {
+                    target.removeAttribute('src');
+                }
+            }
+        });
+    }
+});
+
+async function uploadContentImages(files) {
+    if (!files.length) return;
+    const titleValue = (document.getElementById('edTitle')?.value || '').trim();
+    try {
+        showToast('正在上传图片...');
+        const token = localStorage.getItem('auth_token') || '';
+        const payload = await Promise.all(files.map(async f => ({ name: f.name, dataUrl: await readFileAsDataURL(f) })));
+        const res = await fetch('/api/upload-images', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ files: payload, title: titleValue, folder: 'News' })
+        });
+        if (!res.ok) throw new Error('上传失败');
+        const data = await res.json();
+        const paths = (data.paths || []).filter(Boolean);
+        if (!paths.length) throw new Error('未返回可用图片');
+        const tags = paths.map((path) => buildEditorImageTag(path, token, 'editor-image-center', { ratio: 'landscape' }));
+        const html = tags.length === 1
+            ? `${tags[0]}<p><br></p>`
+            : `${tags.join('')}<p><br></p>`;
+        insertEditorHtml(html);
+        showToast('图片上传成功');
+    } catch (err) {
+        console.error('上传图片失败:', err);
+        showToast('图片上传失败');
+    }
+}
+
+
+
+
+
+init().catch((err) => {
+    console.error('资讯页初始化失败:', err);
+    pushNewsDebug(`init:catch ${err && (err.stack || err.message)}`);
+    try {
+        renderTags();
+        renderView();
+    } catch (fallbackErr) {
+        console.error('资讯页面兜底渲染失败', fallbackErr);
+    }
+    showToast('页面初始化出现异常，已尝试恢复显示', 'error');
+});
+
+
+</script>
+
+
+<script src="content-page-services.js?v=20260518a"></script>
+<script src="content-recycle-modal-shared.js?v=20260518b"></script>
+<script src="ContentPopup/editor-modal-controller-shared.js?v=20260518a" onerror="window.NewsEditorModalLoadError = true;"></script>
+<script src="ContentPopup/news-editor-modal.js?v=20260518a" onerror="window.NewsEditorModalLoadError = true;"></script>
+<script src="ContentPopup/editor-modal-runtime-guard.js?v=20260518a"></script>
+
+
+<script>
+window.newsPageServices = window.createContentPageServices({
+    pageName: '资讯页面',
+    saveEndpoint: '/api/news',
+    recycleEndpoint: '/api/recycle-bin/news'
+});
+
+window.newsRecycleModalController = window.createContentRecycleModalController({
+    services: window.newsPageServices,
+    loadingHtml: '<div style="text-align:center;padding:40px;color:var(--t3);">加载中...</div>',
+    emptyHtml: '<div style="text-align:center;padding:40px;color:var(--t3);">回收站是空的</div>',
+    errorRenderer: () => '<div style="text-align:center;padding:40px;color:#dc2626;">加载失败，请确认已登录且拥有权限</div>',
+    buildThumbSrc: (item) => {
+        if (!item?.imgs?.length) return '';
+        const token = window.newsPageServices.getAuthToken();
+        const originalImg = item.imgs[0];
+        if (originalImg.startsWith('http') || originalImg.startsWith('data:')) return originalImg;
+        const thumbSrc = originalImg.replace(/^(?:\.\/)?img\//, 'img_thumb/');
+        return /^(?:\.\/)?img_thumb\//.test(thumbSrc)
+            ? buildNewsImageSrc(thumbSrc, token, false)
+            : buildNewsImageSrc(originalImg, token, false);
+    },
+    restoreConfirmTitle: '恢复资讯',
+    restoreConfirmMessage: '确定恢复这条资讯吗？',
+    restoreSuccessMessage: '已恢复资讯',
+    deleteConfirmTitle: '彻底删除',
+    deleteConfirmMessage: '确定要彻底删除吗？此操作不可恢复。',
+    deleteSuccessMessage: '已彻底删除',
+    onRestoreSuccess: async () => {
+        await fetchNewsFromServer();
+        renderView();
+    },
+    logActivity: (action, title) => logActivity(action, title)
+});
+
+const newsEditorModalRuntimeGuard = window.createEditorModalRuntimeGuard?.({
+    loadErrorFlag: 'NewsEditorModalLoadError',
+    requiredFunctions: ['openNew', 'openNote', 'closeModal', 'openBadgeModal', 'openEditorHistoryModal', 'closeEditorHistoryModal', 'saveNote', 'copyNoteContent', 'deleteNote'],
+    errorTitle: '编辑器弹窗运行时缺失:',
+    toastMessage: '编辑器组件加载失败，刷新页面后重试',
+    fallbackMessage: '编辑器弹窗组件未正确加载',
+    actions: {
+        openNew: '新建资讯',
+        openNote: '打开资讯详情',
+        closeModal: '关闭弹窗',
+        openBadgeModal: '打开角标管理',
+        openEditorHistoryModal: '打开版本历史',
+        closeEditorHistoryModal: '关闭版本历史',
+        saveNote: '保存资讯',
+        copyNoteContent: '复制资讯',
+        deleteNote: '删除资讯'
+    },
+    onReason: (reason) => {
+        if (typeof pushNewsDebug === 'function') pushNewsDebug(`editor-modal:runtime-check ${reason}`);
+    }
+});
+
+window.verifyEditorModalRuntime = (options = {}) => newsEditorModalRuntimeGuard?.verify(options);
+window.installEditorModalFallbacks = () => newsEditorModalRuntimeGuard?.installFallbacks();
+newsEditorModalRuntimeGuard?.init({ notify: !!window.NewsEditorModalLoadError });
+
+
+// 活动日志埋点
+
+
+function logActivity(action, targetTitle) {
+    window.newsPageServices?.logActivity(action, targetTitle);
+}
+
+
+</script>
+
+
+<script src="utils.js"></script>
+<script src="ContentPopup/news-editor-runtime-shared.js"></script>
+<script>
+configureSharedEditorRuntimeConfig({
+    draftPrefix: EDITOR_DRAFT_PREFIX,
+    historyPrefix: EDITOR_HISTORY_PREFIX,
+    historyLimit: EDITOR_HISTORY_LIMIT,
+    getCurrentItem: () => curNews,
+    getBadgeOptions: () => allBadgeOptions,
+    generateId: () => genId(),
+    formatDate: (value) => fmtDate(value),
+    ensureDomReady: (actionLabel) => typeof ensureEditorModalDomReady === 'function' ? ensureEditorModalDomReady(actionLabel) : true,
+    renderThumbItem: ({ src, index, imgs }) => {
+        const token = localStorage.getItem('auth_token') || '';
+        const perms = window.getAuthPermissions();
+        const role = localStorage.getItem('auth_role');
+        const canShowOriginal = role === 'admin' || perms.includes('show_original') || perms.includes('show_orig');
+        const thumbSrc = String(src || '').replace(/^(?:\.\/)?img\//, 'img_thumb/');
+        const displaySrc = buildNewsImageSrc(canShowOriginal ? src : thumbSrc, token, !canShowOriginal);
+        const viewerItems = imgs.map((item) => `'${String(item).replace(/'/g, "\\'")}'`).join(',');
+        return `<div class="thumb-item ${index === 0 ? 'is-cover' : ''}" data-thumb-index="${index}" data-thumb-src="${escAttr(src)}" draggable="true" onclick="event.stopPropagation();openViewer([${viewerItems}],${index})"><span class="thumb-order">${index + 1}</span>${index === 0 ? '<span class="thumb-cover-badge">封面</span>' : ''}<img src="${escAttr(displaySrc)}" loading="lazy"></div>`;
+    },
+    stateGetters: {
+        editorDirty: () => editorDirty,
+        editorDraftTimer: () => editorDraftTimer,
+        editorFocusMode: () => editorFocusMode,
+        editorHeadCollapsed: () => editorHeadCollapsed,
+        editorOutlineCollapsed: () => editorOutlineCollapsed,
+        currentSelectedEditorImage: () => currentSelectedEditorImage
+    },
+    stateSetters: {
+        editorDirty: (value) => { editorDirty = value; },
+        editorDraftTimer: (value) => { editorDraftTimer = value; },
+        editorFocusMode: (value) => { editorFocusMode = value; },
+        editorHeadCollapsed: (value) => { editorHeadCollapsed = value; },
+        editorOutlineCollapsed: (value) => { editorOutlineCollapsed = value; },
+        currentSelectedEditorImage: (value) => { currentSelectedEditorImage = value; }
+    },
+    messages: {
+        openHistoryNoItem: '请先打开一条资讯后再查看历史',
+        openHistoryForNew: '请先保存这条新资讯，再查看历史版本',
+        restoreHistoryConfirm: '确定将编辑器恢复到这个历史版本吗？恢复后不会立刻覆盖服务器内容，你还需要再次点击保存。',
+        draftSaveError: '保存本地草稿失败:',
+        draftClearError: '清理本地草稿失败:',
+        draftLoadError: '读取本地草稿失败:'
+    }
+});
+</script>
+<script src="/nav-auth.js?v=1781600000000"></script>
+</body>
+
+
+</html>

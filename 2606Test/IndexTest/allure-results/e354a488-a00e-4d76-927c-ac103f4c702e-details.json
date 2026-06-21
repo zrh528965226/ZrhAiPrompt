@@ -1,0 +1,127 @@
+{
+  "suite": "UI",
+  "account": "管理员",
+  "role": "admin",
+  "target": "390x844",
+  "expected": "no horizontal overflow",
+  "actual": "overflow=true; scrollWidth=1473; innerWidth=390",
+  "message": "",
+  "data": {
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "bodyScrollWidth": 1473,
+    "horizontalOverflow": true,
+    "cardCount": 40,
+    "columns": 1,
+    "overflowCandidates": [
+      {
+        "tag": "div",
+        "id": "commonNavArea",
+        "className": "nav-area",
+        "x": 170,
+        "width": 647,
+        "right": 818,
+        "text": "首页\n视图 ▼\n媒体 ▼\n管理\nAiApi ▼\n工具 ▼\n内容 ▼\n日程 ▼\nzrh ▼"
+      },
+      {
+        "tag": "button",
+        "id": "",
+        "className": "nb",
+        "x": 385,
+        "width": 53,
+        "right": 438,
+        "text": "管理"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "className": "dropdown",
+        "x": 448,
+        "width": 73,
+        "right": 521,
+        "text": "AiApi ▼"
+      },
+      {
+        "tag": "button",
+        "id": "",
+        "className": "nb",
+        "x": 448,
+        "width": 73,
+        "right": 521,
+        "text": "AiApi ▼"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "className": "dropdown",
+        "x": 531,
+        "width": 66,
+        "right": 597,
+        "text": "工具 ▼"
+      },
+      {
+        "tag": "button",
+        "id": "",
+        "className": "nb",
+        "x": 531,
+        "width": 66,
+        "right": 597,
+        "text": "工具 ▼"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "className": "dropdown",
+        "x": 607,
+        "width": 66,
+        "right": 673,
+        "text": "内容 ▼"
+      },
+      {
+        "tag": "button",
+        "id": "",
+        "className": "nb",
+        "x": 607,
+        "width": 66,
+        "right": 673,
+        "text": "内容 ▼"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "className": "dropdown",
+        "x": 683,
+        "width": 66,
+        "right": 749,
+        "text": "日程 ▼"
+      },
+      {
+        "tag": "button",
+        "id": "",
+        "className": "nb",
+        "x": 683,
+        "width": 66,
+        "right": 749,
+        "text": "日程 ▼"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "className": "dropdown",
+        "x": 759,
+        "width": 59,
+        "right": 818,
+        "text": "zrh ▼"
+      },
+      {
+        "tag": "button",
+        "id": "usernameDisplay",
+        "className": "nb",
+        "x": 759,
+        "width": 59,
+        "right": 818,
+        "text": "zrh ▼"
+      }
+    ]
+  }
+}

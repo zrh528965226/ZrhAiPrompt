@@ -1,0 +1,10 @@
+{
+  "suite": "API-Settings",
+  "account": "管理员",
+  "role": "admin",
+  "target": "GET /api/settings/__index_api_test_1781276487459_missing__",
+  "expected": "200 + null or object",
+  "actual": "200; keys=none; body=null",
+  "message": "",
+  "data": null
+}

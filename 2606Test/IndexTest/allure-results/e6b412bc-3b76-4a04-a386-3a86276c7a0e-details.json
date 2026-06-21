@@ -1,0 +1,10 @@
+{
+  "suite": "API-Read",
+  "account": "普通用户",
+  "role": "user",
+  "target": "GET /api/prompts",
+  "expected": "200 + array",
+  "actual": "200; count=1020",
+  "message": "",
+  "data": null
+}

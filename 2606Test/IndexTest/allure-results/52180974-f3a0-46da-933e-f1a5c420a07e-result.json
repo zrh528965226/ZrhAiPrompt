@@ -1,0 +1,70 @@
+{
+  "uuid": "52180974-f3a0-46da-933e-f1a5c420a07e",
+  "historyId": "602d700b1a00dabda4ccae6babefcb26",
+  "testCaseId": "88fd3749dd7dedbc500b9f30159525ec",
+  "name": "UTF-8 中文文本检查",
+  "fullName": "Index.Static.system.UTF-8 中文文本检查",
+  "status": "skipped",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "当前 Node 子进程无法启动 npm.cmd，可在 cmd 中单独运行 npm.cmd run check:encoding 复核。",
+    "trace": "Target: npm.cmd run check:encoding\nExpected: Passed\nActual: spawnSync npm.cmd EINVAL"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Static"
+    },
+    {
+      "name": "subSuite",
+      "value": "System"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "system"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "system"
+    },
+    {
+      "name": "role",
+      "value": "system"
+    },
+    {
+      "name": "target",
+      "value": "npm.cmd run check:encoding"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "52180974-f3a0-46da-933e-f1a5c420a07e-details",
+      "source": "52180974-f3a0-46da-933e-f1a5c420a07e-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487485,
+  "stop": 1781276487485
+}

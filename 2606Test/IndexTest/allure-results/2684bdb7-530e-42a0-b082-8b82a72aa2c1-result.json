@@ -1,0 +1,70 @@
+{
+  "uuid": "2684bdb7-530e-42a0-b082-8b82a72aa2c1",
+  "historyId": "47b75a33edc2208fba44feea9b24059b",
+  "testCaseId": "ad39a6ae265a174001b85ccb2d5cf7fe",
+  "name": "读取设置 zrh_custom_tags",
+  "fullName": "Index.API-Settings.user.读取设置 zrh_custom_tags",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=value; body={\"value\":[\"Ai特靠谱\",\"101车库\",\"一图看世界\",\"比Ta美\",\"文案\"]}",
+    "trace": "Target: GET /api/settings/zrh_custom_tags\nExpected: 200 JSON\nActual: 200; keys=value; body={\"value\":[\"Ai特靠谱\",\"101车库\",\"一图看世界\",\"比Ta美\",\"文案\"]}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Settings"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/settings/zrh_custom_tags"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "2684bdb7-530e-42a0-b082-8b82a72aa2c1-details",
+      "source": "2684bdb7-530e-42a0-b082-8b82a72aa2c1-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487811,
+  "stop": 1781276487811
+}

@@ -1,0 +1,10 @@
+{
+  "suite": "Security",
+  "account": "普通用户",
+  "role": "user",
+  "target": "GET /api/prompts?page=1&limit=1",
+  "expected": "401",
+  "actual": "401; keys=success,message; body={\"success\":false,\"message\":\"无效的用户 Token\"}",
+  "message": "",
+  "data": null
+}

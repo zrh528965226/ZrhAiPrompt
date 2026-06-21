@@ -1,0 +1,70 @@
+{
+  "uuid": "d7128e7c-1669-4e6c-9cda-a9e1d7c9ad5d",
+  "historyId": "fc660d502ffa50efbd2882f6e880c64f",
+  "testCaseId": "6b987cd5f7dc65f8eaecfa18f25c2f82",
+  "name": "读取设置 zrh_footer_config",
+  "fullName": "Index.API-Settings.admin.读取设置 zrh_footer_config",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=brand,columns; body={\"brand\":{\"title\":\"ZrhAiprompt\",\"subtitle\":\"AI 提示词库，AI 绘画提示词，视频提示词，文本提示词\",\"desc\":\"欢迎来到 ZrhAiprompt，您获取最佳免费 AI 绘画提示词的终极来源。\"},\"columns\":[{\"title\":\"全能Ai大模型推荐\",\"lin",
+    "trace": "Target: GET /api/settings/zrh_footer_config\nExpected: 200 JSON\nActual: 200; keys=brand,columns; body={\"brand\":{\"title\":\"ZrhAiprompt\",\"subtitle\":\"AI 提示词库，AI 绘画提示词，视频提示词，文本提示词\",\"desc\":\"欢迎来到 ZrhAiprompt，您获取最佳免费 AI 绘画提示词的终极来源。\"},\"columns\":[{\"title\":\"全能Ai大模型推荐\",\"lin"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Settings"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/settings/zrh_footer_config"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "d7128e7c-1669-4e6c-9cda-a9e1d7c9ad5d-details",
+      "source": "d7128e7c-1669-4e6c-9cda-a9e1d7c9ad5d-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276507626,
+  "stop": 1781276507626
+}

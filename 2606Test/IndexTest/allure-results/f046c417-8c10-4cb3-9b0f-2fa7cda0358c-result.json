@@ -1,0 +1,70 @@
+{
+  "uuid": "f046c417-8c10-4cb3-9b0f-2fa7cda0358c",
+  "historyId": "b2bacefbeb66f054fad7e7c52a0c0bd9",
+  "testCaseId": "9c4695135737197473671f36db25addb",
+  "name": "删除图片缺少 url 返回 400",
+  "fullName": "Index.API-Negative.admin.删除图片缺少 url 返回 400",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "400; keys=error; body={\"error\":\"Missing image url\"}",
+    "trace": "Target: POST /api/delete-image\nExpected: 400\nActual: 400; keys=error; body={\"error\":\"Missing image url\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Negative"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/delete-image"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "f046c417-8c10-4cb3-9b0f-2fa7cda0358c-details",
+      "source": "f046c417-8c10-4cb3-9b0f-2fa7cda0358c-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276508164,
+  "stop": 1781276508164
+}

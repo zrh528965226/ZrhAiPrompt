@@ -1,0 +1,1510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IndexView 接口与页面测试结果</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Arial,sans-serif;margin:0;background:#f6f7fb;color:#1f2937}
+header{padding:24px 28px;background:#111827;color:#fff}
+h1{margin:0 0 8px;font-size:24px}
+.meta{color:#cbd5e1;font-size:13px;line-height:1.7}
+.wrap{padding:22px 28px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.card strong{display:block;font-size:22px;margin-top:4px}
+.pass strong{color:#059669}.fail strong{color:#dc2626}.skip strong{color:#6b7280}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}
+th,td{padding:10px 9px;border-bottom:1px solid #eef2f7;text-align:left;vertical-align:top;font-size:13px}
+th{background:#f9fafb;color:#475569;font-weight:700;position:sticky;top:0}
+tr.fail{background:#fff7f7}tr.skip{background:#fafafa}
+.badge{display:inline-flex;min-width:52px;justify-content:center;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:700}
+.badge.pass{background:#dcfce7;color:#047857}.badge.fail{background:#fee2e2;color:#b91c1c}.badge.skip{background:#e5e7eb;color:#4b5563}
+pre{white-space:pre-wrap;word-break:break-word;background:#111827;color:#e5e7eb;padding:10px;border-radius:6px;max-height:360px;overflow:auto}
+a{color:#93c5fd}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:16px}table{display:block;overflow:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>IndexView.html 接口与页面测试结果</h1>
+  <div class="meta">
+    运行时间：2026-06-12T12:16:42.085Z<br>
+    测试目标：http://127.0.0.1:3000/IndexView.html<br>
+    测试账号：普通用户:zrh006 / 管理员:zrh<br>
+    覆盖范围：鉴权、列表分页、搜索、标签筛选、详情、设置、上传删除、回收站、活动日志、权限与异常入参、基础 UI 渲染<br>
+    JSON 原始结果：<a href="./indexview-test-result-20260612-201644.json">indexview-test-result-20260612-201644.json</a>
+  </div>
+</header>
+<main class="wrap">
+  <section class="cards">
+    <div class="card"><span>总用例</span><strong>95</strong></div>
+    <div class="card pass"><span>通过</span><strong>91</strong></div>
+    <div class="card fail"><span>失败</span><strong>0</strong></div>
+    <div class="card skip"><span>跳过</span><strong>4</strong></div>
+  </section>
+  <table>
+    <thead><tr><th>#</th><th>分类</th><th>账号</th><th>角色</th><th>结果</th><th>测试项</th><th>目标</th><th>期望</th><th>实际</th><th>备注/数据</th></tr></thead>
+    <tbody><tr class="pass">
+      <td>1</td>
+      <td>Static</td>
+      <td></td>
+      <td></td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>IndexView.html 内联脚本语法检查</td>
+      <td>frontend/IndexView.html</td>
+      <td>所有内联 script 可编译</td>
+      <td>3 scripts OK</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>2</td>
+      <td>Static</td>
+      <td></td>
+      <td></td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>frontend/content-page-services.js 语法检查</td>
+      <td>frontend/content-page-services.js</td>
+      <td>Syntax OK</td>
+      <td>Syntax OK</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>3</td>
+      <td>Static</td>
+      <td></td>
+      <td></td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>frontend/content-recycle-modal-shared.js 语法检查</td>
+      <td>frontend/content-recycle-modal-shared.js</td>
+      <td>Syntax OK</td>
+      <td>Syntax OK</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>4</td>
+      <td>Static</td>
+      <td></td>
+      <td></td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>frontend/nav-auth.js 语法检查</td>
+      <td>frontend/nav-auth.js</td>
+      <td>Syntax OK</td>
+      <td>Syntax OK</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>5</td>
+      <td>Static</td>
+      <td></td>
+      <td></td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>frontend/utils.js 语法检查</td>
+      <td>frontend/utils.js</td>
+      <td>Syntax OK</td>
+      <td>Syntax OK</td>
+      <td></td>
+    </tr>
+<tr class="skip">
+      <td>6</td>
+      <td>Static</td>
+      <td></td>
+      <td></td>
+      <td><span class="badge skip">SKIP</span></td>
+      <td>UTF-8 中文文本检查</td>
+      <td>npm.cmd run check:encoding</td>
+      <td>Passed</td>
+      <td>spawnSync npm.cmd EINVAL</td>
+      <td>当前 Node 子进程无法启动 npm.cmd，可在 cmd 中单独运行 npm.cmd run check:encoding 复核。</td>
+    </tr>
+<tr class="pass">
+      <td>7</td>
+      <td>Auth</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>账号登录并返回 token</td>
+      <td>POST /api/login</td>
+      <td>200 + token + user</td>
+      <td>200; keys=success,message,token,user; body={&quot;success&quot;:true,&quot;message&quot;:&quot;登录成功&quot;,&quot;token&quot;:&quot;8fb8345f6a2a9e23f8992ea8ac8091771eac2744a8bd9d99b5faadb4fe7d95ff&quot;,&quot;user&quot;:{&quot;id&quot;:&quot;17795859945790.5921934210406514&quot;,&quot;user</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;17795859945790.5921934210406514&quot;,
+    &quot;username&quot;: &quot;zrh006&quot;,
+    &quot;role&quot;: &quot;user&quot;,
+    &quot;permissions&quot;: [
+      &quot;nav_home&quot;,
+      &quot;index.html&quot;,
+      &quot;nav_view&quot;,
+      &quot;IndexView.html&quot;,
+      &quot;nav_media&quot;,
+      &quot;ZmtView.html&quot;,
+      &quot;nav_content&quot;,
+      &quot;blog.html&quot;,
+      &quot;News.html&quot;,
+      &quot;content_edit_mode&quot;,
+      &quot;edit_card&quot;,
+      &quot;edit_index&quot;
+    ]
+  }
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>8</td>
+      <td>Auth</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>错误密码不能登录</td>
+      <td>POST /api/login</td>
+      <td>401</td>
+      <td>401; keys=success,message; body={&quot;success&quot;:false,&quot;message&quot;:&quot;用户名或密码错误&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>9</td>
+      <td>Security</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>无 token 访问 prompts 被拒绝</td>
+      <td>GET /api/prompts?page=1&amp;limit=1</td>
+      <td>401</td>
+      <td>401; keys=success,message; body={&quot;success&quot;:false,&quot;message&quot;:&quot;未授权访问: 缺少 Token&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>10</td>
+      <td>Security</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>无效 token 访问 prompts 被拒绝</td>
+      <td>GET /api/prompts?page=1&amp;limit=1</td>
+      <td>401</td>
+      <td>401; keys=success,message; body={&quot;success&quot;:false,&quot;message&quot;:&quot;无效的用户 Token&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>11</td>
+      <td>API-Read</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/prompts 兼容全量数组</td>
+      <td>GET /api/prompts</td>
+      <td>200 + array</td>
+      <td>200; count=1020</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>12</td>
+      <td>API-Read</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>分页第一页返回结构正确</td>
+      <td>GET /api/prompts?page=1&amp;limit=5&amp;sort=index_desc</td>
+      <td>200 + data/page/total/totalPages</td>
+      <td>200; count=5; page=1; total=1020; totalPages=204</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;total&quot;: 1020,
+  &quot;page&quot;: 1,
+  &quot;totalPages&quot;: 204
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>13</td>
+      <td>API-Read</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>分页第二页不会报错</td>
+      <td>GET /api/prompts?page=2&amp;limit=5</td>
+      <td>200 + data array</td>
+      <td>200; count=5</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>14</td>
+      <td>API-Read</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>limit=1 只返回最多一条</td>
+      <td>GET /api/prompts?page=1&amp;limit=1</td>
+      <td>data.length &lt;= 1</td>
+      <td>200; count=1</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>15</td>
+      <td>API-Read</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>fields=list 返回轻量卡片字段</td>
+      <td>GET /api/prompts?page=1&amp;limit=3&amp;fields=list</td>
+      <td>200 + list fields, no prompt_en</td>
+      <td>200; keys=index,title,imgAlt,imgs,imgSrc,tags,emojiTags,showP,showXHS,showCheck,createdAt,updatedAt,customTags,tagBgColor,tagBgOpacity</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;index&quot;: 1292,
+  &quot;title&quot;: &quot;海报牛肉串&quot;,
+  &quot;imgAlt&quot;: &quot;海报牛肉串&quot;,
+  &quot;imgs&quot;: [
+    &quot;img/index/2026/6月/新卡片_1_1780543027180.png&quot;,
+    &quot;img/index/2026/6月/新卡片_2_1780543027180.png&quot;
+  ],
+  &quot;imgSrc&quot;: &quot;img/index/2026/6月/新卡片_1_1780543027180.png&quot;,
+  &quot;tags&quot;: [],
+  &quot;emojiTags&quot;: [],
+  &quot;showP&quot;: false,
+  &quot;showXHS&quot;: false,
+  &quot;showCheck&quot;: false,
+  &quot;createdAt&quot;: 1780543031198,
+  &quot;updatedAt&quot;: 1780543031198,
+  &quot;customTags&quot;: [],
+  &quot;tagBgColor&quot;: &quot;#90ee90&quot;,
+  &quot;tagBgOpacity&quot;: 0.5
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>16</td>
+      <td>API-Read</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>详情接口返回完整卡片</td>
+      <td>GET /api/prompt/1292</td>
+      <td>200 + same index</td>
+      <td>200; index=1292; title=海报牛肉串</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;index&quot;: 1292,
+  &quot;title&quot;: &quot;海报牛肉串&quot;,
+  &quot;tags&quot;: []
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>17</td>
+      <td>API-Read</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>搜索关键字接口可用</td>
+      <td>GET /api/prompts?search=海报牛肉</td>
+      <td>200 + data array</td>
+      <td>200; count=1</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>18</td>
+      <td>API-Read</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>普通标签筛选接口可用</td>
+      <td>GET /api/prompts?tag=GPT Image 2</td>
+      <td>200 + every returned row contains tag</td>
+      <td>200; count=10</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>19</td>
+      <td>API-Read</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>今日上新 时间标签筛选不报错</td>
+      <td>GET /api/prompts?tag=今日上新</td>
+      <td>200 + data array</td>
+      <td>200; count=0</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>20</td>
+      <td>API-Read</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>30日更新 时间标签筛选不报错</td>
+      <td>GET /api/prompts?tag=30日更新</td>
+      <td>200 + data array</td>
+      <td>200; count=5</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>21</td>
+      <td>API-Read</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>不存在标签返回空列表而不是报错</td>
+      <td>GET /api/prompts?tag=__index_api_test_1781266602084_missing_tag__</td>
+      <td>200 + empty data</td>
+      <td>200; count=0</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>22</td>
+      <td>API-Negative</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>不存在详情返回 404</td>
+      <td>GET /api/prompt/__not_exists__</td>
+      <td>404</td>
+      <td>404; keys=error; body={&quot;error&quot;:&quot;Prompt not found&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>23</td>
+      <td>API-Settings</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>读取设置 global_tag_overlay</td>
+      <td>GET /api/settings/global_tag_overlay</td>
+      <td>200 JSON</td>
+      <td>200; keys=bgColor,bgOpacity,bgImage,fontColor,fontOpacity,fontSize,letterSpacing,showText; body={&quot;bgColor&quot;:&quot;#ff80ff&quot;,&quot;bgOpacity&quot;:&quot;0.15&quot;,&quot;bgImage&quot;:&quot;&quot;,&quot;fontColor&quot;:&quot;#ffffff&quot;,&quot;fontOpacity&quot;:1,&quot;fontSize&quot;:&quot;23&quot;,&quot;letterSpacing&quot;:&quot;5&quot;,&quot;showText&quot;:true}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>24</td>
+      <td>API-Settings</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>读取设置 zrh_custom_tags</td>
+      <td>GET /api/settings/zrh_custom_tags</td>
+      <td>200 JSON</td>
+      <td>200; keys=value; body={&quot;value&quot;:[&quot;Ai特靠谱&quot;,&quot;101车库&quot;,&quot;一图看世界&quot;,&quot;比Ta美&quot;,&quot;文案&quot;]}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>25</td>
+      <td>API-Settings</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>读取设置 zrh_fav_tags</td>
+      <td>GET /api/settings/zrh_fav_tags</td>
+      <td>200 JSON</td>
+      <td>200; keys=value; body={&quot;value&quot;:[&quot;Gpt2&quot;]}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>26</td>
+      <td>API-Settings</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>读取设置 zrh_footer_config</td>
+      <td>GET /api/settings/zrh_footer_config</td>
+      <td>200 JSON</td>
+      <td>200; keys=brand,columns; body={&quot;brand&quot;:{&quot;title&quot;:&quot;ZrhAiprompt&quot;,&quot;subtitle&quot;:&quot;AI 提示词库，AI 绘画提示词，视频提示词，文本提示词&quot;,&quot;desc&quot;:&quot;欢迎来到 ZrhAiprompt，您获取最佳免费 AI 绘画提示词的终极来源。&quot;},&quot;columns&quot;:[{&quot;title&quot;:&quot;全能Ai大模型推荐&quot;,&quot;lin</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>27</td>
+      <td>API-Settings</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>读取设置 nw_cfg3</td>
+      <td>GET /api/settings/nw_cfg3</td>
+      <td>200 JSON</td>
+      <td>200; keys=deepseek,minimax,selectedModel,cardTypes,cardCategories,relations,aiStyles,accountFlows; body={&quot;deepseek&quot;:{&quot;key&quot;:&quot;&quot;,&quot;url&quot;:&quot;https://api.deepseek.com&quot;,&quot;model&quot;:&quot;deepseek-chat&quot;},&quot;minimax&quot;:{&quot;key&quot;:&quot;&quot;,&quot;group&quot;:&quot;2036015227660673311&quot;,&quot;model&quot;:&quot;MiniMax-M2.7&quot;,&quot;region</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>28</td>
+      <td>API-Settings</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>读取设置 ai_config</td>
+      <td>GET /api/settings/ai_config</td>
+      <td>200 JSON</td>
+      <td>200; keys=gpt2,aiDrawing,ai6800BaseUrl,deepseek,minimax,minimaxRegion,minimaxGroupId; body={&quot;gpt2&quot;:{&quot;url&quot;:&quot;https://api.lk888.ai&quot;},&quot;aiDrawing&quot;:{&quot;url&quot;:&quot;https://ggapi.timiai.cc&quot;},&quot;ai6800BaseUrl&quot;:&quot;https://api.lk888.ai&quot;,&quot;deepseek&quot;:{&quot;url&quot;:&quot;https://api.deeps</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>29</td>
+      <td>API-Settings</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>不存在的设置 key 返回 200/null</td>
+      <td>GET /api/settings/__index_api_test_1781266602084_missing__</td>
+      <td>200 + null or object</td>
+      <td>200; keys=none; body=null</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>30</td>
+      <td>API-Settings</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>zrh_custom_tags 设置写入-读取-校验</td>
+      <td>POST/GET /api/settings/zrh_custom_tags</td>
+      <td>write 200 and read back changed value</td>
+      <td>write=200; read=200</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;before&quot;: {
+    &quot;value&quot;: [
+      &quot;Ai特靠谱&quot;,
+      &quot;101车库&quot;,
+      &quot;一图看世界&quot;,
+      &quot;比Ta美&quot;,
+      &quot;文案&quot;
+    ]
+  },
+  &quot;after&quot;: {
+    &quot;value&quot;: [
+      &quot;Ai特靠谱&quot;,
+      &quot;101车库&quot;,
+      &quot;一图看世界&quot;,
+      &quot;比Ta美&quot;,
+      &quot;文案&quot;,
+      &quot;__index_api_test_1781266602084_custom_by_zrh006__&quot;
+    ]
+  }
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>31</td>
+      <td>Cleanup</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>zrh_custom_tags 设置恢复</td>
+      <td>POST /api/settings/zrh_custom_tags</td>
+      <td>200 restore original value</td>
+      <td>200; keys=success; body={&quot;success&quot;:true}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>32</td>
+      <td>API-Negative</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>具备编辑权限账号保存空卡片返回 400</td>
+      <td>POST /api/prompt</td>
+      <td>400</td>
+      <td>400; keys=error; body={&quot;error&quot;:&quot;Invalid item&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>33</td>
+      <td>API-Negative</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>具备编辑权限账号批量导入非数组返回 400</td>
+      <td>POST /api/prompts</td>
+      <td>400</td>
+      <td>400; keys=error; body={&quot;error&quot;:&quot;Expected an array&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="skip">
+      <td>34</td>
+      <td>Security</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge skip">SKIP</span></td>
+      <td>具备编辑权限账号的批量覆盖成功路径</td>
+      <td>POST /api/prompts</td>
+      <td>不执行</td>
+      <td>Skipped by safety guard</td>
+      <td>该接口成功路径会覆盖整张 prompts 表，自动化脚本默认只测非法入参和权限边界。</td>
+    </tr>
+<tr class="pass">
+      <td>35</td>
+      <td>API-Negative</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>上传空文件数组返回 400</td>
+      <td>POST /api/upload-images</td>
+      <td>400</td>
+      <td>400; keys=error; body={&quot;error&quot;:&quot;No files provided&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>36</td>
+      <td>API-Negative</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>删除图片缺少 url 返回 400</td>
+      <td>POST /api/delete-image</td>
+      <td>400</td>
+      <td>400; keys=error; body={&quot;error&quot;:&quot;Missing image url&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>37</td>
+      <td>Security</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>删除图片拒绝越权路径</td>
+      <td>POST /api/delete-image</td>
+      <td>400 or 403</td>
+      <td>403; keys=error; body={&quot;error&quot;:&quot;Invalid path: ../server.js&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>38</td>
+      <td>API-Negative</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>活动日志缺少字段返回 400</td>
+      <td>POST /api/activities</td>
+      <td>400</td>
+      <td>400; keys=error; body={&quot;error&quot;:&quot;Missing required fields&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>39</td>
+      <td>API-Activities</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>写入 IndexView 活动日志</td>
+      <td>POST /api/activities</td>
+      <td>200</td>
+      <td>200; keys=success,id; body={&quot;success&quot;:true,&quot;id&quot;:538}</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;success&quot;: true,
+  &quot;id&quot;: 538
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>40</td>
+      <td>API-Activities</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>读取最近活动日志</td>
+      <td>GET /api/activities?limit=5</td>
+      <td>200 + array</td>
+      <td>200; count=5</td>
+      <td></td>
+    </tr>
+<tr class="skip">
+      <td>41</td>
+      <td>UI</td>
+      <td>普通用户</td>
+      <td>user</td>
+      <td><span class="badge skip">SKIP</span></td>
+      <td>浏览器 UI 自动化</td>
+      <td></td>
+      <td>Playwright Chromium installed</td>
+      <td>browserType.launch: Executable doesn&#039;t exist at C:\Users\rihang\AppData\Local\ms-playwright\chromium_headless_shell-1223\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ &lt;3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝</td>
+      <td>执行 npx playwright install chromium 后可启用 UI 检查。</td>
+    </tr>
+<tr class="pass">
+      <td>42</td>
+      <td>Auth</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>账号登录并返回 token</td>
+      <td>POST /api/login</td>
+      <td>200 + token + user</td>
+      <td>200; keys=success,message,token,user; body={&quot;success&quot;:true,&quot;message&quot;:&quot;登录成功&quot;,&quot;token&quot;:&quot;4eb686619830852a2d92100ce93a3d968b269e00df2ddeb8c32aa7c1d9c43c80&quot;,&quot;user&quot;:{&quot;id&quot;:&quot;17769066416370.3222374753946976&quot;,&quot;user</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;17769066416370.3222374753946976&quot;,
+    &quot;username&quot;: &quot;zrh&quot;,
+    &quot;role&quot;: &quot;admin&quot;,
+    &quot;permissions&quot;: [
+      &quot;nav_home&quot;,
+      &quot;nav_view&quot;,
+      &quot;nav_media&quot;,
+      &quot;nav_manage&quot;,
+      &quot;nav_aiapi&quot;,
+      &quot;nav_tools&quot;,
+      &quot;nav_content&quot;,
+      &quot;nav_schedule&quot;,
+      &quot;index.html&quot;,
+      &quot;dashboard.html&quot;,
+      &quot;account.html&quot;,
+      &quot;publish.html&quot;,
+      &quot;logs.html&quot;,
+      &quot;users.html&quot;,
+      &quot;config_ai&quot;,
+      &quot;config_models&quot;,
+      &quot;config_global&quot;,
+      &quot;IndexView.html&quot;,
+      &quot;ZmtView.html&quot;,
+      &quot;ViewMD.html&quot;,
+      &quot;blog.html&quot;,
+      &quot;News.html&quot;,
+      &quot;content_edit_mode&quot;,
+      &quot;Ai.html&quot;,
+      &quot;AiDrawing.html&quot;,
+      &quot;AiTest.html&quot;,
+      &quot;Aiimg.html&quot;,
+      &quot;ImgAll.html&quot;,
+      &quot;ImgCopy.html&quot;,
+      &quot;AllApi.html&quot;,
+      &quot;260508BaiBan/index.html&quot;,
+      &quot;260508BaiBan/storage.html&quot;,
+      &quot;richen/schedule.html&quot;,
+      &quot;richen/index.html&quot;,
+      &quot;richen/year.html&quot;,
+      &quot;richen/year_stats.html&quot;,
+      &quot;richen/year_fields.html&quot;,
+      &quot;whiteboard.html&quot;,
+      &quot;view_prompt&quot;,
+      &quot;view_details&quot;,
+      &quot;show_orig&quot;,
+      &quot;show_original&quot;,
+      &quot;edit_index&quot;,
+      &quot;edit_card&quot;,
+      &quot;add_card&quot;,
+      &quot;delete_card&quot;,
+      &quot;create_tag&quot;,
+      &quot;config_overlay&quot;,
+      &quot;view_overlay&quot;,
+      &quot;view_recycle&quot;,
+      &quot;view_filter&quot;
+    ]
+  }
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>43</td>
+      <td>API-Read</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/prompts 兼容全量数组</td>
+      <td>GET /api/prompts</td>
+      <td>200 + array</td>
+      <td>200; count=1020</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>44</td>
+      <td>API-Read</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>分页第一页返回结构正确</td>
+      <td>GET /api/prompts?page=1&amp;limit=5&amp;sort=index_desc</td>
+      <td>200 + data/page/total/totalPages</td>
+      <td>200; count=5; page=1; total=1020; totalPages=204</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;total&quot;: 1020,
+  &quot;page&quot;: 1,
+  &quot;totalPages&quot;: 204
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>45</td>
+      <td>API-Read</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>分页第二页不会报错</td>
+      <td>GET /api/prompts?page=2&amp;limit=5</td>
+      <td>200 + data array</td>
+      <td>200; count=5</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>46</td>
+      <td>API-Read</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>limit=1 只返回最多一条</td>
+      <td>GET /api/prompts?page=1&amp;limit=1</td>
+      <td>data.length &lt;= 1</td>
+      <td>200; count=1</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>47</td>
+      <td>API-Read</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>fields=list 返回轻量卡片字段</td>
+      <td>GET /api/prompts?page=1&amp;limit=3&amp;fields=list</td>
+      <td>200 + list fields, no prompt_en</td>
+      <td>200; keys=index,title,imgAlt,imgs,imgSrc,tags,emojiTags,showP,showXHS,showCheck,createdAt,updatedAt,customTags,tagBgColor,tagBgOpacity</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;index&quot;: 1292,
+  &quot;title&quot;: &quot;海报牛肉串&quot;,
+  &quot;imgAlt&quot;: &quot;海报牛肉串&quot;,
+  &quot;imgs&quot;: [
+    &quot;img/index/2026/6月/新卡片_1_1780543027180.png&quot;,
+    &quot;img/index/2026/6月/新卡片_2_1780543027180.png&quot;
+  ],
+  &quot;imgSrc&quot;: &quot;img/index/2026/6月/新卡片_1_1780543027180.png&quot;,
+  &quot;tags&quot;: [],
+  &quot;emojiTags&quot;: [],
+  &quot;showP&quot;: false,
+  &quot;showXHS&quot;: false,
+  &quot;showCheck&quot;: false,
+  &quot;createdAt&quot;: 1780543031198,
+  &quot;updatedAt&quot;: 1780543031198,
+  &quot;customTags&quot;: [],
+  &quot;tagBgColor&quot;: &quot;#90ee90&quot;,
+  &quot;tagBgOpacity&quot;: 0.5
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>48</td>
+      <td>API-Read</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>详情接口返回完整卡片</td>
+      <td>GET /api/prompt/1292</td>
+      <td>200 + same index</td>
+      <td>200; index=1292; title=海报牛肉串</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;index&quot;: 1292,
+  &quot;title&quot;: &quot;海报牛肉串&quot;,
+  &quot;tags&quot;: []
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>49</td>
+      <td>API-Read</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>搜索关键字接口可用</td>
+      <td>GET /api/prompts?search=海报牛肉</td>
+      <td>200 + data array</td>
+      <td>200; count=1</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>50</td>
+      <td>API-Read</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>普通标签筛选接口可用</td>
+      <td>GET /api/prompts?tag=GPT Image 2</td>
+      <td>200 + every returned row contains tag</td>
+      <td>200; count=10</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>51</td>
+      <td>API-Read</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>今日上新 时间标签筛选不报错</td>
+      <td>GET /api/prompts?tag=今日上新</td>
+      <td>200 + data array</td>
+      <td>200; count=0</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>52</td>
+      <td>API-Read</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>30日更新 时间标签筛选不报错</td>
+      <td>GET /api/prompts?tag=30日更新</td>
+      <td>200 + data array</td>
+      <td>200; count=5</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>53</td>
+      <td>API-Read</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>不存在标签返回空列表而不是报错</td>
+      <td>GET /api/prompts?tag=__index_api_test_1781266602084_missing_tag__</td>
+      <td>200 + empty data</td>
+      <td>200; count=0</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>54</td>
+      <td>API-Negative</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>不存在详情返回 404</td>
+      <td>GET /api/prompt/__not_exists__</td>
+      <td>404</td>
+      <td>404; keys=error; body={&quot;error&quot;:&quot;Prompt not found&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>55</td>
+      <td>API-Settings</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>读取设置 global_tag_overlay</td>
+      <td>GET /api/settings/global_tag_overlay</td>
+      <td>200 JSON</td>
+      <td>200; keys=bgColor,bgOpacity,bgImage,fontColor,fontOpacity,fontSize,letterSpacing,showText; body={&quot;bgColor&quot;:&quot;#ff80ff&quot;,&quot;bgOpacity&quot;:&quot;0.15&quot;,&quot;bgImage&quot;:&quot;&quot;,&quot;fontColor&quot;:&quot;#ffffff&quot;,&quot;fontOpacity&quot;:1,&quot;fontSize&quot;:&quot;23&quot;,&quot;letterSpacing&quot;:&quot;5&quot;,&quot;showText&quot;:true}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>56</td>
+      <td>API-Settings</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>读取设置 zrh_custom_tags</td>
+      <td>GET /api/settings/zrh_custom_tags</td>
+      <td>200 JSON</td>
+      <td>200; keys=value; body={&quot;value&quot;:[&quot;Ai特靠谱&quot;,&quot;101车库&quot;,&quot;一图看世界&quot;,&quot;比Ta美&quot;,&quot;文案&quot;]}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>57</td>
+      <td>API-Settings</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>读取设置 zrh_fav_tags</td>
+      <td>GET /api/settings/zrh_fav_tags</td>
+      <td>200 JSON</td>
+      <td>200; keys=value; body={&quot;value&quot;:[&quot;Gpt2&quot;]}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>58</td>
+      <td>API-Settings</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>读取设置 zrh_footer_config</td>
+      <td>GET /api/settings/zrh_footer_config</td>
+      <td>200 JSON</td>
+      <td>200; keys=brand,columns; body={&quot;brand&quot;:{&quot;title&quot;:&quot;ZrhAiprompt&quot;,&quot;subtitle&quot;:&quot;AI 提示词库，AI 绘画提示词，视频提示词，文本提示词&quot;,&quot;desc&quot;:&quot;欢迎来到 ZrhAiprompt，您获取最佳免费 AI 绘画提示词的终极来源。&quot;},&quot;columns&quot;:[{&quot;title&quot;:&quot;全能Ai大模型推荐&quot;,&quot;lin</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>59</td>
+      <td>API-Settings</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>读取设置 nw_cfg3</td>
+      <td>GET /api/settings/nw_cfg3</td>
+      <td>200 JSON</td>
+      <td>200; keys=deepseek,minimax,selectedModel,cardTypes,cardCategories,relations,aiStyles,accountFlows; body={&quot;deepseek&quot;:{&quot;key&quot;:&quot;&quot;,&quot;url&quot;:&quot;https://api.deepseek.com&quot;,&quot;model&quot;:&quot;deepseek-chat&quot;},&quot;minimax&quot;:{&quot;key&quot;:&quot;&quot;,&quot;group&quot;:&quot;2036015227660673311&quot;,&quot;model&quot;:&quot;MiniMax-M2.7&quot;,&quot;region</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>60</td>
+      <td>API-Settings</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>读取设置 ai_config</td>
+      <td>GET /api/settings/ai_config</td>
+      <td>200 JSON</td>
+      <td>200; keys=deepseek,minimax,aiDrawing,gpt2,selectedModel,cardTypes,cardCategories,relations; body={&quot;deepseek&quot;:{&quot;key&quot;:&quot;sk-35b0919a8efe45aa8a8fe729e3d78f9b&quot;,&quot;url&quot;:&quot;https://api.deepseek.com&quot;,&quot;model&quot;:&quot;deepseek-chat&quot;},&quot;minimax&quot;:{&quot;key&quot;:&quot;sk-cp-1iEZ6R4LseQXyZBJuHUal</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>61</td>
+      <td>API-Settings</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>不存在的设置 key 返回 200/null</td>
+      <td>GET /api/settings/__index_api_test_1781266602084_missing__</td>
+      <td>200 + null or object</td>
+      <td>200; keys=none; body=null</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>62</td>
+      <td>API-Settings</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>zrh_fav_tags 设置写入-读取-校验</td>
+      <td>POST/GET /api/settings/zrh_fav_tags</td>
+      <td>write 200 and read back changed value</td>
+      <td>write=200; read=200</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;before&quot;: {
+    &quot;value&quot;: [
+      &quot;Gpt2&quot;
+    ]
+  },
+  &quot;after&quot;: {
+    &quot;value&quot;: [
+      &quot;Gpt2&quot;,
+      &quot;__index_api_test_1781266602084_fav__&quot;
+    ]
+  }
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>63</td>
+      <td>Cleanup</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>zrh_fav_tags 设置恢复</td>
+      <td>POST /api/settings/zrh_fav_tags</td>
+      <td>200 restore original value</td>
+      <td>200; keys=success; body={&quot;success&quot;:true}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>64</td>
+      <td>API-Settings</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>zrh_custom_tags 设置写入-读取-校验</td>
+      <td>POST/GET /api/settings/zrh_custom_tags</td>
+      <td>write 200 and read back changed value</td>
+      <td>write=200; read=200</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;before&quot;: {
+    &quot;value&quot;: [
+      &quot;Ai特靠谱&quot;,
+      &quot;101车库&quot;,
+      &quot;一图看世界&quot;,
+      &quot;比Ta美&quot;,
+      &quot;文案&quot;
+    ]
+  },
+  &quot;after&quot;: {
+    &quot;value&quot;: [
+      &quot;Ai特靠谱&quot;,
+      &quot;101车库&quot;,
+      &quot;一图看世界&quot;,
+      &quot;比Ta美&quot;,
+      &quot;文案&quot;,
+      &quot;__index_api_test_1781266602084_custom__&quot;
+    ]
+  }
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>65</td>
+      <td>Cleanup</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>zrh_custom_tags 设置恢复</td>
+      <td>POST /api/settings/zrh_custom_tags</td>
+      <td>200 restore original value</td>
+      <td>200; keys=success; body={&quot;success&quot;:true}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>66</td>
+      <td>API-Settings</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>zrh_footer_config 设置写入-读取-校验</td>
+      <td>POST/GET /api/settings/zrh_footer_config</td>
+      <td>write 200 and read back changed value</td>
+      <td>write=200; read=200</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;before&quot;: {
+    &quot;brand&quot;: {
+      &quot;title&quot;: &quot;ZrhAiprompt&quot;,
+      &quot;subtitle&quot;: &quot;AI 提示词库，AI 绘画提示词，视频提示词，文本提示词&quot;,
+      &quot;desc&quot;: &quot;欢迎来到 ZrhAiprompt，您获取最佳免费 AI 绘画提示词的终极来源。&quot;
+    },
+    &quot;columns&quot;: [
+      {
+        &quot;title&quot;: &quot;全能Ai大模型推荐&quot;,
+        &quot;links&quot;: [
+          {
+            &quot;text&quot;: &quot;Midjourney&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          },
+          {
+            &quot;text&quot;: &quot;🍌香蕉pro&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          },
+          {
+            &quot;text&quot;: &quot;🍌香蕉2&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          },
+          {
+            &quot;text&quot;: &quot;Gpt-img2&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          }
+        ]
+      },
+      {
+        &quot;title&quot;: &quot;语言大模型推荐&quot;,
+        &quot;links&quot;: [
+          {
+            &quot;text&quot;: &quot;Gpt&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          },
+          {
+            &quot;text&quot;: &quot;Claude&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          },
+          {
+            &quot;text&quot;: &quot;Gemini&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          },
+          {
+            &quot;text&quot;: &quot;国产模型&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          }
+        ]
+      }
+    ]
+  },
+  &quot;after&quot;: {
+    &quot;brand&quot;: {
+      &quot;title&quot;: &quot;ZrhAiprompt&quot;,
+      &quot;subtitle&quot;: &quot;AI 提示词库，AI 绘画提示词，视频提示词，文本提示词&quot;,
+      &quot;desc&quot;: &quot;欢迎来到 ZrhAiprompt，您获取最佳免费 AI 绘画提示词的终极来源。&quot;
+    },
+    &quot;columns&quot;: [
+      {
+        &quot;title&quot;: &quot;全能Ai大模型推荐&quot;,
+        &quot;links&quot;: [
+          {
+            &quot;text&quot;: &quot;Midjourney&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          },
+          {
+            &quot;text&quot;: &quot;🍌香蕉pro&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          },
+          {
+            &quot;text&quot;: &quot;🍌香蕉2&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          },
+          {
+            &quot;text&quot;: &quot;Gpt-img2&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          }
+        ]
+      },
+      {
+        &quot;title&quot;: &quot;语言大模型推荐&quot;,
+        &quot;links&quot;: [
+          {
+            &quot;text&quot;: &quot;Gpt&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          },
+          {
+            &quot;text&quot;: &quot;Claude&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          },
+          {
+            &quot;text&quot;: &quot;Gemini&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          },
+          {
+            &quot;text&quot;: &quot;国产模型&quot;,
+            &quot;url&quot;: &quot;https://zrh.lk888.ai/&quot;
+          }
+        ]
+      }
+    ],
+    &quot;__indexApiTest&quot;: &quot;index_api_test_1781266602084&quot;
+  }
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>67</td>
+      <td>Cleanup</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>zrh_footer_config 设置恢复</td>
+      <td>POST /api/settings/zrh_footer_config</td>
+      <td>200 restore original value</td>
+      <td>200; keys=success; body={&quot;success&quot;:true}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>68</td>
+      <td>API-Negative</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>空卡片保存返回 400</td>
+      <td>POST /api/prompt</td>
+      <td>400</td>
+      <td>400; keys=error; body={&quot;error&quot;:&quot;Invalid item&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>69</td>
+      <td>API-Negative</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>批量导入非数组返回 400</td>
+      <td>POST /api/prompts</td>
+      <td>400</td>
+      <td>400; keys=error; body={&quot;error&quot;:&quot;Expected an array&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>70</td>
+      <td>API-Negative</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>批量导入空数组返回 400</td>
+      <td>POST /api/prompts</td>
+      <td>400</td>
+      <td>400; keys=error; body={&quot;error&quot;:&quot;Empty array not allowed to prevent accidental deletion&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>71</td>
+      <td>API-Tags</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>创建带临时自定义标签的卡片</td>
+      <td>POST /api/prompt</td>
+      <td>200</td>
+      <td>200; keys=success,message; body={&quot;success&quot;:true,&quot;message&quot;:&quot;Prompt saved successfully.&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>72</td>
+      <td>API-Tags</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>重命名自定义标签同步到卡片</td>
+      <td>POST /api/prompts/rename-custom-tag</td>
+      <td>200 + prompt customTags contains new tag</td>
+      <td>rename=200; renamed=true</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>73</td>
+      <td>API-Tags</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>删除自定义标签同步到卡片</td>
+      <td>POST /api/prompts/delete-custom-tag</td>
+      <td>200 + prompt customTags no longer contains tag</td>
+      <td>delete=200; deleted=true</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>74</td>
+      <td>API-Negative</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>重命名标签缺少 newTag 返回 400</td>
+      <td>POST /api/prompts/rename-custom-tag</td>
+      <td>400</td>
+      <td>400; keys=error; body={&quot;error&quot;:&quot;Missing tags&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>75</td>
+      <td>API-Negative</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>删除标签缺少 tag 返回 400</td>
+      <td>POST /api/prompts/delete-custom-tag</td>
+      <td>400</td>
+      <td>400; keys=error; body={&quot;error&quot;:&quot;Missing tag&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>76</td>
+      <td>Cleanup</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>清理临时卡片 900123652</td>
+      <td>DELETE /api/recycle-bin/prompts/900123652</td>
+      <td>200 or already gone</td>
+      <td>200; keys=success,message; body={&quot;success&quot;:true,&quot;message&quot;:&quot;Deleted permanently.&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>77</td>
+      <td>API-Negative</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>上传空文件数组返回 400</td>
+      <td>POST /api/upload-images</td>
+      <td>400</td>
+      <td>400; keys=error; body={&quot;error&quot;:&quot;No files provided&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>78</td>
+      <td>API-Negative</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>删除图片缺少 url 返回 400</td>
+      <td>POST /api/delete-image</td>
+      <td>400</td>
+      <td>400; keys=error; body={&quot;error&quot;:&quot;Missing image url&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>79</td>
+      <td>Security</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>删除图片拒绝越权路径</td>
+      <td>POST /api/delete-image</td>
+      <td>400 or 403</td>
+      <td>403; keys=error; body={&quot;error&quot;:&quot;Invalid path: ../server.js&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>80</td>
+      <td>API-Upload</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>管理员上传图片到 index 目录</td>
+      <td>POST /api/upload-images</td>
+      <td>200 + saved image path</td>
+      <td>200; firstPath=img/index/2026/6月/index_api_test_1781266602084_1781266603846.png</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;success&quot;: true,
+  &quot;paths&quot;: [
+    &quot;img/index/2026/6月/index_api_test_1781266602084_1781266603846.png&quot;
+  ]
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>81</td>
+      <td>Cleanup</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>删除上传测试图片</td>
+      <td>POST /api/delete-image</td>
+      <td>200</td>
+      <td>200; keys=success,message; body={&quot;success&quot;:true,&quot;message&quot;:&quot;Image deleted successfully&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>82</td>
+      <td>API-Negative</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>活动日志缺少字段返回 400</td>
+      <td>POST /api/activities</td>
+      <td>400</td>
+      <td>400; keys=error; body={&quot;error&quot;:&quot;Missing required fields&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>83</td>
+      <td>API-Activities</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>写入 IndexView 活动日志</td>
+      <td>POST /api/activities</td>
+      <td>200</td>
+      <td>200; keys=success,id; body={&quot;success&quot;:true,&quot;id&quot;:539}</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;success&quot;: true,
+  &quot;id&quot;: 539
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>84</td>
+      <td>API-Activities</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>读取最近活动日志</td>
+      <td>GET /api/activities?limit=5</td>
+      <td>200 + array</td>
+      <td>200; count=5</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>85</td>
+      <td>API-Write</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>管理员创建单条卡片</td>
+      <td>POST /api/prompt</td>
+      <td>200</td>
+      <td>200; keys=success,message; body={&quot;success&quot;:true,&quot;message&quot;:&quot;Prompt saved successfully.&quot;}</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;index&quot;: 900783427,
+  &quot;title&quot;: &quot;__index_api_test_1781266602084_title_900783427&quot;
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>86</td>
+      <td>API-Write</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>创建后详情可读取</td>
+      <td>GET /api/prompt/900783427</td>
+      <td>200 + created title</td>
+      <td>200; title=__index_api_test_1781266602084_title_900783427</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>87</td>
+      <td>API-Write</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>管理员更新单条卡片</td>
+      <td>POST /api/prompt</td>
+      <td>200 and detail changed</td>
+      <td>write=200; detail=200; title=__index_api_test_1781266602084_title_900783427_updated</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>88</td>
+      <td>API-Write</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>新建卡片可被搜索到</td>
+      <td>GET /api/prompts?search=__index_api_test_1781266602084_title_900783427_updated</td>
+      <td>200 + contains synthetic prompt</td>
+      <td>200; found=true</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>89</td>
+      <td>API-Recycle</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>卡片移入回收站</td>
+      <td>POST /api/recycle-bin/prompts</td>
+      <td>200</td>
+      <td>200; keys=success,message; body={&quot;success&quot;:true,&quot;message&quot;:&quot;Moved to recycle bin successfully.&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>90</td>
+      <td>API-Recycle</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>移入回收站后详情不可读</td>
+      <td>GET /api/prompt/900783427</td>
+      <td>404</td>
+      <td>404; keys=error; body={&quot;error&quot;:&quot;Prompt not found&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>91</td>
+      <td>API-Recycle</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>回收站列表包含已删除卡片</td>
+      <td>GET /api/recycle-bin/prompts</td>
+      <td>200 + contains synthetic prompt</td>
+      <td>200; inBin=true</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>92</td>
+      <td>API-Recycle</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>回收站卡片可恢复</td>
+      <td>POST /api/recycle-bin/prompts/900783427/restore</td>
+      <td>200 and detail readable</td>
+      <td>restore=200; detail=200</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>93</td>
+      <td>API-Recycle</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>回收站卡片可彻底删除</td>
+      <td>DELETE /api/recycle-bin/prompts/900783427</td>
+      <td>200 and final detail 404</td>
+      <td>recycle=200; delete=200; detail=404</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>94</td>
+      <td>Cleanup</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>清理临时卡片 900783427</td>
+      <td>DELETE /api/recycle-bin/prompts/900783427</td>
+      <td>200 or already gone</td>
+      <td>200; keys=success,message; body={&quot;success&quot;:true,&quot;message&quot;:&quot;Deleted permanently.&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="skip">
+      <td>95</td>
+      <td>UI</td>
+      <td>管理员</td>
+      <td>admin</td>
+      <td><span class="badge skip">SKIP</span></td>
+      <td>浏览器 UI 自动化</td>
+      <td></td>
+      <td>Playwright Chromium installed</td>
+      <td>browserType.launch: Executable doesn&#039;t exist at C:\Users\rihang\AppData\Local\ms-playwright\chromium_headless_shell-1223\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ &lt;3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝</td>
+      <td>执行 npx playwright install chromium 后可启用 UI 检查。</td>
+    </tr></tbody>
+  </table>
+</main>
+</body>
+</html>

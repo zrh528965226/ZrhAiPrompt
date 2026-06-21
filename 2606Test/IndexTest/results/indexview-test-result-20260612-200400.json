@@ -1,0 +1,1572 @@
+{
+  "summary": {
+    "runAt": "2026-06-12T12:03:58.942Z",
+    "runId": "index_api_test_1781265838941",
+    "baseUrl": "http://127.0.0.1:3000",
+    "pagePath": "/IndexView.html",
+    "accounts": [
+      {
+        "label": "普通用户",
+        "role": "user",
+        "username": "zrh006"
+      },
+      {
+        "label": "管理员",
+        "role": "admin",
+        "username": "zrh"
+      }
+    ],
+    "total": 95,
+    "pass": 87,
+    "fail": 4,
+    "skip": 4
+  },
+  "results": [
+    {
+      "suite": "Static",
+      "account": "",
+      "role": "",
+      "name": "IndexView.html 内联脚本语法检查",
+      "passed": true,
+      "status": "PASS",
+      "target": "frontend/IndexView.html",
+      "expected": "所有内联 script 可编译",
+      "actual": "3 scripts OK",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Static",
+      "account": "",
+      "role": "",
+      "name": "frontend/content-page-services.js 语法检查",
+      "passed": true,
+      "status": "PASS",
+      "target": "frontend/content-page-services.js",
+      "expected": "Syntax OK",
+      "actual": "Syntax OK",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Static",
+      "account": "",
+      "role": "",
+      "name": "frontend/content-recycle-modal-shared.js 语法检查",
+      "passed": true,
+      "status": "PASS",
+      "target": "frontend/content-recycle-modal-shared.js",
+      "expected": "Syntax OK",
+      "actual": "Syntax OK",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Static",
+      "account": "",
+      "role": "",
+      "name": "frontend/nav-auth.js 语法检查",
+      "passed": true,
+      "status": "PASS",
+      "target": "frontend/nav-auth.js",
+      "expected": "Syntax OK",
+      "actual": "Syntax OK",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Static",
+      "account": "",
+      "role": "",
+      "name": "frontend/utils.js 语法检查",
+      "passed": true,
+      "status": "PASS",
+      "target": "frontend/utils.js",
+      "expected": "Syntax OK",
+      "actual": "Syntax OK",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Static",
+      "account": "",
+      "role": "",
+      "name": "UTF-8 中文文本检查",
+      "passed": null,
+      "status": "SKIP",
+      "target": "npm.cmd run check:encoding",
+      "expected": "Passed",
+      "actual": "spawnSync npm.cmd EINVAL",
+      "message": "当前 Node 子进程无法启动 npm.cmd，可在 cmd 中单独运行 npm.cmd run check:encoding 复核。",
+      "data": null
+    },
+    {
+      "suite": "Auth",
+      "account": "普通用户",
+      "role": "user",
+      "name": "账号登录并返回 token",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/login",
+      "expected": "200 + token + user",
+      "actual": "200; keys=success,message,token,user; body={\"success\":true,\"message\":\"登录成功\",\"token\":\"2b075dbab95a087f5053efe1ef101b865930e3098128e8069b3ce1f4a5c1147e\",\"user\":{\"id\":\"17795859945790.5921934210406514\",\"user",
+      "message": "",
+      "data": {
+        "user": {
+          "id": "17795859945790.5921934210406514",
+          "username": "zrh006",
+          "role": "user",
+          "permissions": [
+            "nav_home",
+            "index.html",
+            "nav_view",
+            "IndexView.html",
+            "nav_media",
+            "ZmtView.html",
+            "nav_content",
+            "blog.html",
+            "News.html",
+            "content_edit_mode",
+            "edit_card",
+            "edit_index"
+          ]
+        }
+      }
+    },
+    {
+      "suite": "Auth",
+      "account": "普通用户",
+      "role": "user",
+      "name": "错误密码不能登录",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/login",
+      "expected": "401",
+      "actual": "401; keys=success,message; body={\"success\":false,\"message\":\"用户名或密码错误\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Security",
+      "account": "普通用户",
+      "role": "user",
+      "name": "无 token 访问 prompts 被拒绝",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?page=1&limit=1",
+      "expected": "401",
+      "actual": "401; keys=success,message; body={\"success\":false,\"message\":\"未授权访问: 缺少 Token\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Security",
+      "account": "普通用户",
+      "role": "user",
+      "name": "无效 token 访问 prompts 被拒绝",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?page=1&limit=1",
+      "expected": "401",
+      "actual": "401; keys=success,message; body={\"success\":false,\"message\":\"无效的用户 Token\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Read",
+      "account": "普通用户",
+      "role": "user",
+      "name": "GET /api/prompts 兼容全量数组",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts",
+      "expected": "200 + array",
+      "actual": "200; count=1020",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Read",
+      "account": "普通用户",
+      "role": "user",
+      "name": "分页第一页返回结构正确",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?page=1&limit=5&sort=index_desc",
+      "expected": "200 + data/page/total/totalPages",
+      "actual": "200; count=5; page=1; total=1020; totalPages=204",
+      "message": "",
+      "data": {
+        "total": 1020,
+        "page": 1,
+        "totalPages": 204
+      }
+    },
+    {
+      "suite": "API-Read",
+      "account": "普通用户",
+      "role": "user",
+      "name": "分页第二页不会报错",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?page=2&limit=5",
+      "expected": "200 + data array",
+      "actual": "200; count=5",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Read",
+      "account": "普通用户",
+      "role": "user",
+      "name": "limit=1 只返回最多一条",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?page=1&limit=1",
+      "expected": "data.length <= 1",
+      "actual": "200; count=1",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Read",
+      "account": "普通用户",
+      "role": "user",
+      "name": "fields=list 返回轻量卡片字段",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?page=1&limit=3&fields=list",
+      "expected": "200 + list fields, no prompt_en",
+      "actual": "200; keys=index,title,imgAlt,imgs,imgSrc,tags,emojiTags,showP,showXHS,showCheck,createdAt,updatedAt,customTags,tagBgColor,tagBgOpacity",
+      "message": "",
+      "data": {
+        "index": 1292,
+        "title": "海报牛肉串",
+        "imgAlt": "海报牛肉串",
+        "imgs": [
+          "img/index/2026/6月/新卡片_1_1780543027180.png",
+          "img/index/2026/6月/新卡片_2_1780543027180.png"
+        ],
+        "imgSrc": "img/index/2026/6月/新卡片_1_1780543027180.png",
+        "tags": [],
+        "emojiTags": [],
+        "showP": false,
+        "showXHS": false,
+        "showCheck": false,
+        "createdAt": 1780543031198,
+        "updatedAt": 1780543031198,
+        "customTags": [],
+        "tagBgColor": "#90ee90",
+        "tagBgOpacity": 0.5
+      }
+    },
+    {
+      "suite": "API-Read",
+      "account": "普通用户",
+      "role": "user",
+      "name": "详情接口返回完整卡片",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompt/1292",
+      "expected": "200 + same index",
+      "actual": "200; index=1292; title=海报牛肉串",
+      "message": "",
+      "data": {
+        "index": 1292,
+        "title": "海报牛肉串",
+        "tags": []
+      }
+    },
+    {
+      "suite": "API-Read",
+      "account": "普通用户",
+      "role": "user",
+      "name": "搜索关键字接口可用",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?search=海报牛肉",
+      "expected": "200 + data array",
+      "actual": "200; count=1",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Read",
+      "account": "普通用户",
+      "role": "user",
+      "name": "普通标签筛选接口可用",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?tag=GPT Image 2",
+      "expected": "200 + every returned row contains tag",
+      "actual": "200; count=10",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Read",
+      "account": "普通用户",
+      "role": "user",
+      "name": "今日上新 时间标签筛选不报错",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?tag=今日上新",
+      "expected": "200 + data array",
+      "actual": "200; count=0",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Read",
+      "account": "普通用户",
+      "role": "user",
+      "name": "30日更新 时间标签筛选不报错",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?tag=30日更新",
+      "expected": "200 + data array",
+      "actual": "200; count=5",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Read",
+      "account": "普通用户",
+      "role": "user",
+      "name": "不存在标签返回空列表而不是报错",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?tag=__index_api_test_1781265838941_missing_tag__",
+      "expected": "200 + empty data",
+      "actual": "200; count=0",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Negative",
+      "account": "普通用户",
+      "role": "user",
+      "name": "不存在详情返回 404",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompt/__not_exists__",
+      "expected": "404",
+      "actual": "404; keys=error; body={\"error\":\"Prompt not found\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "普通用户",
+      "role": "user",
+      "name": "读取设置 global_tag_overlay",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/global_tag_overlay",
+      "expected": "200 JSON",
+      "actual": "200; keys=bgColor,bgOpacity,bgImage,fontColor,fontOpacity,fontSize,letterSpacing,showText; body={\"bgColor\":\"#ff80ff\",\"bgOpacity\":\"0.15\",\"bgImage\":\"\",\"fontColor\":\"#ffffff\",\"fontOpacity\":1,\"fontSize\":\"23\",\"letterSpacing\":\"5\",\"showText\":true}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "普通用户",
+      "role": "user",
+      "name": "读取设置 zrh_custom_tags",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/zrh_custom_tags",
+      "expected": "200 JSON",
+      "actual": "200; keys=value; body={\"value\":[\"Ai特靠谱\",\"101车库\",\"一图看世界\",\"比Ta美\",\"文案\"]}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "普通用户",
+      "role": "user",
+      "name": "读取设置 zrh_fav_tags",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/zrh_fav_tags",
+      "expected": "200 JSON",
+      "actual": "200; keys=value; body={\"value\":[\"Gpt2\"]}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "普通用户",
+      "role": "user",
+      "name": "读取设置 zrh_footer_config",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/zrh_footer_config",
+      "expected": "200 JSON",
+      "actual": "200; keys=brand,columns; body={\"brand\":{\"title\":\"ZrhAiprompt\",\"subtitle\":\"AI 提示词库，AI 绘画提示词，视频提示词，文本提示词\",\"desc\":\"欢迎来到 ZrhAiprompt，您获取最佳免费 AI 绘画提示词的终极来源。\"},\"columns\":[{\"title\":\"全能Ai大模型推荐\",\"lin",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "普通用户",
+      "role": "user",
+      "name": "读取设置 nw_cfg3",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/nw_cfg3",
+      "expected": "200 JSON",
+      "actual": "200; keys=deepseek,minimax,selectedModel,cardTypes,cardCategories,relations,aiStyles,accountFlows; body={\"deepseek\":{\"key\":\"\",\"url\":\"https://api.deepseek.com\",\"model\":\"deepseek-chat\"},\"minimax\":{\"key\":\"\",\"group\":\"2036015227660673311\",\"model\":\"MiniMax-M2.7\",\"region",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "普通用户",
+      "role": "user",
+      "name": "读取设置 ai_config",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/ai_config",
+      "expected": "200 JSON",
+      "actual": "200; keys=gpt2,aiDrawing,ai6800BaseUrl,deepseek,minimax,minimaxRegion,minimaxGroupId; body={\"gpt2\":{\"url\":\"https://api.lk888.ai\"},\"aiDrawing\":{\"url\":\"https://ggapi.timiai.cc\"},\"ai6800BaseUrl\":\"https://api.lk888.ai\",\"deepseek\":{\"url\":\"https://api.deeps",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "普通用户",
+      "role": "user",
+      "name": "不存在的设置 key 返回 200/null",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/__index_api_test_1781265838941_missing__",
+      "expected": "200 + null or object",
+      "actual": "200; keys=none; body=null",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "普通用户",
+      "role": "user",
+      "name": "zrh_custom_tags 设置写入-读取-校验",
+      "passed": false,
+      "status": "FAIL",
+      "target": "POST/GET /api/settings/zrh_custom_tags",
+      "expected": "write 200 and read back changed value",
+      "actual": "write=200; read=200",
+      "message": "",
+      "data": {
+        "before": {
+          "value": [
+            "Ai特靠谱",
+            "101车库",
+            "一图看世界",
+            "比Ta美",
+            "文案"
+          ]
+        },
+        "after": {
+          "value": {
+            "value": [
+              "Ai特靠谱",
+              "101车库",
+              "一图看世界",
+              "比Ta美",
+              "文案",
+              "__index_api_test_1781265838941_custom_by_zrh006__"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "suite": "Cleanup",
+      "account": "普通用户",
+      "role": "user",
+      "name": "zrh_custom_tags 设置恢复",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/settings/zrh_custom_tags",
+      "expected": "200 restore original value",
+      "actual": "200; keys=success; body={\"success\":true}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Negative",
+      "account": "普通用户",
+      "role": "user",
+      "name": "具备编辑权限账号保存空卡片返回 400",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/prompt",
+      "expected": "400",
+      "actual": "400; keys=error; body={\"error\":\"Invalid item\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Negative",
+      "account": "普通用户",
+      "role": "user",
+      "name": "具备编辑权限账号批量导入非数组返回 400",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/prompts",
+      "expected": "400",
+      "actual": "400; keys=error; body={\"error\":\"Expected an array\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Security",
+      "account": "普通用户",
+      "role": "user",
+      "name": "具备编辑权限账号的批量覆盖成功路径",
+      "passed": null,
+      "status": "SKIP",
+      "target": "POST /api/prompts",
+      "expected": "不执行",
+      "actual": "Skipped by safety guard",
+      "message": "该接口成功路径会覆盖整张 prompts 表，自动化脚本默认只测非法入参和权限边界。",
+      "data": null
+    },
+    {
+      "suite": "API-Negative",
+      "account": "普通用户",
+      "role": "user",
+      "name": "上传空文件数组返回 400",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/upload-images",
+      "expected": "400",
+      "actual": "400; keys=error; body={\"error\":\"No files provided\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Negative",
+      "account": "普通用户",
+      "role": "user",
+      "name": "删除图片缺少 url 返回 400",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/delete-image",
+      "expected": "400",
+      "actual": "400; keys=error; body={\"error\":\"Missing image url\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Security",
+      "account": "普通用户",
+      "role": "user",
+      "name": "删除图片拒绝越权路径",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/delete-image",
+      "expected": "400 or 403",
+      "actual": "403; keys=error; body={\"error\":\"Invalid path: ../server.js\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Negative",
+      "account": "普通用户",
+      "role": "user",
+      "name": "活动日志缺少字段返回 400",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/activities",
+      "expected": "400",
+      "actual": "400; keys=error; body={\"error\":\"Missing required fields\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Activities",
+      "account": "普通用户",
+      "role": "user",
+      "name": "写入 IndexView 活动日志",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/activities",
+      "expected": "200",
+      "actual": "200; keys=success,id; body={\"success\":true,\"id\":520}",
+      "message": "",
+      "data": {
+        "success": true,
+        "id": 520
+      }
+    },
+    {
+      "suite": "API-Activities",
+      "account": "普通用户",
+      "role": "user",
+      "name": "读取最近活动日志",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/activities?limit=5",
+      "expected": "200 + array",
+      "actual": "200; count=5",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "UI",
+      "account": "普通用户",
+      "role": "user",
+      "name": "浏览器 UI 自动化",
+      "passed": null,
+      "status": "SKIP",
+      "target": "",
+      "expected": "Playwright Chromium installed",
+      "actual": "browserType.launch: Executable doesn't exist at C:\\Users\\rihang\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1223\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝",
+      "message": "执行 npx playwright install chromium 后可启用 UI 检查。",
+      "data": null
+    },
+    {
+      "suite": "Auth",
+      "account": "管理员",
+      "role": "admin",
+      "name": "账号登录并返回 token",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/login",
+      "expected": "200 + token + user",
+      "actual": "200; keys=success,message,token,user; body={\"success\":true,\"message\":\"登录成功\",\"token\":\"595ef40a82a5f96e33c937911f24d655d789cac7b6197f9118a8df9a7f4a6fe5\",\"user\":{\"id\":\"17769066416370.3222374753946976\",\"user",
+      "message": "",
+      "data": {
+        "user": {
+          "id": "17769066416370.3222374753946976",
+          "username": "zrh",
+          "role": "admin",
+          "permissions": [
+            "nav_home",
+            "nav_view",
+            "nav_media",
+            "nav_manage",
+            "nav_aiapi",
+            "nav_tools",
+            "nav_content",
+            "nav_schedule",
+            "index.html",
+            "dashboard.html",
+            "account.html",
+            "publish.html",
+            "logs.html",
+            "users.html",
+            "config_ai",
+            "config_models",
+            "config_global",
+            "IndexView.html",
+            "ZmtView.html",
+            "ViewMD.html",
+            "blog.html",
+            "News.html",
+            "content_edit_mode",
+            "Ai.html",
+            "AiDrawing.html",
+            "AiTest.html",
+            "Aiimg.html",
+            "ImgAll.html",
+            "ImgCopy.html",
+            "AllApi.html",
+            "260508BaiBan/index.html",
+            "260508BaiBan/storage.html",
+            "richen/schedule.html",
+            "richen/index.html",
+            "richen/year.html",
+            "richen/year_stats.html",
+            "richen/year_fields.html",
+            "whiteboard.html",
+            "view_prompt",
+            "view_details",
+            "show_orig",
+            "show_original",
+            "edit_index",
+            "edit_card",
+            "add_card",
+            "delete_card",
+            "create_tag",
+            "config_overlay",
+            "view_overlay",
+            "view_recycle",
+            "view_filter"
+          ]
+        }
+      }
+    },
+    {
+      "suite": "API-Read",
+      "account": "管理员",
+      "role": "admin",
+      "name": "GET /api/prompts 兼容全量数组",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts",
+      "expected": "200 + array",
+      "actual": "200; count=1020",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Read",
+      "account": "管理员",
+      "role": "admin",
+      "name": "分页第一页返回结构正确",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?page=1&limit=5&sort=index_desc",
+      "expected": "200 + data/page/total/totalPages",
+      "actual": "200; count=5; page=1; total=1020; totalPages=204",
+      "message": "",
+      "data": {
+        "total": 1020,
+        "page": 1,
+        "totalPages": 204
+      }
+    },
+    {
+      "suite": "API-Read",
+      "account": "管理员",
+      "role": "admin",
+      "name": "分页第二页不会报错",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?page=2&limit=5",
+      "expected": "200 + data array",
+      "actual": "200; count=5",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Read",
+      "account": "管理员",
+      "role": "admin",
+      "name": "limit=1 只返回最多一条",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?page=1&limit=1",
+      "expected": "data.length <= 1",
+      "actual": "200; count=1",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Read",
+      "account": "管理员",
+      "role": "admin",
+      "name": "fields=list 返回轻量卡片字段",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?page=1&limit=3&fields=list",
+      "expected": "200 + list fields, no prompt_en",
+      "actual": "200; keys=index,title,imgAlt,imgs,imgSrc,tags,emojiTags,showP,showXHS,showCheck,createdAt,updatedAt,customTags,tagBgColor,tagBgOpacity",
+      "message": "",
+      "data": {
+        "index": 1292,
+        "title": "海报牛肉串",
+        "imgAlt": "海报牛肉串",
+        "imgs": [
+          "img/index/2026/6月/新卡片_1_1780543027180.png",
+          "img/index/2026/6月/新卡片_2_1780543027180.png"
+        ],
+        "imgSrc": "img/index/2026/6月/新卡片_1_1780543027180.png",
+        "tags": [],
+        "emojiTags": [],
+        "showP": false,
+        "showXHS": false,
+        "showCheck": false,
+        "createdAt": 1780543031198,
+        "updatedAt": 1780543031198,
+        "customTags": [],
+        "tagBgColor": "#90ee90",
+        "tagBgOpacity": 0.5
+      }
+    },
+    {
+      "suite": "API-Read",
+      "account": "管理员",
+      "role": "admin",
+      "name": "详情接口返回完整卡片",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompt/1292",
+      "expected": "200 + same index",
+      "actual": "200; index=1292; title=海报牛肉串",
+      "message": "",
+      "data": {
+        "index": 1292,
+        "title": "海报牛肉串",
+        "tags": []
+      }
+    },
+    {
+      "suite": "API-Read",
+      "account": "管理员",
+      "role": "admin",
+      "name": "搜索关键字接口可用",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?search=海报牛肉",
+      "expected": "200 + data array",
+      "actual": "200; count=1",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Read",
+      "account": "管理员",
+      "role": "admin",
+      "name": "普通标签筛选接口可用",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?tag=GPT Image 2",
+      "expected": "200 + every returned row contains tag",
+      "actual": "200; count=10",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Read",
+      "account": "管理员",
+      "role": "admin",
+      "name": "今日上新 时间标签筛选不报错",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?tag=今日上新",
+      "expected": "200 + data array",
+      "actual": "200; count=0",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Read",
+      "account": "管理员",
+      "role": "admin",
+      "name": "30日更新 时间标签筛选不报错",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?tag=30日更新",
+      "expected": "200 + data array",
+      "actual": "200; count=5",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Read",
+      "account": "管理员",
+      "role": "admin",
+      "name": "不存在标签返回空列表而不是报错",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?tag=__index_api_test_1781265838941_missing_tag__",
+      "expected": "200 + empty data",
+      "actual": "200; count=0",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Negative",
+      "account": "管理员",
+      "role": "admin",
+      "name": "不存在详情返回 404",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompt/__not_exists__",
+      "expected": "404",
+      "actual": "404; keys=error; body={\"error\":\"Prompt not found\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "管理员",
+      "role": "admin",
+      "name": "读取设置 global_tag_overlay",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/global_tag_overlay",
+      "expected": "200 JSON",
+      "actual": "200; keys=bgColor,bgOpacity,bgImage,fontColor,fontOpacity,fontSize,letterSpacing,showText; body={\"bgColor\":\"#ff80ff\",\"bgOpacity\":\"0.15\",\"bgImage\":\"\",\"fontColor\":\"#ffffff\",\"fontOpacity\":1,\"fontSize\":\"23\",\"letterSpacing\":\"5\",\"showText\":true}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "管理员",
+      "role": "admin",
+      "name": "读取设置 zrh_custom_tags",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/zrh_custom_tags",
+      "expected": "200 JSON",
+      "actual": "200; keys=value; body={\"value\":[\"Ai特靠谱\",\"101车库\",\"一图看世界\",\"比Ta美\",\"文案\"]}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "管理员",
+      "role": "admin",
+      "name": "读取设置 zrh_fav_tags",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/zrh_fav_tags",
+      "expected": "200 JSON",
+      "actual": "200; keys=value; body={\"value\":[\"Gpt2\"]}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "管理员",
+      "role": "admin",
+      "name": "读取设置 zrh_footer_config",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/zrh_footer_config",
+      "expected": "200 JSON",
+      "actual": "200; keys=brand,columns; body={\"brand\":{\"title\":\"ZrhAiprompt\",\"subtitle\":\"AI 提示词库，AI 绘画提示词，视频提示词，文本提示词\",\"desc\":\"欢迎来到 ZrhAiprompt，您获取最佳免费 AI 绘画提示词的终极来源。\"},\"columns\":[{\"title\":\"全能Ai大模型推荐\",\"lin",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "管理员",
+      "role": "admin",
+      "name": "读取设置 nw_cfg3",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/nw_cfg3",
+      "expected": "200 JSON",
+      "actual": "200; keys=deepseek,minimax,selectedModel,cardTypes,cardCategories,relations,aiStyles,accountFlows; body={\"deepseek\":{\"key\":\"\",\"url\":\"https://api.deepseek.com\",\"model\":\"deepseek-chat\"},\"minimax\":{\"key\":\"\",\"group\":\"2036015227660673311\",\"model\":\"MiniMax-M2.7\",\"region",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "管理员",
+      "role": "admin",
+      "name": "读取设置 ai_config",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/ai_config",
+      "expected": "200 JSON",
+      "actual": "200; keys=deepseek,minimax,aiDrawing,gpt2,selectedModel,cardTypes,cardCategories,relations; body={\"deepseek\":{\"key\":\"sk-35b0919a8efe45aa8a8fe729e3d78f9b\",\"url\":\"https://api.deepseek.com\",\"model\":\"deepseek-chat\"},\"minimax\":{\"key\":\"sk-cp-1iEZ6R4LseQXyZBJuHUal",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "管理员",
+      "role": "admin",
+      "name": "不存在的设置 key 返回 200/null",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/__index_api_test_1781265838941_missing__",
+      "expected": "200 + null or object",
+      "actual": "200; keys=none; body=null",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "管理员",
+      "role": "admin",
+      "name": "zrh_fav_tags 设置写入-读取-校验",
+      "passed": false,
+      "status": "FAIL",
+      "target": "POST/GET /api/settings/zrh_fav_tags",
+      "expected": "write 200 and read back changed value",
+      "actual": "write=200; read=200",
+      "message": "",
+      "data": {
+        "before": {
+          "value": [
+            "Gpt2"
+          ]
+        },
+        "after": {
+          "value": {
+            "value": [
+              "Gpt2",
+              "__index_api_test_1781265838941_fav__"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "suite": "Cleanup",
+      "account": "管理员",
+      "role": "admin",
+      "name": "zrh_fav_tags 设置恢复",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/settings/zrh_fav_tags",
+      "expected": "200 restore original value",
+      "actual": "200; keys=success; body={\"success\":true}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "管理员",
+      "role": "admin",
+      "name": "zrh_custom_tags 设置写入-读取-校验",
+      "passed": false,
+      "status": "FAIL",
+      "target": "POST/GET /api/settings/zrh_custom_tags",
+      "expected": "write 200 and read back changed value",
+      "actual": "write=200; read=200",
+      "message": "",
+      "data": {
+        "before": {
+          "value": [
+            "Ai特靠谱",
+            "101车库",
+            "一图看世界",
+            "比Ta美",
+            "文案"
+          ]
+        },
+        "after": {
+          "value": {
+            "value": [
+              "Ai特靠谱",
+              "101车库",
+              "一图看世界",
+              "比Ta美",
+              "文案",
+              "__index_api_test_1781265838941_custom__"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "suite": "Cleanup",
+      "account": "管理员",
+      "role": "admin",
+      "name": "zrh_custom_tags 设置恢复",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/settings/zrh_custom_tags",
+      "expected": "200 restore original value",
+      "actual": "200; keys=success; body={\"success\":true}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Settings",
+      "account": "管理员",
+      "role": "admin",
+      "name": "zrh_footer_config 设置写入-读取-校验",
+      "passed": false,
+      "status": "FAIL",
+      "target": "POST/GET /api/settings/zrh_footer_config",
+      "expected": "write 200 and read back changed value",
+      "actual": "write=200; read=200",
+      "message": "",
+      "data": {
+        "before": {
+          "brand": {
+            "title": "ZrhAiprompt",
+            "subtitle": "AI 提示词库，AI 绘画提示词，视频提示词，文本提示词",
+            "desc": "欢迎来到 ZrhAiprompt，您获取最佳免费 AI 绘画提示词的终极来源。"
+          },
+          "columns": [
+            {
+              "title": "全能Ai大模型推荐",
+              "links": [
+                {
+                  "text": "Midjourney",
+                  "url": "https://zrh.lk888.ai/"
+                },
+                {
+                  "text": "🍌香蕉pro",
+                  "url": "https://zrh.lk888.ai/"
+                },
+                {
+                  "text": "🍌香蕉2",
+                  "url": "https://zrh.lk888.ai/"
+                },
+                {
+                  "text": "Gpt-img2",
+                  "url": "https://zrh.lk888.ai/"
+                }
+              ]
+            },
+            {
+              "title": "语言大模型推荐",
+              "links": [
+                {
+                  "text": "Gpt",
+                  "url": "https://zrh.lk888.ai/"
+                },
+                {
+                  "text": "Claude",
+                  "url": "https://zrh.lk888.ai/"
+                },
+                {
+                  "text": "Gemini",
+                  "url": "https://zrh.lk888.ai/"
+                },
+                {
+                  "text": "国产模型",
+                  "url": "https://zrh.lk888.ai/"
+                }
+              ]
+            }
+          ]
+        },
+        "after": {
+          "value": {
+            "brand": {
+              "title": "ZrhAiprompt",
+              "subtitle": "AI 提示词库，AI 绘画提示词，视频提示词，文本提示词",
+              "desc": "欢迎来到 ZrhAiprompt，您获取最佳免费 AI 绘画提示词的终极来源。"
+            },
+            "columns": [
+              {
+                "title": "全能Ai大模型推荐",
+                "links": [
+                  {
+                    "text": "Midjourney",
+                    "url": "https://zrh.lk888.ai/"
+                  },
+                  {
+                    "text": "🍌香蕉pro",
+                    "url": "https://zrh.lk888.ai/"
+                  },
+                  {
+                    "text": "🍌香蕉2",
+                    "url": "https://zrh.lk888.ai/"
+                  },
+                  {
+                    "text": "Gpt-img2",
+                    "url": "https://zrh.lk888.ai/"
+                  }
+                ]
+              },
+              {
+                "title": "语言大模型推荐",
+                "links": [
+                  {
+                    "text": "Gpt",
+                    "url": "https://zrh.lk888.ai/"
+                  },
+                  {
+                    "text": "Claude",
+                    "url": "https://zrh.lk888.ai/"
+                  },
+                  {
+                    "text": "Gemini",
+                    "url": "https://zrh.lk888.ai/"
+                  },
+                  {
+                    "text": "国产模型",
+                    "url": "https://zrh.lk888.ai/"
+                  }
+                ]
+              }
+            ],
+            "__indexApiTest": "index_api_test_1781265838941"
+          }
+        }
+      }
+    },
+    {
+      "suite": "Cleanup",
+      "account": "管理员",
+      "role": "admin",
+      "name": "zrh_footer_config 设置恢复",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/settings/zrh_footer_config",
+      "expected": "200 restore original value",
+      "actual": "200; keys=success; body={\"success\":true}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Negative",
+      "account": "管理员",
+      "role": "admin",
+      "name": "空卡片保存返回 400",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/prompt",
+      "expected": "400",
+      "actual": "400; keys=error; body={\"error\":\"Invalid item\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Negative",
+      "account": "管理员",
+      "role": "admin",
+      "name": "批量导入非数组返回 400",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/prompts",
+      "expected": "400",
+      "actual": "400; keys=error; body={\"error\":\"Expected an array\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Negative",
+      "account": "管理员",
+      "role": "admin",
+      "name": "批量导入空数组返回 400",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/prompts",
+      "expected": "400",
+      "actual": "400; keys=error; body={\"error\":\"Empty array not allowed to prevent accidental deletion\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Tags",
+      "account": "管理员",
+      "role": "admin",
+      "name": "创建带临时自定义标签的卡片",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/prompt",
+      "expected": "200",
+      "actual": "200; keys=success,message; body={\"success\":true,\"message\":\"Prompt saved successfully.\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Tags",
+      "account": "管理员",
+      "role": "admin",
+      "name": "重命名自定义标签同步到卡片",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/prompts/rename-custom-tag",
+      "expected": "200 + prompt customTags contains new tag",
+      "actual": "rename=200; renamed=true",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Tags",
+      "account": "管理员",
+      "role": "admin",
+      "name": "删除自定义标签同步到卡片",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/prompts/delete-custom-tag",
+      "expected": "200 + prompt customTags no longer contains tag",
+      "actual": "delete=200; deleted=true",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Negative",
+      "account": "管理员",
+      "role": "admin",
+      "name": "重命名标签缺少 newTag 返回 400",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/prompts/rename-custom-tag",
+      "expected": "400",
+      "actual": "400; keys=error; body={\"error\":\"Missing tags\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Negative",
+      "account": "管理员",
+      "role": "admin",
+      "name": "删除标签缺少 tag 返回 400",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/prompts/delete-custom-tag",
+      "expected": "400",
+      "actual": "400; keys=error; body={\"error\":\"Missing tag\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Cleanup",
+      "account": "管理员",
+      "role": "admin",
+      "name": "清理临时卡片 900816587",
+      "passed": true,
+      "status": "PASS",
+      "target": "DELETE /api/recycle-bin/prompts/900816587",
+      "expected": "200 or already gone",
+      "actual": "200; keys=success,message; body={\"success\":true,\"message\":\"Deleted permanently.\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Negative",
+      "account": "管理员",
+      "role": "admin",
+      "name": "上传空文件数组返回 400",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/upload-images",
+      "expected": "400",
+      "actual": "400; keys=error; body={\"error\":\"No files provided\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Negative",
+      "account": "管理员",
+      "role": "admin",
+      "name": "删除图片缺少 url 返回 400",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/delete-image",
+      "expected": "400",
+      "actual": "400; keys=error; body={\"error\":\"Missing image url\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Security",
+      "account": "管理员",
+      "role": "admin",
+      "name": "删除图片拒绝越权路径",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/delete-image",
+      "expected": "400 or 403",
+      "actual": "403; keys=error; body={\"error\":\"Invalid path: ../server.js\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Upload",
+      "account": "管理员",
+      "role": "admin",
+      "name": "管理员上传图片到 index 目录",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/upload-images",
+      "expected": "200 + saved image path",
+      "actual": "200; firstPath=img/index/2026/6月/index_api_test_1781265838941_1781265840465.png",
+      "message": "",
+      "data": {
+        "success": true,
+        "paths": [
+          "img/index/2026/6月/index_api_test_1781265838941_1781265840465.png"
+        ]
+      }
+    },
+    {
+      "suite": "Cleanup",
+      "account": "管理员",
+      "role": "admin",
+      "name": "删除上传测试图片",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/delete-image",
+      "expected": "200",
+      "actual": "200; keys=success,message; body={\"success\":true,\"message\":\"Image deleted successfully\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Negative",
+      "account": "管理员",
+      "role": "admin",
+      "name": "活动日志缺少字段返回 400",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/activities",
+      "expected": "400",
+      "actual": "400; keys=error; body={\"error\":\"Missing required fields\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Activities",
+      "account": "管理员",
+      "role": "admin",
+      "name": "写入 IndexView 活动日志",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/activities",
+      "expected": "200",
+      "actual": "200; keys=success,id; body={\"success\":true,\"id\":521}",
+      "message": "",
+      "data": {
+        "success": true,
+        "id": 521
+      }
+    },
+    {
+      "suite": "API-Activities",
+      "account": "管理员",
+      "role": "admin",
+      "name": "读取最近活动日志",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/activities?limit=5",
+      "expected": "200 + array",
+      "actual": "200; count=5",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Write",
+      "account": "管理员",
+      "role": "admin",
+      "name": "管理员创建单条卡片",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/prompt",
+      "expected": "200",
+      "actual": "200; keys=success,message; body={\"success\":true,\"message\":\"Prompt saved successfully.\"}",
+      "message": "",
+      "data": {
+        "index": 900747522,
+        "title": "__index_api_test_1781265838941_title_900747522"
+      }
+    },
+    {
+      "suite": "API-Write",
+      "account": "管理员",
+      "role": "admin",
+      "name": "创建后详情可读取",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompt/900747522",
+      "expected": "200 + created title",
+      "actual": "200; title=__index_api_test_1781265838941_title_900747522",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Write",
+      "account": "管理员",
+      "role": "admin",
+      "name": "管理员更新单条卡片",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/prompt",
+      "expected": "200 and detail changed",
+      "actual": "write=200; detail=200; title=__index_api_test_1781265838941_title_900747522_updated",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Write",
+      "account": "管理员",
+      "role": "admin",
+      "name": "新建卡片可被搜索到",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?search=__index_api_test_1781265838941_title_900747522_updated",
+      "expected": "200 + contains synthetic prompt",
+      "actual": "200; found=true",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Recycle",
+      "account": "管理员",
+      "role": "admin",
+      "name": "卡片移入回收站",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/recycle-bin/prompts",
+      "expected": "200",
+      "actual": "200; keys=success,message; body={\"success\":true,\"message\":\"Moved to recycle bin successfully.\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Recycle",
+      "account": "管理员",
+      "role": "admin",
+      "name": "移入回收站后详情不可读",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompt/900747522",
+      "expected": "404",
+      "actual": "404; keys=error; body={\"error\":\"Prompt not found\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Recycle",
+      "account": "管理员",
+      "role": "admin",
+      "name": "回收站列表包含已删除卡片",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/recycle-bin/prompts",
+      "expected": "200 + contains synthetic prompt",
+      "actual": "200; inBin=true",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Recycle",
+      "account": "管理员",
+      "role": "admin",
+      "name": "回收站卡片可恢复",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/recycle-bin/prompts/900747522/restore",
+      "expected": "200 and detail readable",
+      "actual": "restore=200; detail=200",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API-Recycle",
+      "account": "管理员",
+      "role": "admin",
+      "name": "回收站卡片可彻底删除",
+      "passed": true,
+      "status": "PASS",
+      "target": "DELETE /api/recycle-bin/prompts/900747522",
+      "expected": "200 and final detail 404",
+      "actual": "recycle=200; delete=200; detail=404",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Cleanup",
+      "account": "管理员",
+      "role": "admin",
+      "name": "清理临时卡片 900747522",
+      "passed": true,
+      "status": "PASS",
+      "target": "DELETE /api/recycle-bin/prompts/900747522",
+      "expected": "200 or already gone",
+      "actual": "200; keys=success,message; body={\"success\":true,\"message\":\"Deleted permanently.\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "UI",
+      "account": "管理员",
+      "role": "admin",
+      "name": "浏览器 UI 自动化",
+      "passed": null,
+      "status": "SKIP",
+      "target": "",
+      "expected": "Playwright Chromium installed",
+      "actual": "browserType.launch: Executable doesn't exist at C:\\Users\\rihang\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1223\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝",
+      "message": "执行 npx playwright install chromium 后可启用 UI 检查。",
+      "data": null
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "suite": "API-Settings",
+  "account": "普通用户",
+  "role": "user",
+  "target": "GET /api/settings/zrh_fav_tags",
+  "expected": "200 JSON",
+  "actual": "200; keys=value; body={\"value\":[\"Gpt2\"]}",
+  "message": "",
+  "data": null
+}

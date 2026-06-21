@@ -1,0 +1,13 @@
+{
+  "suite": "API-Write",
+  "account": "管理员",
+  "role": "admin",
+  "target": "POST /api/prompt",
+  "expected": "200",
+  "actual": "200; keys=success,message; body={\"success\":true,\"message\":\"Prompt saved successfully.\"}",
+  "message": "",
+  "data": {
+    "index": 900821431,
+    "title": "__index_api_test_1781284161951_title_900821431"
+  }
+}

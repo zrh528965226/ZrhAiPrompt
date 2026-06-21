@@ -1,0 +1,70 @@
+{
+  "uuid": "e3c63f34-4b2e-4fda-89a0-f2a444c2e26e",
+  "historyId": "795dec0a950d60c45f05ce6deef6b50d",
+  "testCaseId": "778141269ff37228d1c89783cc175769",
+  "name": "清理临时卡片 900249479",
+  "fullName": "IndexView.Cleanup.admin.清理临时卡片 900249479",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=success,message; body={\"success\":true,\"message\":\"Deleted permanently.\"}",
+    "trace": "Target: DELETE /api/recycle-bin/prompts/900249479\nExpected: 200 or already gone\nActual: 200; keys=success,message; body={\"success\":true,\"message\":\"Deleted permanently.\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Cleanup"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "DELETE /api/recycle-bin/prompts/900249479"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "e3c63f34-4b2e-4fda-89a0-f2a444c2e26e-details",
+      "source": "e3c63f34-4b2e-4fda-89a0-f2a444c2e26e-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284181497,
+  "stop": 1781284181497
+}

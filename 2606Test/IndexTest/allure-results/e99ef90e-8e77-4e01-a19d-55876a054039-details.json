@@ -1,0 +1,10 @@
+{
+  "suite": "API-Settings",
+  "account": "管理员",
+  "role": "admin",
+  "target": "GET /api/settings/ai_config",
+  "expected": "200 JSON",
+  "actual": "200; keys=deepseek,minimax,aiDrawing,gpt2,selectedModel,cardTypes,cardCategories,relations; body={\"deepseek\":{\"key\":\"sk-35b0919a8efe45aa8a8fe729e3d78f9b\",\"url\":\"https://api.deepseek.com\",\"model\":\"deepseek-chat\"},\"minimax\":{\"key\":\"sk-cp-1iEZ6R4LseQXyZBJuHUal",
+  "message": "",
+  "data": null
+}

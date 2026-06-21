@@ -1,0 +1,70 @@
+{
+  "uuid": "a0815c2f-de2a-42b6-b34f-2293bb421010",
+  "historyId": "5973cf41b99f1ed86d423c342fefe260",
+  "testCaseId": "9c4695135737197473671f36db25addb",
+  "name": "删除图片缺少 url 返回 400",
+  "fullName": "Index.API-Negative.user.删除图片缺少 url 返回 400",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "400; keys=error; body={\"error\":\"Missing image url\"}",
+    "trace": "Target: POST /api/delete-image\nExpected: 400\nActual: 400; keys=error; body={\"error\":\"Missing image url\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Negative"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/delete-image"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "a0815c2f-de2a-42b6-b34f-2293bb421010-details",
+      "source": "a0815c2f-de2a-42b6-b34f-2293bb421010-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487871,
+  "stop": 1781276487871
+}

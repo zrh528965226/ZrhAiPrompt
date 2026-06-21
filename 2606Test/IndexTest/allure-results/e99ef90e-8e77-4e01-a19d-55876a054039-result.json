@@ -1,0 +1,70 @@
+{
+  "uuid": "e99ef90e-8e77-4e01-a19d-55876a054039",
+  "historyId": "52e63d0ee0f7970c3769e4350c0a2c5d",
+  "testCaseId": "e839ede6ff5e97e048dbe0ed4cb7eab3",
+  "name": "读取设置 ai_config",
+  "fullName": "Index.API-Settings.admin.读取设置 ai_config",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=deepseek,minimax,aiDrawing,gpt2,selectedModel,cardTypes,cardCategories,relations; body={\"deepseek\":{\"key\":\"sk-35b0919a8efe45aa8a8fe729e3d78f9b\",\"url\":\"https://api.deepseek.com\",\"model\":\"deepseek-chat\"},\"minimax\":{\"key\":\"sk-cp-1iEZ6R4LseQXyZBJuHUal",
+    "trace": "Target: GET /api/settings/ai_config\nExpected: 200 JSON\nActual: 200; keys=deepseek,minimax,aiDrawing,gpt2,selectedModel,cardTypes,cardCategories,relations; body={\"deepseek\":{\"key\":\"sk-35b0919a8efe45aa8a8fe729e3d78f9b\",\"url\":\"https://api.deepseek.com\",\"model\":\"deepseek-chat\"},\"minimax\":{\"key\":\"sk-cp-1iEZ6R4LseQXyZBJuHUal"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Settings"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/settings/ai_config"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "e99ef90e-8e77-4e01-a19d-55876a054039-details",
+      "source": "e99ef90e-8e77-4e01-a19d-55876a054039-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276507636,
+  "stop": 1781276507636
+}

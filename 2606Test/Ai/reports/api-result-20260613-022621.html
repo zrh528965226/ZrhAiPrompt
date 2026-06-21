@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Ai.html 接口测试报告</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Arial,sans-serif;background:#f8fafc;color:#111827;margin:0}
+.wrap{padding:24px}
+.summary{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.pill{background:#fff;border:1px solid #e5e7eb;border-radius:999px;padding:8px 12px;font-weight:700}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e7eb}
+th,td{border-bottom:1px solid #e5e7eb;padding:8px;text-align:left;vertical-align:top;font-size:13px}
+th{background:#f1f5f9}
+tr.fail{background:#fff1f2}
+tr.skip{background:#fffbeb}
+pre{white-space:pre-wrap;word-break:break-word;margin:0;max-width:520px}
+</style>
+</head>
+<body><div class="wrap">
+<h1>Ai.html 接口测试报告</h1>
+<div>Run ID: ai_api_test_1781288781394</div>
+<div>Base URL: http://127.0.0.1:3000</div>
+<div class="summary">
+<div class="pill">Total 18</div>
+<div class="pill">PASS 16</div>
+<div class="pill">FAIL 0</div>
+<div class="pill">SKIP 2</div>
+</div>
+<table>
+<thead><tr><th>#</th><th>状态</th><th>套件</th><th>账号</th><th>用例</th><th>目标</th><th>期望</th><th>实际</th><th>备注</th></tr></thead>
+<tbody>
+    <tr class="pass">
+      <td>1</td>
+      <td>PASS</td>
+      <td>Security</td>
+      <td></td>
+      <td>无 token 读取 AI 日志被拒绝</td>
+      <td>GET /api/ai/logs?limit=1</td>
+      <td>401</td>
+      <td><pre>401; keys=success,message; body={&quot;success&quot;:false,&quot;message&quot;:&quot;未授权访问: 缺少 Token&quot;}</pre></td>
+      <td></td>
+    </tr>
+  
+    <tr class="pass">
+      <td>2</td>
+      <td>PASS</td>
+      <td>Auth</td>
+      <td>普通用户</td>
+      <td>账号登录并返回 token</td>
+      <td>POST /api/login</td>
+      <td>200 + token</td>
+      <td><pre>200; keys=success,message,token,user; body={&quot;success&quot;:true,&quot;message&quot;:&quot;登录成功&quot;,&quot;token&quot;:&quot;1bf1885b291326cca10e9f99df672c994a37c1da0c8dc5f6a4c73e2d47c28d44&quot;,&quot;user&quot;:{&quot;id&quot;:&quot;17795859945790.5921934210406514&quot;,&quot;username&quot;:&quot;zrh006&quot;,&quot;role</pre></td>
+      <td></td>
+    </tr>
+  
+    <tr class="pass">
+      <td>3</td>
+      <td>PASS</td>
+      <td>Settings</td>
+      <td>普通用户</td>
+      <td>读取 ai_config 设置</td>
+      <td>GET /api/settings/ai_config</td>
+      <td>200 JSON/null</td>
+      <td><pre>200; keys=gpt2,aiDrawing,ai6800BaseUrl,deepseek,minimax,minimaxRegion,minimaxGroupId; body={&quot;gpt2&quot;:{&quot;url&quot;:&quot;https://api.lk888.ai&quot;},&quot;aiDrawing&quot;:{&quot;url&quot;:&quot;https://ggapi.timiai.cc&quot;},&quot;ai6800BaseUrl&quot;:&quot;https://api.lk888.ai&quot;,&quot;deepseek&quot;:{&quot;url&quot;:&quot;https://api.deepseek.com&quot;},&quot;minimax&quot;:</pre></td>
+      <td></td>
+    </tr>
+  
+    <tr class="skip">
+      <td>4</td>
+      <td>SKIP</td>
+      <td>Settings</td>
+      <td>普通用户</td>
+      <td>写入 ai_config 成功路径</td>
+      <td>POST /api/settings/ai_config</td>
+      <td>Skipped</td>
+      <td><pre>Skipped by safety guard</pre></td>
+      <td>该接口会覆盖真实 AI 配置，自动化默认不执行。</td>
+    </tr>
+  
+    <tr class="pass">
+      <td>5</td>
+      <td>PASS</td>
+      <td>AI-Logs</td>
+      <td>普通用户</td>
+      <td>AI 日志缺少字段返回 400</td>
+      <td>POST /api/ai/logs</td>
+      <td>400</td>
+      <td><pre>400; keys=error; body={&quot;error&quot;:&quot;Missing required fields&quot;}</pre></td>
+      <td></td>
+    </tr>
+  
+    <tr class="pass">
+      <td>6</td>
+      <td>PASS</td>
+      <td>AI-Logs</td>
+      <td>普通用户</td>
+      <td>写入 AI 对话日志</td>
+      <td>POST /api/ai/logs</td>
+      <td>200 + success</td>
+      <td><pre>200; keys=success,id; body={&quot;success&quot;:true,&quot;id&quot;:115}</pre></td>
+      <td></td>
+    </tr>
+  
+    <tr class="pass">
+      <td>7</td>
+      <td>PASS</td>
+      <td>AI-Logs</td>
+      <td>普通用户</td>
+      <td>读取最近 AI 对话日志</td>
+      <td>GET /api/ai/logs?limit=10</td>
+      <td>200 + array</td>
+      <td><pre>200; keys=0,1,2,3,4,5,6,7; body=[{&quot;id&quot;:115,&quot;username&quot;:&quot;zrh006&quot;,&quot;model&quot;:&quot;api-test-model&quot;,&quot;prompt&quot;:&quot;__ai_api_test_1781288781394_prompt__&quot;,&quot;response&quot;:&quot;__ai_api_test_1781288781394_response__&quot;,&quot;timestamp&quot;:178128878151; foundSynthetic=true</pre></td>
+      <td></td>
+    </tr>
+  
+    <tr class="pass">
+      <td>8</td>
+      <td>PASS</td>
+      <td>AI-Logs</td>
+      <td>普通用户</td>
+      <td>按时间范围读取 AI 日志</td>
+      <td>GET /api/ai/logs?startDate&amp;endDate</td>
+      <td>200 + array</td>
+      <td><pre>200; keys=0,1,2; body=[{&quot;id&quot;:115,&quot;username&quot;:&quot;zrh006&quot;,&quot;model&quot;:&quot;api-test-model&quot;,&quot;prompt&quot;:&quot;__ai_api_test_1781288781394_prompt__&quot;,&quot;response&quot;:&quot;__ai_api_test_1781288781394_response__&quot;,&quot;timestamp&quot;:178128878151</pre></td>
+      <td></td>
+    </tr>
+  
+    <tr class="pass">
+      <td>9</td>
+      <td>PASS</td>
+      <td>Auth</td>
+      <td>管理员</td>
+      <td>账号登录并返回 token</td>
+      <td>POST /api/login</td>
+      <td>200 + token</td>
+      <td><pre>200; keys=success,message,token,user; body={&quot;success&quot;:true,&quot;message&quot;:&quot;登录成功&quot;,&quot;token&quot;:&quot;09dbcbb2b937d48e48567a2e27d032d17a6c2273d812403f26f8503b4e18900a&quot;,&quot;user&quot;:{&quot;id&quot;:&quot;17769066416370.3222374753946976&quot;,&quot;username&quot;:&quot;zrh&quot;,&quot;role&quot;:&quot;</pre></td>
+      <td></td>
+    </tr>
+  
+    <tr class="pass">
+      <td>10</td>
+      <td>PASS</td>
+      <td>Settings</td>
+      <td>管理员</td>
+      <td>读取 ai_config 设置</td>
+      <td>GET /api/settings/ai_config</td>
+      <td>200 JSON/null</td>
+      <td><pre>200; keys=deepseek,minimax,aiDrawing,gpt2,selectedModel,cardTypes,cardCategories,relations; body={&quot;deepseek&quot;:{&quot;key&quot;:&quot;sk-35b0919a8efe45aa8a8fe729e3d78f9b&quot;,&quot;url&quot;:&quot;https://api.deepseek.com&quot;,&quot;model&quot;:&quot;deepseek-chat&quot;},&quot;minimax&quot;:{&quot;key&quot;:&quot;sk-cp-1iEZ6R4LseQXyZBJuHUal1NTuLRS5VkJxy1wH59w0</pre></td>
+      <td></td>
+    </tr>
+  
+    <tr class="skip">
+      <td>11</td>
+      <td>SKIP</td>
+      <td>Settings</td>
+      <td>管理员</td>
+      <td>写入 ai_config 成功路径</td>
+      <td>POST /api/settings/ai_config</td>
+      <td>Skipped</td>
+      <td><pre>Skipped by safety guard</pre></td>
+      <td>该接口会覆盖真实 AI 配置，自动化默认不执行。</td>
+    </tr>
+  
+    <tr class="pass">
+      <td>12</td>
+      <td>PASS</td>
+      <td>AI-Logs</td>
+      <td>管理员</td>
+      <td>AI 日志缺少字段返回 400</td>
+      <td>POST /api/ai/logs</td>
+      <td>400</td>
+      <td><pre>400; keys=error; body={&quot;error&quot;:&quot;Missing required fields&quot;}</pre></td>
+      <td></td>
+    </tr>
+  
+    <tr class="pass">
+      <td>13</td>
+      <td>PASS</td>
+      <td>AI-Logs</td>
+      <td>管理员</td>
+      <td>写入 AI 对话日志</td>
+      <td>POST /api/ai/logs</td>
+      <td>200 + success</td>
+      <td><pre>200; keys=success,id; body={&quot;success&quot;:true,&quot;id&quot;:116}</pre></td>
+      <td></td>
+    </tr>
+  
+    <tr class="pass">
+      <td>14</td>
+      <td>PASS</td>
+      <td>AI-Logs</td>
+      <td>管理员</td>
+      <td>读取最近 AI 对话日志</td>
+      <td>GET /api/ai/logs?limit=10</td>
+      <td>200 + array</td>
+      <td><pre>200; keys=0,1,2,3,4,5,6,7; body=[{&quot;id&quot;:116,&quot;username&quot;:&quot;zrh&quot;,&quot;model&quot;:&quot;api-test-model&quot;,&quot;prompt&quot;:&quot;__ai_api_test_1781288781394_prompt__&quot;,&quot;response&quot;:&quot;__ai_api_test_1781288781394_response__&quot;,&quot;timestamp&quot;:1781288781613},; foundSynthetic=true</pre></td>
+      <td></td>
+    </tr>
+  
+    <tr class="pass">
+      <td>15</td>
+      <td>PASS</td>
+      <td>AI-Logs</td>
+      <td>管理员</td>
+      <td>按时间范围读取 AI 日志</td>
+      <td>GET /api/ai/logs?startDate&amp;endDate</td>
+      <td>200 + array</td>
+      <td><pre>200; keys=0,1,2,3; body=[{&quot;id&quot;:116,&quot;username&quot;:&quot;zrh&quot;,&quot;model&quot;:&quot;api-test-model&quot;,&quot;prompt&quot;:&quot;__ai_api_test_1781288781394_prompt__&quot;,&quot;response&quot;:&quot;__ai_api_test_1781288781394_response__&quot;,&quot;timestamp&quot;:1781288781613},</pre></td>
+      <td></td>
+    </tr>
+  
+    <tr class="pass">
+      <td>16</td>
+      <td>PASS</td>
+      <td>Blog-Import</td>
+      <td>管理员</td>
+      <td>博客导入非法入参返回 400</td>
+      <td>POST /api/blogs/item</td>
+      <td>400</td>
+      <td><pre>400; keys=none; body=&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;title&gt;Error&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;pre&gt;SyntaxError: Unexpected token &amp;#39;n&amp;#39;, &amp;quot;null&amp;quot; is not valid JSO</pre></td>
+      <td></td>
+    </tr>
+  
+    <tr class="pass">
+      <td>17</td>
+      <td>PASS</td>
+      <td>Blog-Import</td>
+      <td>管理员</td>
+      <td>保存临时博客</td>
+      <td>POST /api/blogs/item</td>
+      <td>200 + success</td>
+      <td><pre>200; keys=success,message,item,revision; body={&quot;success&quot;:true,&quot;message&quot;:&quot;Blog saved successfully.&quot;,&quot;item&quot;:{&quot;id&quot;:&quot;__ai_api_test_1781288781394_blog__&quot;,&quot;title&quot;:&quot;AI API Test ai_api_test_1781288781394&quot;,&quot;tags&quot;:[&quot;ai-api-test&quot;],&quot;imgs&quot;</pre></td>
+      <td></td>
+    </tr>
+  
+    <tr class="pass">
+      <td>18</td>
+      <td>PASS</td>
+      <td>Cleanup</td>
+      <td>管理员</td>
+      <td>清理临时博客</td>
+      <td>POST/DELETE /api/recycle-bin/blogs/__ai_api_test_1781288781394_blog__</td>
+      <td>cleanup attempted</td>
+      <td><pre>cleanup attempted</pre></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+</div></body></html>

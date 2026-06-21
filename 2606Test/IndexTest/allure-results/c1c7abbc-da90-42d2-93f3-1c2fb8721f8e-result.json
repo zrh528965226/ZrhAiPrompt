@@ -1,0 +1,70 @@
+{
+  "uuid": "c1c7abbc-da90-42d2-93f3-1c2fb8721f8e",
+  "historyId": "dc84e7c9a29c0d36e402332a3973c8f7",
+  "testCaseId": "878067b5aacd9235b55e6b2c2ca5b373",
+  "name": "zrh_footer_config 设置恢复",
+  "fullName": "Index.Cleanup.admin.zrh_footer_config 设置恢复",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=success; body={\"success\":true}",
+    "trace": "Target: POST /api/settings/zrh_footer_config\nExpected: 200 restore original value\nActual: 200; keys=success; body={\"success\":true}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Cleanup"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/settings/zrh_footer_config"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "c1c7abbc-da90-42d2-93f3-1c2fb8721f8e-details",
+      "source": "c1c7abbc-da90-42d2-93f3-1c2fb8721f8e-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276507787,
+  "stop": 1781276507787
+}

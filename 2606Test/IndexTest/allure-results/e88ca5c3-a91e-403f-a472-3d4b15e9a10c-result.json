@@ -1,0 +1,70 @@
+{
+  "uuid": "e88ca5c3-a91e-403f-a472-3d4b15e9a10c",
+  "historyId": "30d3dba8a84bf414003f03e10519de84",
+  "testCaseId": "9db8320343095363b072235106d20610",
+  "name": "详情接口返回完整卡片",
+  "fullName": "Index.API-Read.user.详情接口返回完整卡片",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; index=1292; title=海报牛肉串",
+    "trace": "Target: GET /api/prompt/1292\nExpected: 200 + same index\nActual: 200; index=1292; title=海报牛肉串"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Read"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompt/1292"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "e88ca5c3-a91e-403f-a472-3d4b15e9a10c-details",
+      "source": "e88ca5c3-a91e-403f-a472-3d4b15e9a10c-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487745,
+  "stop": 1781276487745
+}

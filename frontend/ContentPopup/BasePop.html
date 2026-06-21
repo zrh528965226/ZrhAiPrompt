@@ -1,0 +1,275 @@
+<div class="news-editor-shell">
+  <div class="news-editor-topbar">
+    <div class="news-editor-topbar-actions">
+      <div class="news-editor-topbar-primary">
+        <button id="toggleEditorHeadBtn" type="button" class="editor-ghost-btn" onclick="toggleEditorHeadCompact()">展开</button>
+        <button id="toggleEditorFocusBtn" type="button" class="editor-ghost-btn" onclick="toggleEditorFocusMode()">专注</button>
+        <button type="button" class="editor-ghost-btn" onclick="openEditorHistoryModal()">历史</button>
+        <div class="editor-view-switch" role="tablist" aria-label="编辑器视图">
+          <button id="editorViewEditBtn" type="button" class="editor-view-btn is-active" data-view-mode="edit" onclick="setEditorViewMode('edit')">编辑</button>
+          <button id="editorViewPreviewBtn" type="button" class="editor-view-btn" data-view-mode="preview" onclick="setEditorViewMode('preview')">预览</button>
+          <button id="editorViewSplitBtn" type="button" class="editor-view-btn" data-view-mode="split" onclick="setEditorViewMode('split')">分栏</button>
+        </div>
+        <details class="news-toolbar-more editor-import-export-menu">
+          <summary class="editor-ghost-btn">导入导出</summary>
+          <div class="news-toolbar-more-panel editor-mini-panel">
+            <input id="editorImportFileInput" type="file" accept=".md,.markdown,.txt,.html,.htm,.json,application/json,text/markdown,text/plain,text/html" style="display:none" onchange="handleEditorImportFile(this)">
+            <button class="rt-btn" type="button" onclick="triggerEditorImport()">导入文件</button>
+            <button class="rt-btn" type="button" onclick="exportEditorContent('markdown')">导出 Markdown</button>
+            <button class="rt-btn" type="button" onclick="exportEditorContent('html')">导出 HTML</button>
+            <button class="rt-btn" type="button" onclick="exportEditorContent('json')">导出 JSON</button>
+          </div>
+        </details>
+        <details class="news-toolbar-more">
+          <summary class="editor-ghost-btn">更多</summary>
+          <div class="news-toolbar-more-panel">
+            <div class="news-toolbar-group">
+              <button class="rt-btn" type="button" data-editor-heading="2" onclick="applyEditorHeading(2)" title="二级标题 Ctrl+2">H2</button>
+              <button class="rt-btn" type="button" data-editor-heading="3" onclick="applyEditorHeading(3)" title="三级标题 Ctrl+3">H3</button>
+              <button class="rt-btn" type="button" data-editor-heading="4" onclick="applyEditorHeading(4)" title="四级标题 Ctrl+4">H4</button>
+              <button class="rt-btn" type="button" data-editor-heading="5" onclick="applyEditorHeading(5)" title="五级标题 Ctrl+5">H5</button>
+              <button class="rt-btn" type="button" onclick="insertEditorCallout()" title="提示框">提示</button>
+            </div>
+            <div class="news-toolbar-group">
+              <button class="rt-btn" type="button" data-editor-command="italic" onclick="applyEditorCommand('italic')" title="斜体" style="font-style:italic;">斜体</button>
+              <button class="rt-btn" type="button" data-editor-command="underline" onclick="applyEditorCommand('underline')" title="下划线" style="text-decoration:underline;">下划线</button>
+              <button class="rt-btn" type="button" data-editor-command="strikeThrough" onclick="applyEditorCommand('strikeThrough')" title="删除线" style="text-decoration:line-through;">删除线</button>
+            </div>
+            <div class="news-toolbar-group">
+              <button class="rt-btn" type="button" data-editor-command="insertOrderedList" onclick="applyEditorCommand('insertOrderedList')" title="有序列表">编号</button>
+              <button class="rt-btn" type="button" data-editor-checklist="true" onclick="insertEditorChecklist()" title="待办清单">待办</button>
+            </div>
+            <div class="news-toolbar-group">
+              <button class="rt-btn" type="button" onclick="applyEditorCommand('redo')" title="重做">重做</button>
+            </div>
+            <div class="news-toolbar-group">
+              <button class="rt-btn" type="button" data-editor-align="center" onclick="applyEditorCommand('justifyCenter')" title="居中">居中</button>
+              <button class="rt-btn" type="button" data-editor-align="right" onclick="applyEditorCommand('justifyRight')" title="右对齐">右对齐</button>
+              <button class="rt-btn" type="button" onclick="applyEditorCommand('removeFormat')" title="清除格式">清除</button>
+            </div>
+          </div>
+        </details>
+        <div class="news-toolbar news-toolbar-quick">
+          <div class="news-toolbar-group">
+            <button class="rt-btn" type="button" data-editor-heading="1" onclick="applyEditorHeading(1)" title="一级标题 Ctrl+1">H1</button>
+            <button class="rt-btn" type="button" data-editor-command="bold" onclick="applyEditorCommand('bold')" title="加粗" style="font-weight:bold;">加粗</button>
+            <button class="rt-btn" type="button" data-editor-command="insertUnorderedList" onclick="applyEditorCommand('insertUnorderedList')" title="无序列表">列表</button>
+            <button class="rt-btn" type="button" onclick="insertEditorLink()" title="插入链接">链接</button>
+            <button class="rt-btn" type="button" data-editor-command="formatBlock" onclick="applyEditorCommand('formatBlock','blockquote')" title="引用">引用</button>
+            <button class="rt-btn" type="button" onclick="insertEditorDivider()" title="分隔线">分隔</button>
+            <button class="rt-btn" type="button" onclick="insertEditorCodeBlock()" title="代码块">代码</button>
+            <button class="rt-btn" type="button" onclick="insertEditorTable()" title="表格">表格</button>
+            <button class="rt-btn" type="button" onclick="applyEditorCommand('undo')" title="撤销">撤销</button>
+            <button class="rt-btn" type="button" data-editor-align="left" onclick="applyEditorCommand('justifyLeft')" title="左对齐">左对齐</button>
+            <label class="news-color-tool" title="字体颜色">
+              <input type="color" onchange="applyEditorCommand('foreColor', this.value)">字色
+            </label>
+            <label class="news-color-tool" title="背景颜色">
+              <input type="color" value="#ffffff" onchange="applyEditorCommand('hiliteColor', this.value)">底色
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="news-editor-topbar-secondary">
+        <div id="editorSaveState" class="news-save-state" data-state="saved">已保存</div>
+        <button class="copy-btn news-copy-btn" onclick="copyNoteContent()">复制</button>
+        <button class="save-btn" onclick="saveNote()">保存</button>
+        <button class="del-btn news-topbar-danger-btn" onclick="deleteNote()">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="news-editor-layout">
+    <aside class="news-editor-outline">
+      <div class="news-editor-side-card news-editor-outline-card">
+        <div class="news-editor-side-head">
+          <div class="news-editor-label">目录</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button id="toggleEditorOutlineBtn" class="news-side-link" type="button" onclick="toggleEditorOutlineCollapse()">折叠子级</button>
+            <button class="news-side-link" type="button" onclick="refreshEditorOutline(true)">刷新</button>
+          </div>
+        </div>
+        <div id="editorOutlineList" class="news-outline-list">
+          <div class="news-cover-hint">正文里插入 `H1 - H5` 后，这里会自动生成目录。</div>
+        </div>
+      </div>
+    </aside>
+    <div class="news-editor-workbench">
+      <div class="news-editor-main news-editor-main-compact">
+        <input class="ef ef-title" id="edTitle" value="{{title}}" placeholder="输入标题">
+        <textarea class="ef news-summary-input" id="edSummary" placeholder="用 1 句话概括这条资讯">{{summary}}</textarea>
+      </div>
+
+      <div class="news-editor-stage">
+        <div class="news-editor-canvas">
+          <div class="ef ef-content news-editor-content" id="edContent" contenteditable="true">{{content}}</div>
+        </div>
+        <div id="editorPreviewPane" class="news-editor-preview-pane">
+          <div class="news-editor-preview-head">
+            <div class="news-editor-label">实时预览</div>
+            <div class="news-cover-hint">用于查看发布后的排版效果，不会直接修改正文。</div>
+          </div>
+          <div id="editorPreviewContent" class="ef ef-content news-editor-content news-editor-preview-content"></div>
+        </div>
+        <div id="editorSlashMenu" class="editor-slash-menu" aria-hidden="true"></div>
+        <div id="editorSelectionToolbar" class="editor-floating-toolbar" aria-hidden="true">
+          <button type="button" class="editor-float-btn" onclick="applyEditorCommand('bold')">加粗</button>
+          <button type="button" class="editor-float-btn" onclick="applyEditorCommand('italic')">斜体</button>
+          <button type="button" class="editor-float-btn" onclick="applyEditorCommand('underline')">下划线</button>
+          <button type="button" class="editor-float-btn preset-note" onclick="applyEditorInlinePreset('note')">浅黄提示</button>
+          <button type="button" class="editor-float-btn preset-info" onclick="applyEditorInlinePreset('info')">浅蓝强调</button>
+          <button type="button" class="editor-float-btn preset-danger" onclick="applyEditorInlinePreset('danger')">浅红警示</button>
+          <button type="button" class="editor-float-btn" onclick="clearEditorInlinePreset()">去高亮</button>
+          <button type="button" class="editor-float-btn" onclick="insertEditorLink()">链接</button>
+          <button type="button" class="editor-float-btn" onclick="applyEditorCommand('removeFormat')">清除</button>
+        </div>
+        <div id="editorLinkPanel" class="editor-link-panel" aria-hidden="true">
+          <div class="editor-link-panel-head">编辑链接</div>
+          <input id="editorLinkTextInput" class="editor-link-input" placeholder="链接文字">
+          <input id="editorLinkUrlInput" class="editor-link-input" placeholder="https://example.com">
+          <label class="editor-link-check">
+            <input id="editorLinkNewTabInput" type="checkbox">
+            <span>新窗口打开</span>
+          </label>
+          <div class="editor-link-actions">
+            <button type="button" class="editor-float-btn" onclick="submitEditorLinkPanel()">应用</button>
+            <button type="button" class="editor-float-btn" onclick="removeEditorLinkFromPanel()">取消链接</button>
+            <button type="button" class="editor-float-btn danger" onclick="closeEditorLinkPanel()">关闭</button>
+          </div>
+        </div>
+        <div id="editorImageToolbar" class="editor-floating-toolbar editor-image-toolbar" aria-hidden="true">
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorImageAsCover()">设封面</button>
+          <button type="button" class="editor-float-btn" onclick="editSelectedEditorImageCaption()">说明</button>
+          <button type="button" class="editor-float-btn" onclick="editSelectedEditorImageAlt()">Alt</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorImageMode('inline')">小图</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorImageMode('center')">居中</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorImageMode('wide')">宽图</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorImageRatio('square')">1:1</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorImageRatio('landscape')">16:9</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorImageRatio('portrait')">2:3</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorImageRatio('original')">原图</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorGalleryLayout('grid')">宫格</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorGalleryLayout('slider')">横滑</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorGalleryLayout('compare')">对比</button>
+          <button type="button" class="editor-float-btn" onclick="previewSelectedEditorImage()">预览</button>
+          <button type="button" class="editor-float-btn danger" onclick="removeSelectedEditorImage()">删除</button>
+        </div>
+        <div id="editorCodeToolbar" class="editor-floating-toolbar editor-block-toolbar" aria-hidden="true">
+          <button id="copyEditorCodeBtn" type="button" class="editor-float-btn" onclick="copySelectedEditorCodeBlock()">复制代码</button>
+          <button id="setEditorCodeLanguageBtn" type="button" class="editor-float-btn" onclick="setSelectedEditorCodeLanguage()">语言</button>
+          <button id="toggleEditorCodeWrapBtn" type="button" class="editor-float-btn" onclick="toggleSelectedEditorCodeWrap()">自动换行</button>
+        </div>
+        <div id="editorTableToolbar" class="editor-floating-toolbar editor-block-toolbar editor-table-toolbar" aria-hidden="true">
+          <button type="button" class="editor-float-btn" onclick="insertEditorTableRow('above')">上插行</button>
+          <button type="button" class="editor-float-btn" onclick="insertEditorTableRow('below')">下插行</button>
+          <button type="button" class="editor-float-btn" onclick="insertEditorTableColumn('left')">左插列</button>
+          <button type="button" class="editor-float-btn" onclick="insertEditorTableColumn('right')">右插列</button>
+          <button type="button" class="editor-float-btn" onclick="toggleEditorTableHeaderRow()">表头</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorTableAlign('left')">左对齐</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorTableAlign('center')">居中</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorTableAlign('right')">右对齐</button>
+          <button type="button" class="editor-float-btn danger" onclick="deleteEditorTableRow()">删行</button>
+          <button type="button" class="editor-float-btn danger" onclick="deleteEditorTableColumn()">删列</button>
+        </div>
+        <div id="editorCalloutToolbar" class="editor-floating-toolbar editor-block-toolbar" aria-hidden="true">
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorCalloutType('info')">信息</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorCalloutType('note')">提示</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorCalloutType('success')">成功</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorCalloutType('warning')">警告</button>
+          <button type="button" class="editor-float-btn" onclick="setSelectedEditorCalloutType('danger')">错误</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="news-editor-side">
+      <div class="news-editor-side-card news-editor-stats">
+        <div class="news-editor-label">统计</div>
+        <div class="news-editor-progress-card">
+          <div class="news-editor-progress-head">
+            <strong id="editorReadProgressValue">0%</strong>
+            <span id="editorReadProgressSection">开始阅读</span>
+          </div>
+          <div class="news-editor-progress-track">
+            <span id="editorReadProgressBar" class="news-editor-progress-bar"></span>
+          </div>
+        </div>
+        <div class="news-stat-grid">
+          <div><strong id="editorWordCount">0</strong><span>字数</span></div>
+          <div><strong id="editorParagraphCount">0</strong><span>段落</span></div>
+          <div><strong id="editorImageCount">0</strong><span>图片</span></div>
+          <div><strong id="editorTagCount">0</strong><span>标签</span></div>
+          <div><strong id="editorReadTime">1 分钟</strong><span>阅读时长</span></div>
+          <div><strong id="editorTitleCount">0</strong><span>标题字数</span></div>
+          <div><strong id="editorSummaryCount">0</strong><span>摘要字数</span></div>
+          <div><strong id="editorLongParagraphCount">0</strong><span>长段提醒</span></div>
+        </div>
+        <button id="editorCopyPreviewBtn" type="button" class="rt-btn" style="width: 100%; margin-top: 16px; padding: 8px; justify-content: center; display: none;" onclick="copyEditorPreviewContent()">复制内容</button>
+      </div>
+      <div class="news-editor-side-card">
+        <div class="news-editor-side-head">
+          <div class="news-editor-label">角标</div>
+          <button class="news-side-link" type="button" onclick="openBadgeModal()">管理</button>
+        </div>
+        <div id="badgeCheckboxes" class="news-badge-checks">
+          {{badges}}
+        </div>
+      </div>
+      <div class="news-editor-side-card news-editor-assets">
+        <div class="news-editor-side-head">
+          <div class="news-editor-label">封面与素材</div>
+          <label class="news-upload-btn news-upload-btn-compact">
+            <span>上传</span>
+            <input type="file" accept="image/*" multiple style="display:none" onchange="importImgFiles(this)">
+          </label>
+        </div>
+        <div class="news-cover-hint">第一张图片会优先作为封面。</div>
+        <div id="thumbContainer" class="news-cover-strip news-cover-strip-side">{{thumbs}}</div>
+        <details class="news-advanced news-advanced-side">
+          <summary>图片路径</summary>
+          <div class="news-advanced-body">
+            <input class="ef ef-sm" id="edImgs" value="{{imgsVal}}" oninput="refreshThumbs()" placeholder="多个用逗号分隔">
+          </div>
+        </details>
+      </div>
+      <div class="news-editor-side-card">
+        <div class="news-editor-label">标签</div>
+        <div id="editorTagChips" class="news-tag-chip-list"></div>
+        <input class="ef ef-sm news-tag-input" id="edTagInput" placeholder="输入标签后回车添加">
+        <input type="hidden" id="edTags" value="{{tags}}">
+      </div>
+      <div class="news-editor-side-card">
+        <div class="news-editor-side-head">
+          <div class="news-editor-label">发布前检查</div>
+          <div id="editorValidationBadge" class="editor-validation-badge" data-state="ok">通过</div>
+        </div>
+        <div id="editorValidationList" class="editor-validation-list">
+          <div class="editor-validation-empty">当前内容通过基础检查</div>
+        </div>
+      </div>
+      <div class="news-editor-side-card">
+        <div class="news-editor-side-head">
+          <div class="news-editor-label">AI 辅助写作</div>
+          <div id="editorAiStatus" class="editor-ai-status" data-state="idle">待命</div>
+        </div>
+        <textarea id="editorAiPrompt" class="ef" rows="3" placeholder="补充要求，例如：更像发布公告、语气克制、保留产品名"></textarea>
+        <div class="editor-ai-actions">
+          <button type="button" class="rt-btn" onclick="requestEditorAiAssistance('title')">标题</button>
+          <button type="button" class="rt-btn" onclick="requestEditorAiAssistance('summary')">摘要</button>
+          <button type="button" class="rt-btn" onclick="requestEditorAiAssistance('continue')">续写</button>
+          <button type="button" class="rt-btn" onclick="requestEditorAiAssistance('polish')">润色</button>
+        </div>
+        <div id="editorAiResult" class="editor-ai-result">AI 结果会显示在这里，可按需写回标题、摘要或正文。</div>
+        <div class="editor-ai-apply">
+          <button type="button" class="editor-float-btn" onclick="applyEditorAiResult('title')">写入标题</button>
+          <button type="button" class="editor-float-btn" onclick="applyEditorAiResult('summary')">写入摘要</button>
+          <button type="button" class="editor-float-btn" onclick="applyEditorAiResult('content-append')">追加正文</button>
+        </div>
+      </div>
+      <div class="news-editor-side-card news-editor-meta">
+        <div class="news-editor-label">信息</div>
+        {{meta}}
+      </div>
+    </div>
+  </div>
+</div>
+<script src="utils.js"></script>

@@ -1,0 +1,10 @@
+{
+  "suite": "API-Recycle",
+  "account": "管理员",
+  "role": "admin",
+  "target": "GET /api/recycle-bin/prompts",
+  "expected": "200 + contains synthetic prompt",
+  "actual": "200; inBin=true",
+  "message": "",
+  "data": null
+}

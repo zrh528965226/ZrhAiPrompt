@@ -1,0 +1,10 @@
+{
+  "suite": "API-Settings",
+  "account": "管理员",
+  "role": "admin",
+  "target": "GET /api/settings/global_visible_pages",
+  "expected": "200 JSON",
+  "actual": "200; keys=0,1,2,3,4,5,6,7; body=[\"index.html\",\"IndexView.html\",\"timeline.html\",\"ZmtView.html\",\"blog.html\",\"News.html\",\"ContentPopup/BasePop.html\",\"ContentPopup/Compare.html\",\"ContentPopup/Head",
+  "message": "",
+  "data": null
+}

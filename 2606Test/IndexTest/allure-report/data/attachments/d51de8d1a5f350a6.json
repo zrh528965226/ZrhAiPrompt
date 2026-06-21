@@ -1,0 +1,10 @@
+{
+  "suite": "API-Recycle",
+  "account": "管理员",
+  "role": "admin",
+  "target": "POST /api/recycle-bin/prompts/900539746/restore",
+  "expected": "200 and detail readable",
+  "actual": "restore=200; detail=200",
+  "message": "",
+  "data": null
+}

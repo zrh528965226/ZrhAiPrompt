@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZrhAiPrompts - ImgCopy</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="imgcopy/imgcopy.css?v=20260615i">
+<!-- 外部解析库 -->
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+<!-- History Modal -->
+<div class="mo" id="moHistory" onclick="if(event.target===this) closeHistoryModal()">
+  <div class="md-box ultra-wide" style="max-width: 90%; width: 1400px; padding: 24px;">
+    <button class="md-close" onclick="closeHistoryModal()">×</button>
+    <div class="history-modal-layout">
+      <div class="history-modal-head">
+        <div class="history-modal-copy">
+          <h2 style="margin: 0;">生成记录</h2>
+        </div>
+        <div class="history-head-right">
+          <div class="history-head-tools">
+            <input id="historySearchInput" class="ef history-search-input" type="search" placeholder="&#x641C;&#x7D22;&#x6A21;&#x578B;&#x3001;&#x53E3;&#x4EE4;&#x3001;&#x6587;&#x6848;&#x3001;&#x5C3A;&#x5BF8;" oninput="setHistorySearch(this.value)">
+            <button id="repairHistoryCopyBtn" class="btn-secondary history-tool-btn is-warm" onclick="repairAllHistoryCopywriting()">&#x626B;&#x63CF;&#x6587;&#x6848;</button>
+            <button class="btn-secondary history-tool-btn is-danger" onclick="clearHistory()">&#x6E05;&#x7A7A;&#x8BB0;&#x5F55;</button>
+          </div>
+          <div class="history-summary">
+            <span class="history-summary-chip">&#x603B;&#x8BB0;&#x5F55; <strong id="historyTotalCount">0</strong></span>
+            <span class="history-summary-chip">&#x5DF2;&#x751F;&#x6210; <strong id="historyDoneCount">0</strong></span>
+            <span class="history-summary-chip">&#x8FDB;&#x884C;&#x4E2D;/&#x5F85;&#x8865; <strong id="historyPendingCount">0</strong></span>
+            <span class="history-summary-chip">&#x4F7F;&#x7528;&#x6A21;&#x578B; <strong id="historyModelCount">0</strong></span>
+          </div>
+        </div>
+      </div>
+      <div class="history-filter-bar" id="historyFilterBar">
+        <button class="history-filter-btn active" type="button" data-filter="all" onclick="setHistoryFilter('all')">全部 <strong>0</strong></button>
+        <button class="history-filter-btn" type="button" data-filter="done" onclick="setHistoryFilter('done')">已生成 <strong>0</strong></button>
+        <button class="history-filter-btn" type="button" data-filter="pending" onclick="setHistoryFilter('pending')">待继续 <strong>0</strong></button>
+        <button class="history-filter-btn" type="button" data-filter="failed" onclick="setHistoryFilter('failed')">失败 <strong>0</strong></button>
+        <button class="history-filter-btn" type="button" data-filter="hasCopy" onclick="setHistoryFilter('hasCopy')">有文案 <strong>0</strong></button>
+        <button class="history-filter-btn" type="button" data-filter="missingCopy" onclick="setHistoryFilter('missingCopy')">缺文案 <strong>0</strong></button>
+        <button class="history-filter-btn" type="button" data-filter="hasResult" onclick="setHistoryFilter('hasResult')">有结果图 <strong>0</strong></button>
+        <button class="history-filter-btn" type="button" data-filter="noResult" onclick="setHistoryFilter('noResult')">无结果图 <strong>0</strong></button>
+      </div>
+      <div id="historyTableBody" class="history-feed"></div>
+      <div class="history-pagination">
+          <span class="history-page-size-inline">
+              <label class="history-control-label">&#x6BCF;&#x9875;&#x663E;&#x793A;</label>
+              <select id="historyPageSize" class="ef" style="padding: 4px 8px; font-size: 13px; width: auto;" onchange="changeHistoryPageSize(this.value)">
+                  <option value="10">10</option>
+                  <option value="20" selected>20</option>
+                  <option value="30">30</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+              </select>
+          </span>
+          <button class="btn-secondary" id="historyBtnPrev" onclick="changeHistoryPage(-1)">上一页</button>
+          <span id="historyRangeText" class="history-range-text">0-0 / 0</span>
+          <span style="font-size: 13px; color: var(--t2);">
+              第 <select id="historyPageSelect" class="ef" style="padding: 2px 4px; font-size: 13px; width: auto;" onchange="jumpToHistoryPage(this.value)"></select>
+              / <span id="historyTotalPages">1</span> 页
+          </span>
+          <button class="btn-secondary" id="historyBtnNext" onclick="changeHistoryPage(1)">下一页</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- History Detail Modal -->
+<div class="mo" id="moHistoryDetail" style="z-index: 4000;" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="md-box" style="max-width: 92vw; width: min(1200px, 92vw); height: 94vh; padding: 20px;">
+    <button id="hdReuseDrawBtn" class="btn-secondary" type="button" style="position:absolute; top:16px; right:180px; z-index:10; border-color: var(--or); color: var(--or); font-weight: 600;" onclick="reuseHistoryDetailForDraw()">载入口令重新生图</button>
+    <button id="hdPushHomeBtn" class="btn-secondary" type="button" style="position:absolute; top:16px; right:64px; z-index:10; border-color: var(--or); color: var(--or); font-weight: 600;" onclick="pushHistoryRecordToHome()">推送到首页</button>
+    <button class="md-close" onclick="document.getElementById('moHistoryDetail').classList.remove('open')">×</button>
+    <h2 style="margin-bottom: 20px;">记录详情</h2>
+    
+    <div style="display: flex; gap: 16px; margin-bottom: 16px; flex-shrink: 0;">
+        <img id="hdSourceImg" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 1px solid var(--bd);">
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; font-size: 14px;">
+            <div><span style="color: var(--t3);">时间：</span><span id="hdTime" style="color: var(--t1);"></span></div>
+            <div><span style="color: var(--t3);">解析模型：</span><span id="hdAnalyzeModel" style="color: var(--or); font-weight: bold;"></span></div>
+            <div><span style="color: var(--t3);">生图模型：</span><span id="hdDrawModel" style="color: var(--t2); font-weight: bold;"></span></div>
+        </div>
+    </div>
+    
+    <div style="margin-bottom: 16px; flex-shrink: 0;">
+        <div style="font-size: 12px; color: var(--t3); margin-bottom: 4px;">解析问题 (Prompt)</div>
+        <div id="hdAnalyzePrompt" class="ef" style="background: var(--tg); color: var(--t2); white-space: pre-wrap; word-wrap: break-word; max-height: 100px; overflow-y: auto;"></div>
+    </div>
+    
+    <div style="margin-bottom: 14px; display: flex; gap: 16px; height: 290px; flex-shrink: 0; align-items: stretch;">
+        <div style="flex: 1 1 0; display: flex; flex-direction: column; min-width: 0; min-height: 0;">
+            <div style="font-size: 12px; color: var(--t3); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+                <span>解析解答 (Result)</span>
+                <button class="btn-secondary" style="padding: 2px 6px; font-size: 10px;" onclick="navigator.clipboard.writeText(document.getElementById('hdAnalyzeResult').innerText).then(()=>showToast('已复制内容')); ">复制</button>
+            </div>
+            <div id="hdAnalyzeResult" class="ef" style="background: var(--tg); color: var(--t1); white-space: pre-wrap; word-wrap: break-word; flex: 1; overflow-y: auto; min-height: 0;"></div>
+        </div>
+        <div style="flex: 1 1 0; display: flex; flex-direction: column; min-width: 0; min-height: 0;">
+            <div style="font-size: 12px; color: var(--t3); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+                <span>生图口令 (Prompt)</span>
+                <button class="btn-secondary" style="padding: 2px 6px; font-size: 10px;" onclick="navigator.clipboard.writeText(document.getElementById('hdDrawPrompt').innerText).then(()=>showToast('已复制内容')); ">复制</button>
+            </div>
+            <div id="hdDrawPrompt" class="ef" style="background: var(--tg); color: var(--t2); white-space: pre-wrap; word-wrap: break-word; flex: 1; overflow-y: auto; min-height: 0;"></div>
+        </div>
+        <div style="flex: 1 1 0; display: flex; flex-direction: column; min-width: 0; min-height: 0;">
+            <div style="margin-bottom: 10px; flex-shrink: 0;">
+                <div style="font-size: 12px; color: var(--t3); margin-bottom: 4px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <span>小红书标题</span>
+                    <button class="btn-secondary" type="button" style="padding: 2px 6px; font-size: 10px;" onclick="copyHistoryDetailField('hdCopyTitle')">复制</button>
+                </div>
+                <input id="hdCopyTitle" class="ef" style="width:100%; background: var(--tg); color: var(--t1);" readonly>
+            </div>
+            <div style="font-size: 12px; color: var(--t3); margin-bottom: 4px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink: 0;">
+                <span>小红书文案</span>
+                <button class="btn-secondary" type="button" style="padding: 2px 6px; font-size: 10px;" onclick="copyHistoryDetailField('hdCopywriting')">复制</button>
+            </div>
+            <textarea id="hdCopywriting" class="ef" style="width:100%; flex: 1; min-height:0; background: var(--tg); color: var(--t1); resize: none;" readonly></textarea>
+        </div>
+    </div>
+
+    <div style="margin-bottom: 12px; flex-shrink: 0;">
+        <div style="font-size: 12px; color: var(--t3); margin-bottom: 4px;">生图结果 (Result)</div>
+        <div id="hdDrawResult" class="ef" style="background: var(--tg); color: var(--t1); min-height: 180px; max-height: 300px; overflow-y: auto;"></div>
+    </div>
+    
+  </div>
+</div>
+
+<!-- Prompt Manage Modal -->
+<div class="mo" id="moPromptManage" style="z-index: 4000;" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="md-box" style="max-width: 1200px; width: 96%; height: 80vh; padding: 24px;">
+    <button class="md-close" onclick="document.getElementById('moPromptManage').classList.remove('open')">×</button>
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap;">
+            <h2 style="margin: 0;">提示词管理</h2>
+            <div id="promptTotalCountBadge" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); color: #b45309; font-size: 12px; font-weight: 600;">
+                <span>当前条数</span>
+                <span id="promptTotalCountValue">0</span>
+            </div>
+            <div id="promptLastSyncBadge" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(241,245,249,0.95); border: 1px solid rgba(226,232,240,0.95); color: #475569; font-size: 12px; font-weight: 600;">
+                <span>最后同步</span>
+                <span id="promptLastSyncValue">未记录</span>
+            </div>
+            <div id="promptSyncResultBadge" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(241,245,249,0.95); border: 1px solid rgba(226,232,240,0.95); color: #475569; font-size: 12px; font-weight: 600;">
+                <span id="promptSyncResultValue">未同步</span>
+            </div>
+        </div>
+        <div style="display: flex; gap: 8px; margin-right: 40px;">
+            <button class="btn-secondary" onclick="loadQuickPrompts(true)">刷新数据库</button>
+            <button class="btn-secondary" style="border-color: var(--or); color: var(--or); font-weight: 600;" onclick="forceSyncToDB()">同步数据库</button>
+        </div>
+    </div>
+    
+    <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-shrink: 0; align-items: stretch;">
+        <div style="flex: 3; min-width: 0;">
+            <input type="text" id="pmTitle" class="ef" style="height: 100%; min-height: 44px;" placeholder="提示词标题（如：翻译成英文）">
+        </div>
+        <div style="flex: 7; min-width: 0;">
+            <textarea id="pmContent" class="ef" style="height: 96px; resize: vertical;" placeholder="提示词内容..."></textarea>
+        </div>
+        <div style="display: flex; align-items: stretch;">
+            <button class="btn-primary" style="min-width: 110px;" onclick="saveQuickPrompt()">添加 / 更新</button>
+        </div>
+        <input type="hidden" id="pmEditingId" value="">
+    </div>
+    
+    <div id="promptSyncStatus" style="display: none;"></div>
+    <div style="font-size: 12px; color: var(--t3); margin-bottom: 8px; flex-shrink: 0;">已有提示词</div>
+    <div id="pmList" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; flex: 1; overflow-y: auto; align-content: start;">
+        <!-- Prompt items injected here -->
+    </div>
+  </div>
+</div>
+
+<script>
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+</script>
+
+<div class="hd">
+    <div class="logo" onclick="location.href='./'">ZrhAi<em>Prompts</em></div>
+    <div class="nav-area" id="commonNavArea" data-prefix="">
+        <!-- Common navigation will be injected here by nav-auth.js -->
+    </div>
+
+    
+</div>
+
+<div class="container">
+    <section class="workbench-hero">
+        <div class="hero-top">
+            <div class="hero-copy">
+                <span class="hero-kicker">Image Workspace</span>
+                <div class="hero-title">上传参考图，推进处理闭环，再推送首页</div>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat"><span>当前页图片</span><strong id="heroPageCount">0</strong></div>
+                <div class="hero-stat"><span>总图片数</span><strong id="heroTotalCount">0</strong></div>
+                <div class="hero-stat"><span>当前视图</span><strong id="heroViewMode">灵感流</strong></div>
+                <div class="hero-stat"><span>当前焦点</span><strong id="heroTaskFocus">全部图片</strong></div>
+            </div>
+        </div>
+        <div class="hero-actions">
+            <button class="btn-secondary" onclick="openHistoryModal()" style="height: 40px; font-weight: 700; border-color: var(--or); color: var(--or);">生成记录</button>
+            <div class="view-switch" id="galleryScopeSwitch">
+                <button class="view-btn active" type="button" data-scope="my" onclick="setGalleryScope('my')">我的</button>
+                <button class="view-btn" type="button" data-scope="public" onclick="setGalleryScope('public')">公共</button>
+            </div>
+            <div class="view-switch" id="galleryViewSwitch">
+                <button class="view-btn active" type="button" data-view="masonry" onclick="setGalleryView('masonry')">灵感流</button>
+                <button class="view-btn" type="button" data-view="manage" onclick="setGalleryView('manage')">管理视图</button>
+                <button class="view-btn" type="button" data-view="draw_records" onclick="setGalleryView('draw_records')">生图记录</button>
+            </div>
+            <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                选择图片上传
+            </button>
+            <input type="file" id="fileInput" multiple accept="image/*" style="display:none">
+        </div>
+        <div class="hero-taskboard" id="heroTaskboard">
+            <button class="hero-task-card" type="button" data-task="all" onclick="setGalleryFilterCategory('all')">
+                <span class="hero-task-label">全部</span>
+                <strong id="heroAllCount">0</strong>
+                <span class="hero-task-hint">展示所有图片</span>
+            </button>
+            <button class="hero-task-card" type="button" data-task="not_merged" onclick="setGalleryFilterCategory('not_merged')">
+                <span class="hero-task-label">≠被合并</span>
+                <strong id="heroNotMergedCount">0</strong>
+                <span class="hero-task-hint">隐藏已被合并原图</span>
+            </button>
+            <button class="hero-task-card" type="button" data-task="todo_analyze" onclick="setGalleryFilterCategory('todo_analyze')">
+                <span class="hero-task-label">待解析</span>
+                <strong id="heroTodoAnalyzeCount">0</strong>
+                <span class="hero-task-hint">新图片先做 AI 解析</span>
+            </button>
+            <button class="hero-task-card" type="button" data-task="processing" onclick="setGalleryFilterCategory('processing')">
+                <span class="hero-task-label">处理中</span>
+                <strong id="heroProcessingCount">0</strong>
+                <span class="hero-task-hint">已有记录，适合继续推进</span>
+            </button>
+            <button class="hero-task-card" type="button" data-task="todo_draw" onclick="setGalleryFilterCategory('todo_draw')">
+                <span class="hero-task-label">待生图</span>
+                <strong id="heroTodoDrawCount">0</strong>
+                <span class="hero-task-hint">已有文本结果，下一步做图</span>
+            </button>
+            <button class="hero-task-card" type="button" data-task="ready_push" onclick="setGalleryFilterCategory('ready_push')">
+                <span class="hero-task-label">可推首页</span>
+                <strong id="heroReadyPushCount">0</strong>
+                <span class="hero-task-hint">已有图文结果，可进入发布</span>
+            </button>
+        </div>
+        <div class="hero-priority-panel">
+            <div class="hero-priority-copy">
+                <span class="hero-priority-kicker">今日优先任务</span>
+                <div class="hero-priority-title" id="heroPriorityTitle">先检查可推首页队列</div>
+            </div>
+            <div class="hero-priority-actions">
+                <button class="hero-priority-btn" type="button" id="heroPriorityAction" onclick="runImgCopyPriorityAction()">查看优先队列</button>
+                <button class="hero-priority-link" type="button" id="heroPrioritySecondary" onclick="runImgCopySecondaryAction()">查看全部图片</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="gallery-toolbar" id="galleryToolbar">
+        <div class="gallery-toolbar-left">
+            <div class="gallery-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input id="gallerySearchInput" type="text" placeholder="搜索文案 / 用户名 / 链接 / 模型" oninput="handleGallerySearchInput(this.value)">
+                <button class="gallery-search-clear" id="gallerySearchClear" type="button" style="display:none" onclick="clearGallerySearch()">×</button>
+            </div>
+            <input id="galleryFilterSelect" type="hidden" value="all">
+            <div class="gallery-filter-multi" id="galleryFilterMulti">
+                <button class="ef gallery-select gallery-filter-trigger" id="galleryFilterTrigger" type="button" onclick="toggleGalleryFilterMenu()">全部图片</button>
+                <div class="gallery-filter-menu" id="galleryFilterMenu">
+                    <div class="gallery-filter-menu-head">
+                        <strong>筛选图片</strong>
+                        <button type="button" onclick="resetGalleryMultiFilters()">重置</button>
+                    </div>
+                    <div class="gallery-filter-section">
+                        <span>包含</span>
+                        <label><input type="checkbox" data-gallery-include="todo_analyze" onchange="handleGalleryMultiFilterChange()"> 待解析</label>
+                        <label><input type="checkbox" data-gallery-include="processing" onchange="handleGalleryMultiFilterChange()"> 处理中</label>
+                        <label><input type="checkbox" data-gallery-include="todo_draw" onchange="handleGalleryMultiFilterChange()"> 待生图</label>
+                        <label><input type="checkbox" data-gallery-include="ready_push" onchange="handleGalleryMultiFilterChange()"> 可推首页</label>
+                        <label><input type="checkbox" data-gallery-include="history" onchange="handleGalleryMultiFilterChange()"> 有生成记录</label>
+                        <label><input type="checkbox" data-gallery-include="pushed" onchange="handleGalleryMultiFilterChange()"> 已推首页</label>
+                        <label><input type="checkbox" data-gallery-include="merged" onchange="handleGalleryMultiFilterChange()"> 已被合并</label>
+                    </div>
+                    <div class="gallery-filter-section">
+                        <span>不等于</span>
+                        <label><input type="checkbox" data-gallery-exclude="todo_analyze" onchange="handleGalleryMultiFilterChange()"> ≠待解析</label>
+                        <label><input type="checkbox" data-gallery-exclude="processing" onchange="handleGalleryMultiFilterChange()"> ≠处理中</label>
+                        <label><input type="checkbox" data-gallery-exclude="todo_draw" onchange="handleGalleryMultiFilterChange()"> ≠待生图</label>
+                        <label><input type="checkbox" data-gallery-exclude="ready_push" onchange="handleGalleryMultiFilterChange()"> ≠可推首页</label>
+                        <label><input type="checkbox" data-gallery-exclude="history" onchange="handleGalleryMultiFilterChange()"> ≠有生成记录</label>
+                        <label><input type="checkbox" data-gallery-exclude="pushed" onchange="handleGalleryMultiFilterChange()"> ≠已推首页</label>
+                        <label><input type="checkbox" data-gallery-exclude="merged" onchange="handleGalleryMultiFilterChange()"> ≠被合并</label>
+                    </div>
+                </div>
+            </div>
+            <select id="gallerySortSelect" class="ef gallery-select" onchange="setGallerySort(this.value)">
+                <option value="newest">最新优先</option>
+                <option value="oldest">最早优先</option>
+            </select>
+            <span class="gallery-filter-count" id="galleryFilterCount"></span>
+        </div>
+        <div class="gallery-toolbar-right">
+            <button class="btn-secondary" id="pushAnalysisBtn" type="button" onclick="openPushAnalysisModal()">推送分析</button>
+            <button class="btn-secondary" id="selectionToggleBtn" type="button" onclick="toggleSelectionMode()">批量管理</button>
+        </div>
+    </div>
+
+    <div class="grid-container" id="gridContainer">
+        <!-- Images will be injected here -->
+    </div>
+    
+    <div id="pagination" style="display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 32px; padding-bottom: 12px; flex-wrap: wrap;">
+        <span id="paginationSummary" style="font-size: 14px; color: var(--t2);">已加载 <span id="currentPage">1</span> / <span id="totalPages">1</span> 页（共 <span id="totalCount">0</span> 张）</span>
+        <button class="btn-secondary" id="btnLoadMore" onclick="loadMoreImgCopyItems()" disabled>加载更多</button>
+    </div>
+    <div id="galleryLoadSentinel" style="height: 1px; margin-bottom: 32px;"></div>
+</div>
+
+<div id="dragOverlay">
+    <div class="drag-text">松开鼠标上传图片</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="bulk-bar" id="bulkBar">
+    <div class="bulk-bar-copy">
+        <span class="bulk-bar-count">已选 <strong id="bulkSelectedCount">0</strong> 项</span>
+        <span class="bulk-bar-hint" id="bulkBarHint">先勾选要处理的图片，再执行批量操作。</span>
+        <span class="bulk-bar-flow-status" id="bulkBarFlowStatus" style="display:none;">连续处理未启动</span>
+    </div>
+    <div class="bulk-bar-actions">
+        <button class="btn-secondary" id="bulkMergeBtn" type="button" onclick="mergeSelectedImgCopyItems()">合并</button>
+        <button class="btn-secondary bulk-primary" id="bulkPrimaryActionBtn" type="button" onclick="runBulkPrimaryAction()">开始处理</button>
+        <button class="btn-secondary" id="bulkSecondaryActionBtn" type="button" onclick="selectAllVisible()">全选当前</button>
+        <button class="btn-secondary bulk-stop-flow" id="bulkStopFlowBtn" type="button" style="display:none;" onclick="stopImgCopyTaskFlow()">停止连续处理</button>
+        <button class="btn-secondary" type="button" onclick="clearSelection()">清空</button>
+        <button class="btn-secondary" id="bulkPublishBtn" type="button" onclick="bulkSetScope('public')">发布公共</button>
+        <button class="btn-secondary" id="bulkPrivateBtn" type="button" onclick="bulkSetScope('private')">取消公开</button>
+        <button class="btn-secondary bulk-danger" id="bulkDeleteBtn" type="button" onclick="bulkDeleteSelected()">删除</button>
+        <button class="btn-secondary" type="button" onclick="toggleSelectionMode(false)">退出</button>
+    </div>
+</div>
+
+<div class="mo push-analysis-modal" id="pushAnalysisModal" onclick="if(event.target===this) closePushAnalysisModal()">
+  <div class="push-analysis-box">
+    <div class="push-analysis-head">
+      <div>
+        <strong>推送分析</strong>
+        <span>按时间倒序记录每一次首页推送结果</span>
+      </div>
+      <button class="btn-secondary" type="button" onclick="closePushAnalysisModal()">关闭</button>
+    </div>
+    <div class="push-analysis-list" id="pushAnalysisList">
+      <div class="push-analysis-empty">加载中...</div>
+    </div>
+    <div class="push-analysis-pager">
+      <button class="btn-secondary" id="pushAnalysisPrevBtn" type="button" onclick="changePushAnalysisPage(-1)">上一页</button>
+      <span id="pushAnalysisPageInfo">第 1 / 1 页，共 0 条</span>
+      <button class="btn-secondary" id="pushAnalysisNextBtn" type="button" onclick="changePushAnalysisPage(1)">下一页</button>
+    </div>
+  </div>
+</div>
+
+<div class="mo" id="homePushModal" style="z-index: 5000;" onclick="if(event.target===this) closeHomePushDialog()">
+  <div style="width: min(1600px, 98vw); height: min(960px, 94vh); background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 18px 56px rgba(15,23,42,0.35); display: flex; flex-direction: column;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 18px; border-bottom:1px solid var(--bd); background: linear-gradient(180deg, #fff, #f8fafc);">
+      <div style="display:flex; flex-direction:column; gap:2px;">
+        <strong style="font-size:15px; color:var(--t1);">首页卡片弹窗</strong>
+        <span style="font-size:12px; color:var(--t3);">图片已复制到首页目录，当前窗口内继续完成首页卡片编辑。</span>
+      </div>
+      <button id="closeHomePushModalBtn" type="button" class="btn-secondary">关闭</button>
+    </div>
+    <iframe id="homePushFrame" title="首页卡片弹窗" style="flex:1; width:100%; border:0; background:#fff;" src="about:blank"></iframe>
+  </div>
+</div>
+
+<div class="mo img-preview-modal" id="imgPreviewModal" onclick="if(event.target===this) closeImgCopyImagePreview()">
+  <div class="img-preview-box">
+    <div class="img-preview-head">
+      <div class="img-preview-head-main">
+        <strong id="imgPreviewTitle">大图预览</strong>
+        <button id="imgPreviewCopyTextBtn" type="button" class="img-preview-copy-btn" onclick="copyCurrentImgCopyPreviewText()" title="复制文案">复制</button>
+        <span id="imgPreviewCounter" class="img-preview-counter">1 / 1</span>
+      </div>
+      <div class="img-preview-toolbar">
+        <button id="imgPreviewPrevBtn" type="button" class="btn-secondary" onclick="showPrevImgCopyPreview()">上一张</button>
+        <button id="imgPreviewNextBtn" type="button" class="btn-secondary" onclick="showNextImgCopyPreview()">下一张</button>
+        <button id="imgPreviewZoomOutBtn" type="button" class="btn-secondary" onclick="zoomOutImgCopyPreview()">缩小</button>
+        <button id="imgPreviewZoomResetBtn" type="button" class="btn-secondary" onclick="resetImgCopyPreviewZoom()">重置</button>
+        <button id="imgPreviewZoomInBtn" type="button" class="btn-secondary" onclick="zoomInImgCopyPreview()">放大</button>
+        <button id="imgPreviewDownloadBtn" type="button" class="btn-secondary" onclick="downloadCurrentImgCopyPreview()">下载原图</button>
+        <button id="imgPreviewCloseBtn" type="button" class="btn-secondary" onclick="closeImgCopyImagePreview()">关闭</button>
+      </div>
+    </div>
+    <div class="img-preview-stage">
+      <img id="imgPreviewImage" class="img-preview-image" src="" alt="">
+    </div>
+  </div>
+</div>
+
+<button class="back-to-top-btn" id="imgCopyBackToTop" type="button" onclick="scrollImgCopyToTop()" aria-label="回到顶部" title="回到顶部">↑</button>
+
+<!-- Context Menu -->
+<div class="context-menu" id="contextMenu">
+  <div class="context-menu-item" id="cmPushHome" style="color: var(--or); font-weight: bold;">推送到首页</div>
+  <div style="height: 1px; background: var(--bd); margin: 4px 0;"></div>
+  <div class="context-menu-item" id="cmAiAnalyze" style="color: var(--or); font-weight: bold;">AI 解析</div>
+  <div class="context-menu-item" id="cmEdit" style="color: var(--pr);">编辑</div>
+  <div class="context-menu-item" id="cmOpenOriginal">打开原图</div>
+  <div class="context-menu-item" id="cmCopy">复制链接</div>
+  <div class="context-menu-item" id="cmTogglePublic">发布到公共</div>
+  <div class="context-menu-item" id="cmDelete" style="color: var(--red);">删除</div>
+</div>
+
+<!-- Edit Card Modal -->
+<div class="mo" id="moEditCard" onclick="if(event.target===this) closeEditModal()">
+  <div class="md-box edit-card-modal-box">
+    <button class="md-close" onclick="closeEditModal()">×</button>
+    <h2 style="margin-bottom: 20px;">编辑卡片信息</h2>
+    <div class="edit-card-form">
+      <div class="edit-card-row">
+        <div class="edit-card-field">
+          <label>用户名</label>
+          <input type="text" id="editCardUsername" class="ef" placeholder="请输入用户名">
+        </div>
+        <div class="edit-card-field">
+          <label>链接</label>
+          <input type="text" id="editCardLink" class="ef" placeholder="请输入链接">
+        </div>
+      </div>
+      <div class="edit-card-field">
+        <label>文案 1</label>
+        <textarea id="editCardText" class="ef edit-card-textarea" placeholder="请输入文案1..."></textarea>
+      </div>
+      <div class="edit-card-field">
+        <label>文案 2</label>
+        <textarea id="editCardText2" class="ef edit-card-textarea" placeholder="请输入文案2..."></textarea>
+      </div>
+      <div class="edit-card-field">
+        <label>文案 3</label>
+        <textarea id="editCardText3" class="ef edit-card-textarea" placeholder="请输入文案3..."></textarea>
+      </div>
+      <div class="edit-card-actions">
+        <button class="btn-secondary" onclick="closeEditModal()">取消</button>
+        <button class="btn-secondary" onclick="saveCardEdit()">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="shared-ai-analyze-modal.js?v=20260615a"></script>
+<script src="imgcopy/state.js"></script>
+<script src="imgcopy/ui.js"></script>
+<script src="imgcopy/api.js"></script>
+<script src="imgcopy/gallery.js"></script>
+<script src="imgcopy/history.js"></script>
+<script src="imgcopy/prompts.js"></script>
+<script src="imgcopy/home-push.js"></script>
+<script src="imgcopy/upload.js"></script>
+<script src="imgcopy/ai-workbench.js"></script>
+<script src="utils.js"></script>
+<script src="/nav-auth.js?v=1781600000000"></script>
+</body>
+</html>

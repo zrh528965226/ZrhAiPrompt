@@ -1,0 +1,70 @@
+{
+  "uuid": "5f9982b9-2c56-44a2-b6cf-2745465610f4",
+  "historyId": "d64b7209655fb6d02a0a182a38539555",
+  "testCaseId": "0a274f3f2ddfd437aabbc1c0b0f7d44a",
+  "name": "移动端 390x844 无横向溢出",
+  "fullName": "IndexView.UI.user.移动端 390x844 无横向溢出",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "overflow=false; scrollWidth=390; innerWidth=390",
+    "trace": "Target: 390x844\nExpected: no horizontal overflow\nActual: overflow=false; scrollWidth=390; innerWidth=390"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "UI"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "390x844"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "5f9982b9-2c56-44a2-b6cf-2745465610f4-details",
+      "source": "5f9982b9-2c56-44a2-b6cf-2745465610f4-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284180588,
+  "stop": 1781284180588
+}

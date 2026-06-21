@@ -1,0 +1,70 @@
+{
+  "uuid": "a36e4cf7-35c5-4128-9c8e-5f9216bb6ae1",
+  "historyId": "0a671f305e2f32cfc3ce57a5e7486027",
+  "testCaseId": "89df09ba0837e978ee02d2061de2b21c",
+  "name": "不存在的设置 key 返回 200/null",
+  "fullName": "Index.API-Settings.user.不存在的设置 key 返回 200/null",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=none; body=null",
+    "trace": "Target: GET /api/settings/__index_api_test_1781276487459_missing__\nExpected: 200 + null or object\nActual: 200; keys=none; body=null"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Settings"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/settings/__index_api_test_1781276487459_missing__"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "a36e4cf7-35c5-4128-9c8e-5f9216bb6ae1-details",
+      "source": "a36e4cf7-35c5-4128-9c8e-5f9216bb6ae1-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487816,
+  "stop": 1781276487816
+}

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 - AI 提示词与博客管理</title>
+<style>
+    :root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --accent: #111827;
+  --or: #f59e0b;
+  --or-hover: #d97706;
+  --t1: #1D1D1F;
+  --t2: #434345;
+  --t3: #86868B;
+  --bd: #e2e8f0;
+  --tg: #f1f5f9;
+  --tc: #64748b;
+  --red: #ef4444;
+  --green: #10b981;
+  --r: 18px;
+  --sh: 0 4px 24px rgba(0,0,0,0.04);
+  --shh: 0 12px 32px rgba(0,0,0,0.08);
+  --fd: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --fb: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: var(--bg);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: var(--text-main);
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* Elegant Abstract Background */
+    .bg-blur {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        z-index: 0;
+        opacity: 0.6;
+        animation: float 20s infinite ease-in-out alternate;
+    }
+    .bg-blur.b1 {
+        width: 500px; height: 500px;
+        background: rgba(59, 130, 246, 0.25);
+        top: -100px; left: -100px;
+    }
+    .bg-blur.b2 {
+        width: 600px; height: 600px;
+        background: rgba(217, 119, 6, 0.15);
+        bottom: -150px; right: -100px;
+        animation-delay: -5s;
+    }
+    .bg-blur.b3 {
+        width: 400px; height: 400px;
+        background: rgba(16, 185, 129, 0.15);
+        top: 30%; left: 40%;
+        animation-delay: -10s;
+    }
+
+    @keyframes float {
+        0% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(30px, -50px) scale(1.1); }
+        100% { transform: translate(-20px, 20px) scale(0.9); }
+    }
+
+    .auth-container {
+        position: relative;
+        z-index: 1;
+        width: 420px;
+        max-width: 90%;
+        background: var(--card);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        border-radius: 24px;
+        padding: 48px 40px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+        text-align: center;
+        animation: fadeInUp 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-container h2 {
+        color: var(--accent);
+        margin: 0 0 8px;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+    
+    .auth-subtitle {
+        color: var(--text-sec);
+        font-size: 14px;
+        margin-bottom: 32px;
+    }
+
+    .input-group {
+        margin-bottom: 20px;
+        text-align: left;
+    }
+
+    .input-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-main);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .input-group input {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: 12px;
+        background: #F9FAFB;
+        color: var(--text-main);
+        font-size: 15px;
+        outline: none;
+        transition: all 0.25s ease;
+        box-sizing: border-box;
+        font-family: inherit;
+    }
+
+    .input-group input::placeholder {
+        color: #9CA3AF;
+    }
+
+    .input-group input:focus {
+        background: #FFFFFF;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(17, 24, 39, 0.08);
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 14px;
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        margin-top: 12px;
+        box-shadow: 0 4px 12px rgba(17, 24, 39, 0.15);
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(17, 24, 39, 0.25);
+    }
+
+    .btn-submit:active {
+        transform: translateY(0);
+    }
+
+    .toggle-text {
+        margin-top: 24px;
+        color: var(--text-sec);
+        font-size: 14px;
+    }
+
+    .toggle-text a {
+        color: var(--accent);
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+    .toggle-text a:hover {
+        opacity: 0.8;
+    }
+
+    /* 提示消息框 */
+    #toast {
+        position: fixed;
+        top: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-20px);
+        background: var(--accent);
+        color: #fff;
+        padding: 12px 24px;
+        border-radius: 30px;
+        font-size: 14px;
+        font-weight: 500;
+        z-index: 9999;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    #toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+        display: none !important;
+    }
+</style>
+
+<!-- Security Patches (API Auth & XSS) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+<script>
+// 1. Fetch Interceptor: Automatically append auth token to all /api/ requests
+const originalFetch = window.fetch;
+window.fetch = async function(resource, config) {
+    if (typeof resource === 'string' && resource.startsWith('/api/') && resource !== '/api/login' && resource !== '/api/register' && resource !== '/api/reset-password') {
+        config = config || {};
+        config.headers = config.headers || {};
+        const token = localStorage.getItem('auth_token');
+        if (token) {
+            config.headers['Authorization'] = 'Bearer ' + token;
+        }
+    }
+    return originalFetch(resource, config);
+};
+
+// 2. Global DOMPurify Helper
+window.safeHTML = function(dirty) {
+    if (!window.DOMPurify || typeof dirty !== 'string') return dirty;
+    return DOMPurify.sanitize(dirty, {
+        ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'p', 'br', 'ul', 'ol', 'li', 'span', 'div', 'img', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'code', 'pre', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'hr', 'font'],
+        ALLOWED_ATTR: ['href', 'title', 'target', 'src', 'alt', 'class', 'style', 'color', 'data-id', 'data-type', 'data-date']
+    });
+};
+</script>
+
+</head>
+<body>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<div class="bg-blur b1"></div>
+<div class="bg-blur b2"></div>
+<div class="bg-blur b3"></div>
+
+<div id="toast"></div>
+
+<!-- 登录表单 -->
+<div class="auth-container" id="loginForm">
+    <h2>欢迎回来</h2>
+    <div class="auth-subtitle">登录您的工作台账号</div>
+    <form onsubmit="handleLogin(event)">
+        <div class="input-group">
+            <label>用户名</label>
+            <input type="text" id="loginUsername" placeholder="请输入用户名" required>
+        </div>
+        <div class="input-group">
+            <label>密码</label>
+            <input type="password" id="loginPassword" placeholder="请输入密码" required>
+        </div>
+        <button type="submit" class="btn-submit">登 录</button>
+        <div class="toggle-text" style="display: flex; justify-content: space-between; margin-top: 16px;">
+            <a onclick="toggleForm('forgot')">忘记密码？</a>
+            <span>还没有账号？ <a onclick="toggleForm('register')">立即注册</a></span>
+        </div>
+    </form>
+</div>
+
+<!-- 找回/修改密码表单 -->
+<div class="auth-container hidden" id="forgotForm">
+    <h2>修改密码</h2>
+    <div class="auth-subtitle">修改您的工作台账号密码</div>
+    <form onsubmit="handleForgot(event)">
+        <div class="input-group">
+            <label>用户名</label>
+            <input type="text" id="forgotUsername" placeholder="请输入用户名" required>
+        </div>
+        <div class="input-group" style="margin-bottom: 8px;">
+            <label>验证方式 (任选其一)</label>
+            <div style="display:flex; gap:10px;">
+                <input type="password" id="forgotOldPassword" placeholder="原密码">
+                <input type="email" id="forgotEmail" placeholder="注册邮箱">
+            </div>
+            <div style="font-size:0.7rem; color:var(--t3); margin-top:4px;">输入原密码 或 账户绑定的邮箱即可验证身份</div>
+        </div>
+        <div class="input-group">
+            <label>新密码</label>
+            <input type="password" id="forgotPassword" placeholder="设置新密码" required>
+        </div>
+        <div class="input-group">
+            <label>确认新密码</label>
+            <input type="password" id="forgotConfirmPassword" placeholder="再次输入新密码" required>
+        </div>
+        <button type="submit" class="btn-submit">确认修改</button>
+        <div class="toggle-text" style="text-align: center;">
+            记起密码了？ <a onclick="toggleForm('login')">返回登录</a>
+        </div>
+    </form>
+</div>
+
+<!-- 注册表单 -->
+<div class="auth-container hidden" id="registerForm">
+    <h2>创建账号</h2>
+    <div class="auth-subtitle">注册成为新用户</div>
+    <form onsubmit="handleRegister(event)">
+        <div class="input-group">
+            <label>用户名</label>
+            <input type="text" id="regUsername" placeholder="设置用户名" required>
+        </div>
+        <div class="input-group">
+            <label>密码</label>
+            <input type="password" id="regPassword" placeholder="设置密码" required>
+        </div>
+        <div class="input-group">
+            <label>确认密码</label>
+            <input type="password" id="regConfirmPassword" placeholder="再次输入密码" required>
+        </div>
+        <div class="input-group">
+            <label>邀请码</label>
+            <input type="text" id="regInviteCode" placeholder="请输入邀请码" required>
+        </div>
+        <button type="submit" class="btn-submit">注 册</button>
+        <div class="toggle-text">
+            已有账号？ <a onclick="toggleForm('login')">返回登录</a>
+        </div>
+    </form>
+</div>
+<script>
+    function showToast(msg, duration = 3000) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), duration);
+    }
+
+    function toggleForm(formType) {
+        const loginForm = document.getElementById('loginForm');
+        const regForm = document.getElementById('registerForm');
+        const forgotForm = document.getElementById('forgotForm');
+        
+        loginForm.classList.add('hidden');
+        regForm.classList.add('hidden');
+        forgotForm.classList.add('hidden');
+        
+        if (formType === 'register') {
+            regForm.classList.remove('hidden');
+        } else if (formType === 'forgot') {
+            forgotForm.classList.remove('hidden');
+        } else {
+            loginForm.classList.remove('hidden');
+        }
+    }
+
+    function getFirstAllowedPage(role, permissions) {
+        if (role === 'admin') return 'index.html';
+        const pagePerms = Array.isArray(permissions)
+            ? permissions.filter((perm) => typeof perm === 'string' && perm.endsWith('.html'))
+            : [];
+        return pagePerms[0] || '';
+    }
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value.trim();
+
+        if (!username || !password) {
+            return showToast('请输入用户名和密码');
+        }
+
+        try {
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('登录成功！正在跳转...');
+                localStorage.setItem('auth_token', data.token || '');
+                localStorage.setItem('auth_user', data.user.username);
+                localStorage.setItem('auth_role', data.user.role);
+                localStorage.setItem('auth_permissions', JSON.stringify(data.user.permissions || []));
+                sessionStorage.removeItem('login_redirect_ts');
+                const targetPage = getFirstAllowedPage(data.user.role, data.user.permissions || []);
+                setTimeout(() => {
+                    if (!targetPage) {
+                        showToast('当前账号没有可访问页面，请联系管理员分配权限');
+                        return;
+                    }
+                    window.location.href = targetPage;
+                }, 1000);
+            } else {
+                showToast(data.message || '登录失败');
+            }
+        } catch (error) {
+            console.error('登录异常:', error);
+            showToast('网络异常，请重试');
+        }
+    }
+
+    async function handleRegister(e) {
+        e.preventDefault();
+        const username = document.getElementById('regUsername').value.trim();
+        const password = document.getElementById('regPassword').value.trim();
+        const confirmPassword = document.getElementById('regConfirmPassword').value.trim();
+        const inviteCode = document.getElementById('regInviteCode').value.trim();
+
+        if (!username || !password) return showToast('请输入用户名和密码');
+        if (password !== confirmPassword) return showToast('两次输入的密码不一致');
+        if (!inviteCode) return showToast('请输入邀请码');
+
+        try {
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password, inviteCode })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('注册成功，请登录');
+                setTimeout(() => {
+                    toggleForm('login');
+                    document.getElementById('loginUsername').value = username;
+                    document.getElementById('loginPassword').value = '';
+                }, 1500);
+            } else {
+                showToast(data.message || '注册失败');
+            }
+        } catch (error) {
+            console.error('注册异常:', error);
+            showToast('网络异常，请重试');
+        }
+    }
+
+    async function handleForgot(e) {
+        e.preventDefault();
+        const username = document.getElementById('forgotUsername').value.trim();
+        const oldPassword = document.getElementById('forgotOldPassword').value.trim();
+        const email = document.getElementById('forgotEmail').value.trim();
+        const password = document.getElementById('forgotPassword').value.trim();
+        const confirmPassword = document.getElementById('forgotConfirmPassword').value.trim();
+
+        if (!username || (!oldPassword && !email) || !password) return showToast('请输入用户名、原密码或邮箱，以及新密码');
+        if (password !== confirmPassword) return showToast('两次输入的新密码不一致');
+
+        try {
+            const res = await fetch('/api/reset-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, oldPassword, email, newPassword: password })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('密码修改成功，请重新登录');
+                setTimeout(() => {
+                    toggleForm('login');
+                    document.getElementById('loginUsername').value = username;
+                    document.getElementById('loginPassword').value = '';
+                    document.getElementById('forgotUsername').value = '';
+                    document.getElementById('forgotOldPassword').value = '';
+                    document.getElementById('forgotEmail').value = '';
+                    document.getElementById('forgotPassword').value = '';
+                    document.getElementById('forgotConfirmPassword').value = '';
+                }, 1500);
+            } else {
+                showToast(data.message || '修改失败');
+            }
+        } catch (error) {
+            console.error('修改异常:', error);
+            showToast('网络异常，请重试');
+        }
+    }
+
+    // 检查会话是否仍然有效；无效则清理陈旧缓存，避免受保护页面来回跳转
+    window.onload = async () => {
+        const token = localStorage.getItem('auth_token');
+        const user = localStorage.getItem('auth_user');
+        const role = localStorage.getItem('auth_role');
+        let permsStr = localStorage.getItem('auth_permissions');
+        
+        if (!token || !user) {
+            return;
+        }
+
+        let sessionUser = null;
+        try {
+            const res = await fetch('/api/session', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            if (!res.ok) {
+                throw new Error('session invalid');
+            }
+            const data = await res.json();
+            sessionUser = data && data.success ? data.user : null;
+        } catch (err) {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('auth_user');
+            localStorage.removeItem('auth_role');
+            localStorage.removeItem('auth_permissions');
+            sessionStorage.removeItem('login_redirect_ts');
+            return;
+        }
+
+        if (sessionUser) {
+            localStorage.setItem('auth_user', sessionUser.username || user);
+            localStorage.setItem('auth_role', sessionUser.role || role || 'user');
+            localStorage.setItem('auth_permissions', JSON.stringify(sessionUser.permissions || []));
+            permsStr = JSON.stringify(sessionUser.permissions || []);
+        }
+
+        if (permsStr === 'undefined' || !permsStr) permsStr = '[]';
+        let perms = [];
+        try { perms = JSON.parse(permsStr); } catch(e) { perms = []; }
+
+        const effectiveRole = (sessionUser && sessionUser.role) || role;
+        const targetPage = getFirstAllowedPage(effectiveRole, perms);
+        if (!targetPage) return;
+
+        // 使用 sessionStorage 防止循环跳转
+        const lastRedirect = sessionStorage.getItem('login_redirect_ts');
+        const now = Date.now();
+        if (lastRedirect && (now - parseInt(lastRedirect, 10)) < 2000) {
+            console.warn('检测到可能的循环跳转，停止自动跳转');
+            return;
+        }
+
+        sessionStorage.setItem('login_redirect_ts', String(now));
+        window.location.href = targetPage;
+    };
+</script>
+
+<script src="/nav-auth.js?v=1781600000000"></script>
+</body>
+</html>

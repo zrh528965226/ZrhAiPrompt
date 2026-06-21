@@ -1,0 +1,10 @@
+{
+  "suite": "API-Write",
+  "account": "管理员",
+  "role": "admin",
+  "target": "POST /api/prompt",
+  "expected": "200 and detail changed",
+  "actual": "write=200; detail=200; title=__index_api_test_1781284161951_title_900821431_updated",
+  "message": "",
+  "data": null
+}

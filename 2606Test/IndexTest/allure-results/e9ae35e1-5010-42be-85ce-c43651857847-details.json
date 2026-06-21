@@ -1,0 +1,16 @@
+{
+  "suite": "UI",
+  "account": "管理员",
+  "role": "admin",
+  "target": "/index.html",
+  "expected": "cards, columns, search input visible",
+  "actual": "cards=40; columns=4; search=true",
+  "message": "",
+  "data": {
+    "cardCount": 40,
+    "columns": 4,
+    "searchExists": true,
+    "filterBar": "",
+    "pagination": "共103条\n首页\n‹\n1\n2\n3\n›\n末页\n跳至\n页\nGO"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "uuid": "58e45338-6844-4a39-8ca9-31e626ad4018",
+  "historyId": "8b06e5ffe40765ebbd47449fa35c1cd9",
+  "testCaseId": "5622f0b4ddcfb2be2b47391194ae2fbb",
+  "name": "zrh_custom_tags 设置写入-读取-校验",
+  "fullName": "Index.API-Settings.user.zrh_custom_tags 设置写入-读取-校验",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "write=200; read=200",
+    "trace": "Target: POST/GET /api/settings/zrh_custom_tags\nExpected: write 200 and read back changed value\nActual: write=200; read=200"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Settings"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "POST/GET /api/settings/zrh_custom_tags"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "58e45338-6844-4a39-8ca9-31e626ad4018-details",
+      "source": "58e45338-6844-4a39-8ca9-31e626ad4018-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487835,
+  "stop": 1781276487835
+}

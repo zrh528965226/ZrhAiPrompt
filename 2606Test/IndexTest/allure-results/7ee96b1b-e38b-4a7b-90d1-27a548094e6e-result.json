@@ -1,0 +1,70 @@
+{
+  "uuid": "7ee96b1b-e38b-4a7b-90d1-27a548094e6e",
+  "historyId": "f95c3dba94ead8b25baca405f789aabc",
+  "testCaseId": "b3a4e1f45ce102c3e8e6575c0a877c2f",
+  "name": "写入 Index 活动日志",
+  "fullName": "Index.API-Activities.user.写入 Index 活动日志",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=success,id; body={\"success\":true,\"id\":558}",
+    "trace": "Target: POST /api/activities\nExpected: 200\nActual: 200; keys=success,id; body={\"success\":true,\"id\":558}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Activities"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/activities"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "7ee96b1b-e38b-4a7b-90d1-27a548094e6e-details",
+      "source": "7ee96b1b-e38b-4a7b-90d1-27a548094e6e-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487920,
+  "stop": 1781276487920
+}

@@ -1,0 +1,70 @@
+{
+  "uuid": "4efda0dd-6d78-4914-85c9-dde683cf7de9",
+  "historyId": "f5430923fc17850a3b9fa58c4b5e168e",
+  "testCaseId": "aa0e826a2b228b78556ba2daa3776e7c",
+  "name": "读取设置 global_tag_overlay",
+  "fullName": "Index.API-Settings.user.读取设置 global_tag_overlay",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=bgColor,bgOpacity,bgImage,fontColor,fontOpacity,fontSize,letterSpacing,showText; body={\"bgColor\":\"#ff80ff\",\"bgOpacity\":\"0.15\",\"bgImage\":\"\",\"fontColor\":\"#ffffff\",\"fontOpacity\":1,\"fontSize\":\"23\",\"letterSpacing\":\"5\",\"showText\":true}",
+    "trace": "Target: GET /api/settings/global_tag_overlay\nExpected: 200 JSON\nActual: 200; keys=bgColor,bgOpacity,bgImage,fontColor,fontOpacity,fontSize,letterSpacing,showText; body={\"bgColor\":\"#ff80ff\",\"bgOpacity\":\"0.15\",\"bgImage\":\"\",\"fontColor\":\"#ffffff\",\"fontOpacity\":1,\"fontSize\":\"23\",\"letterSpacing\":\"5\",\"showText\":true}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Settings"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/settings/global_tag_overlay"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "4efda0dd-6d78-4914-85c9-dde683cf7de9-details",
+      "source": "4efda0dd-6d78-4914-85c9-dde683cf7de9-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487809,
+  "stop": 1781276487809
+}

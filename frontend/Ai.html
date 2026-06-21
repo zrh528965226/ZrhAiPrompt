@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZrhAiPrompts - Ai中心</title>
+<script>
+    window.getAuthPermissions = window.getAuthPermissions || function() {
+        let raw = localStorage.getItem('auth_permissions');
+        if (raw === 'undefined' || !raw) return [];
+        try {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+            console.warn('auth_permissions cache is invalid, fallback to []', err);
+            return [];
+        }
+    };
+    if (!localStorage.getItem('auth_token')) {
+        window.location.href = 'login.html';
+    }
+</script>
+
+  <!-- 外部解析库：需联网使用 -->
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.5.136/build/pdf.min.js"></script>
+
+  <style>
+.hd{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(226,232,240,.6);height:62px;padding:0 24px;display:flex;align-items:center;gap:16px}
+.logo{font-family:var(--fd);font-size:1.25rem;font-weight:800;color:var(--t1);cursor:pointer;letter-spacing:-.02em;user-select:none;flex-shrink:0}.logo em{font-style:normal;color:var(--or)}
+.nav-area{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.nb{padding:5px 14px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;border:none;font-family:var(--fb);transition:all .2s}
+.nb.a{background:var(--accent);color:#fff}.nb:not(.a){background:0 0;color:var(--t2)}.nb:not(.a):hover{background:var(--tg);color:var(--t1)}
+.nb.logout { color: #ef4444; } .nb.logout:hover { background: #fef2f2; color: #dc2626; }
+
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --panel: #ffffff;
+  --line: rgba(226,232,240,0.8);
+  --line2: #cbd5e1;
+  --text: #1D1D1F;
+  --muted: #86868B;
+  --primary: #f59e0b;
+  --primary2: #d97706;
+  --accent: #111827;
+  --or: #f59e0b;
+  --or-hover: #d97706;
+  --t1: #1D1D1F;
+  --t2: #434345;
+  --t3: #86868B;
+  --bd: #e2e8f0;
+  --tg: #f1f5f9;
+  --tc: #64748b;
+  --red: #ef4444;
+  --green: #10b981;
+  --r: 18px;
+  --radius: 18px;
+  --sh: 0 4px 24px rgba(0,0,0,0.04);
+  --shh: 0 12px 32px rgba(0,0,0,0.08);
+  --shadow: 0 4px 24px rgba(0,0,0,0.04);
+  --fd: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --fb: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      color:var(--text);
+      font-family:var(--fb);
+      background:var(--bg);
+      min-height:100vh;
+    }
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:rgba(0,0,0,.12);border-radius:3px}
+    
+    /* Header */
+    
+    .ai-test-btn {
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 8px;
+      border-radius: 0 8px 8px 0;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+      writing-mode: vertical-lr;
+      letter-spacing: 2px;
+      z-index: 999;
+      text-decoration: none;
+      transition: background 0.2s, padding 0.2s;
+    }
+    .ai-test-btn:hover {
+      background: var(--primary2);
+      padding-left: 12px;
+    }
+    
+    
+     
+    
+
+    .app{max-width:1640px;margin:0 auto;padding:20px;padding-bottom:60px;}
+    .top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px; align-items: center;}
+    .hero h1{margin:0 0 8px;font-size:26px}
+    .hero p{margin:0;color:var(--muted);line-height:1.7;max-width:980px;font-size:14px}        
+    .badge{padding:6px 12px;border-radius:999px;border:1px solid var(--primary);background:#fff8f2;color:var(--primary);font-size:12px;font-weight:bold;}
+    
+    .layout{display:grid;grid-template-columns:390px 420px 1fr;gap:18px;min-width:0}        
+    .col{display:grid;gap:18px;align-content:start;min-width:0}
+    
+    .panel{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      min-width:0;
+    }
+    .panel-head{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex;justify-content:space-between;align-items:center;gap:12px;   
+      background:var(--tg);
+    }
+    .panel-head h2{margin:0;font-size:15px;color:var(--text)}
+    .panel-body{padding:16px}
+    .stack{display:grid;gap:16px}
+    .field{display:grid;gap:8px}
+    .field label{font-size:13px;font-weight:700;color:var(--text)}
+    .hint{font-size:12px;color:var(--muted);line-height:1.6}
+    
+    input[type="text"],input[type="password"],input[type="number"],select,textarea{
+      width:100%;border:1px solid var(--line2);background:#fff;color:var(--text); 
+      border-radius:10px;padding:10px 14px;outline:none;font-size:14px;transition:.18s;font-family:var(--fb);
+    }
+    input:focus,textarea:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(249,115,22,.14)}
+    textarea{min-height:120px;resize:vertical;line-height:1.65}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .btns{display:flex;gap:10px;flex-wrap:wrap}
+    button{
+      border:none;border-radius:10px;padding:10px 15px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;font-family:var(--fb);
+    }
+    button:hover{transform:translateY(-1px)}
+    button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-primary:hover{background:var(--primary2)}
+    .btn-secondary{background:var(--tg);color:var(--text);border:1px solid var(--line2)}   
+    .btn-secondary:hover{background:#e2e8f0}
+    .btn-danger{background:#fef2f2;color:var(--red);border:1px solid #fecaca}      
+    .btn-danger:hover{background:#fee2e2}
+    
+    .model-list{display:grid;gap:10px;max-height:400px;overflow-y:auto;padding-right:4px;}
+    .history-list,.provider-list,.template-list{display:grid;gap:10px}
+    .card{
+      background:var(--tg);border:1px solid var(--line);border-radius:12px;padding:12px;
+    }
+    .title{font-weight:800;margin-bottom:6px;font-size:14px;}
+    .mini{color:var(--muted);font-size:12px;line-height:1.55}
+    
+    .model-card{
+      display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:flex-start;
+      background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 2px 4px rgba(0,0,0,.02);
+    }
+    .model-card input[type="checkbox"]{transform:scale(1.16);margin-top:4px}    
+    .provider-pill{
+      padding:4px 8px;border-radius:999px;background:var(--tg);border:1px solid var(--line2);
+      color:var(--muted);font-size:11px;white-space:nowrap;font-weight:600;
+    }
+    
+    .status-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}        
+    .status{
+      padding:6px 12px;background:var(--tg);border:1px solid var(--line2);border-radius:999px;
+      color:var(--text);font-size:12px;font-weight:600;
+    }
+    .progress-wrap{height:10px;border-radius:999px;overflow:hidden;background:var(--line);border:none;}
+    .progress-bar{height:100%;width:0%;background:var(--primary);transition:width .25s ease}
+    
+    .console,.output,.preview{
+      background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;
+    }
+    .console{min-height:180px;max-height:280px;overflow:auto;font-family:Consolas,Monaco,monospace;font-size:12.5px;line-height:1.65;white-space:pre-wrap;color:#334155;background:#f8fafc;}      
+    .output{min-height:320px;max-height:540px;overflow:auto;white-space:pre-wrap;line-height:1.7;word-break:break-word;font-size:14px;color:#1e293b;}
+    .preview{min-height:180px;max-height:420px;overflow:auto;line-height:1.7;font-size:14px;color:#1e293b;}   
+    
+    .upload-drop{
+      border:2px dashed var(--line2);border-radius:12px;padding:24px;text-align:left;
+      background:#fff;cursor:pointer;transition:.2s;color:var(--muted);font-size:13px;
+      word-wrap:break-word;word-break:break-all;
+    }
+    .upload-drop:hover,.upload-drop.drag{background:#fff8f2;border-color:var(--primary);color:var(--primary);}    
+    
+    .file-list{display:grid;gap:10px;max-height:240px;overflow:auto}
+    .file-item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;}
+    .ok{color:#10b981;font-weight:600;}
+    .warn{color:#f59e0b;font-weight:600;}
+    
+    .img-preview{
+      max-width:100%;border-radius:8px;border:1px solid var(--line);display:block;margin-top:10px;
+    }
+    .note{
+      background:#fff8f2;color:#c2410c;border:1px solid #fed7aa;
+      border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.65;     
+    }
+    .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:32px;margin-bottom:40px;line-height:1.7}
+    
+    @media (max-width: 1380px){
+      .layout{grid-template-columns:380px 1fr}
+      .col-right{grid-column:1 / -1;grid-template-columns:1fr 1fr}
+    }
+    @media (max-width: 980px){
+      .layout{grid-template-columns:1fr}
+      .col-right{grid-template-columns:1fr}
+    }
+    @media (max-width: 680px){
+      .app{padding:12px;padding-bottom:60px;}
+      .hd{padding:0 12px;gap:8px;max-width:100vw;overflow-x:auto;overflow-y:visible}
+      .nav-area{flex:1 1 auto;min-width:0;overflow-x:auto}
+      .nb{white-space:nowrap;padding:5px 10px}
+      .row2{grid-template-columns:1fr}
+      .hero h1{font-size:20px}
+    }
+    
+    /* Modal */
+    .mo{position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:16px}
+    .mo.open{display:flex}
+    .md-box{background:#fff;border-radius:24px;max-width:1000px;width:calc(100% - 40px);height:90vh;max-height:90vh;overflow-y:auto;box-shadow:0 28px 80px rgba(0,0,0,.15);animation:ms .2s cubic-bezier(.22,1,.36,1);padding:32px;position:relative;display:flex;flex-direction:column}
+    .md-close{position:absolute;top:16px;right:16px;background:rgba(241,245,249,.8);backdrop-filter:blur(4px);border:none;border-radius:50%;width:36px;height:36px;cursor:pointer;color:var(--t2);font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;z-index:10}
+    .md-close:hover{background:#e2e8f0;color:var(--t1);transform:rotate(90deg)}
+    .md-wide-btn{position:absolute;top:16px;right:60px;background:rgba(241,245,249,.8);backdrop-filter:blur(4px);border:none;border-radius:50%;width:36px;height:36px;cursor:pointer;color:var(--t2);font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;z-index:10}
+    .md-wide-btn:hover{background:#e2e8f0;color:var(--t1);transform:scale(1.1)}
+    .md-box.ultra-wide {max-width:96vw !important;width:96vw !important;height:96vh !important;max-height:96vh !important;border-radius:16px !important}
+    .rt-btn {background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:4px 8px;font-size:0.75rem;color:var(--t2);cursor:pointer;transition:all 0.2s;}
+    .rt-btn:hover {background:#e2e8f0;color:var(--t1);}
+    .ef{width:100%;padding:8px 10px;border-radius:7px;border:1px solid #ddd;font-size:.78rem;font-family:var(--fb);resize:vertical;min-height:70px;outline:none;transition:border-color .15s}
+    .ef:focus{border-color:var(--or)}.ef-sm{min-height:34px;resize:none}
+    .ef-content{min-height:200px;line-height:1.8;font-size:.85rem;flex:1;white-space:pre-wrap;word-wrap:break-word;outline:none;padding:24px !important;border-radius:12px;background:#f8fafc !important; overflow-y:auto;}
+    .ef-content img{max-height:4.5em;width:auto;vertical-align:middle;border-radius:4px;margin:2px 4px;display:inline-block;cursor:pointer}
+    .save-btn{padding:7px 20px;border-radius:8px;background:var(--or);color:#fff;border:none;font-size:.8rem;font-weight:600;cursor:pointer;font-family:var(--fb);transition:all .2s}
+    .save-btn:hover{background:#c85a10}
+    
+    .row-2{display:flex;gap:10px;margin-bottom:10px}.row-2>div{flex:1;min-width:0}
+    
+    @keyframes ms{0%{transform:scale(.95);opacity:0}100%{transform:scale(1);opacity:1}}
+
+.dropdown { position: relative; display: inline-block; }
+.dropdown-content { display: none; position: absolute; background-color: var(--card, #fff); min-width: 100px; box-shadow: var(--sh, 0 4px 24px rgba(0,0,0,0.04)); z-index: 200; border-radius: 8px; top: 100%; left: 50%; transform: translateX(-50%); padding: 4px 0; border: 1px solid var(--bd, #e2e8f0); }
+.dropdown-content .nb-drop { display: block; width: 100%; text-align: center; background: none; border: none; color: var(--t2, #434345); padding: 8px 16px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background 0.2s; font-family: var(--fb); }
+.dropdown-content .nb-drop:hover { background-color: #fee2e2; color: #ef4444; }
+.dropdown-content .nb-drop.a { background-color: #fee2e2; color: #ef4444; }
+.dropdown:hover .dropdown-content { display: block; }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="hd">
+    <div class="logo" onclick="location.href='/'">ZrhAi<em>Prompts</em></div>
+    <div class="nav-area" id="commonNavArea" data-prefix="">
+        <!-- Common navigation will be injected here by nav-auth.js -->
+    </div>
+
+    
+</div>
+
+  <div class="app">
+    <div class="layout">
+      <div class="col col-left">
+        <div class="panel">
+          <div class="panel-head"><h2>模型中心</h2></div>
+          <div class="panel-body stack">
+            <div class="field">
+              <label>启用模型</label>
+              <div class="model-list" id="modelList"></div>
+            </div>
+            <div class="field">
+              <label>执行模式</label>
+              <select id="runMode">
+                <option value="first">只使用第一个勾选模型</option>
+                <option value="all">对所有勾选模型分别执行</option>
+              </select>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label>会话模式</label>
+                <select id="conversationMode">
+                  <option value="single">单轮</option>
+                  <option value="multi">多轮</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>输出模式</label>
+                <select id="responseMode">
+                  <option value="text">普通文本</option>
+                  <option value="markdown">Markdown</option>
+                  <option value="json">JSON</option>
+                </select>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label>Temperature</label>
+                <input type="number" id="temperature" value="0.7" min="0" max="1" step="0.1">
+              </div>
+              <div class="field">
+                <label>最大输出 Token</label>
+                <input type="number" id="maxTokens" value="1200" min="1">
+              </div>
+            </div>
+            <div class="btns">
+              <button class="btn-primary" id="runBtn">生成</button>
+              <button class="btn-danger" id="stopBtn">中止</button>
+              <button class="btn-secondary" id="clearBtn">清空</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>附件上传与解析</h2></div>
+          <div class="panel-body stack">
+            <div class="upload-drop" id="dropZone">
+              <div style="font-weight:800;margin-bottom:8px">拖拽文件到这里，或点击选择</div>
+              <div class="hint">支持：图片、docx、pdf、xlsx、xls、csv、txt、md、json、html、xml、js、ts、css、yaml</div>
+              <input type="file" id="fileInput" multiple
+                accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,.docx,.pdf,.xlsx,.xls,.csv,.txt,.md,.json,.html,.xml,.js,.ts,.css,.yaml,.yml"
+                style="margin-top:12px">
+            </div>
+            <div class="btns">
+              <button class="btn-secondary" id="appendParsedBtn">追加</button>
+              <button class="btn-secondary" id="replaceParsedBtn">覆盖</button>
+              <button class="btn-secondary" id="clearFilesBtn">清空</button>
+            </div>
+            <div class="file-list" id="fileList"></div>
+            <div class="note">
+              当前能力说明：<br>
+              1. 图片：支持上传、预览、记录文件信息。<br>
+              2. Word / PDF / Excel：尽量在浏览器端解析文本。<br>
+              3. 扫描版 PDF、图片里的文字，目前还没有做 OCR。<br>
+              4. 如需把图片直接发给模型理解，后续需要补视觉接口或后端代理。
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>API 与供应商配置</h2></div>
+          <div class="panel-body stack">
+            <div class="row2">
+              <div class="field">
+                <label>全模型聚合 API Key</label>
+                <input type="password" id="ai6800Key" placeholder="输入全模型聚合 API Key">
+              </div>
+              <div class="field">
+                <label>全模型聚合 API 地址</label>
+                <input type="text" id="ai6800BaseUrl" value="https://api.lk888.ai" placeholder="http://localhost:9800 或 https://api.lk888.ai">
+              </div>
+            </div>
+            
+            <hr style="border:none;border-top:1px dashed var(--line);margin:4px 0;">
+
+            <div class="row2">
+              <div class="field">
+                <label>DeepSeek API Key</label>
+                <input type="password" id="deepseekKey" placeholder="输入 DeepSeek API Key">
+              </div>
+              <div class="field">
+                <label>DeepSeek 模型</label>
+                <input type="text" id="deepseekModel" value="deepseek-chat">
+              </div>
+            </div>
+
+            <div class="row2">
+              <div class="field">
+                <label>MiniMax API Key</label>
+                <input type="password" id="minimaxKey" placeholder="输入 MiniMax API Key">
+              </div>
+              <div class="field">
+                <label>MiniMax 模型</label>
+                <input type="text" id="minimaxModel" value="MiniMax-M2.7">
+              </div>
+            </div>
+
+            <div class="field">
+              <label>MiniMax Group ID</label>
+              <input type="text" id="minimaxGroupId" placeholder="输入 MiniMax Group ID">
+            </div>
+
+            <div class="field">
+              <label>MiniMax 接口区域</label>
+              <select id="minimaxRegion">
+                <option value="intl">国际站 api.minimax.io</option>
+                <option value="cn">中国站 api.minimaxi.com</option>
+              </select>
+            </div>
+
+            <div class="provider-list" id="providerList"></div>
+
+            <div class="btns">
+              <button class="btn-secondary" id="saveConfigBtn">保存</button>
+              <button class="btn-secondary" id="loadConfigBtn">读取</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col col-center">
+        <div class="panel">
+          <div class="panel-head"><h2>输入区</h2></div>
+          <div class="panel-body stack">
+            <div class="field">
+              <label>系统提示词</label>
+              <textarea id="systemPrompt" placeholder="例如：请根据附件内容做总结、改写、结构化输出。"></textarea>
+            </div>
+            <div class="field">
+              <label>用户输入</label>
+              <textarea id="userInput" style="min-height:240px" placeholder="你可以手动输入，也可以把解析后的附件内容回填到这里。"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>附件预览 / 解析结果预览</h2></div>
+          <div class="panel-body">
+            <div class="preview" id="previewBox">上传附件后，这里显示预览。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>支持说明</h2></div>
+          <div class="panel-body">
+            <div class="card">
+              <div class="title">当前已支持</div>
+              <div class="mini">
+                文本：txt / md / json / html / xml / js / ts / css / yaml<br>
+                文档：docx / pdf<br>
+                表格：xlsx / xls / csv<br>
+                图片：png / jpg / jpeg / webp / gif / bmp
+              </div>
+            </div>
+            <div class="card" style="margin-top:10px">
+              <div class="title">当前未做</div>
+              <div class="mini">
+                扫描件 PDF OCR、图片 OCR、把图片直接发给视觉模型、上传后自动结构化抽取。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col col-right">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>输出结果</h2>
+            <div class="btns">
+              <button class="btn-secondary" id="importBlogBtn" style="color:var(--primary);border-color:var(--primary);" onclick="openImportBlogModal()">导入博客</button>
+              <button class="btn-secondary" id="copyOutputBtn">复制</button>
+              <button class="btn-secondary" id="exportTxtBtn">导出TXT</button>
+              <button class="btn-secondary" id="exportHtmlBtn">导出HTML</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="output" id="outputBox">这里会显示模型输出结果。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>处理进度与运行日志</h2></div>
+          <div class="panel-body">
+            <div class="status-row">
+              <div class="status" id="statusText">状态：等待开始</div>
+              <div class="status" id="selectedModelsText">已选模型：无</div>
+              <div class="status" id="fileStatusText">附件：0 个</div>
+            </div>
+            <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+            <div class="console" id="logBox">[系统] 页面已就绪，等待上传或开始生成...</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>AI 对话日志</h2>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="month" id="aiLogMonth" style="width:auto; padding:4px 8px; font-size:12px;" onchange="loadAiLogs()">
+              <button class="btn-secondary" style="padding:4px 8px; font-size:12px;" onclick="loadAiLogs()">刷新</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="aiLogContainer" style="max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;">
+              <!-- 日志条目将动态加载到这里 -->
+              <div style="color:var(--t3);font-size:0.9rem;text-align:center;padding:20px;">正在加载对话日志...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      这一版重点解决“图片和文档无法上传”的问题。后续可以继续补 OCR 识别、视觉模型直传、Word/PDF 批量解析，以及结果导出到 Word。
+    </div>
+  </div>
+
+<div class="mo" id="moImportBlog">
+  <div class="md-box" id="moBoxImportBlog">
+    <button class="md-close" onclick="closeImportBlogModal()" title="关闭">×</button>
+    <div id="modalContentImportBlog" style="flex:1;display:flex;flex-direction:column;min-height:0">
+      <div style="display:flex;flex-direction:column;flex:1;min-height:0">
+        <h2 style="margin-bottom: 20px; font-size: 1.4rem; color: var(--t1);">导入博客</h2>
+        <div class="row-3" style="display:flex;gap:10px;margin-bottom:10px">
+          <div style="flex:1;min-width:0"><label style="font-size:.72rem;color:var(--t3)">标题</label><input class="ef ef-sm" id="edTitleImportBlog" style="min-height:34px"></div>
+          <div style="flex:1;min-width:0"><label style="font-size:.72rem;color:var(--t3)">标签（逗号分隔）</label><input class="ef ef-sm" id="edTagsImportBlog" style="min-height:34px"></div>
+          <div style="flex:1;min-width:0"><label style="font-size:.72rem;color:var(--t3)">图片路径 (逗号分隔)</label>
+            <input class="ef ef-sm" id="edImgsImportBlog" style="min-height:34px;width:100%;">
+          </div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;min-height:0;margin-bottom:8px">
+          <label style="font-size:.72rem;color:var(--t3)">笔记内容</label>
+          <div style="display:flex;gap:4px;margin-bottom:4px;flex-wrap:wrap;background:#f1f5f9;padding:6px;border-radius:8px;border:1px solid #ddd;">
+            <button class="rt-btn" onclick="document.execCommand('formatBlock', false, 'H1')" title="标题1">H1</button>
+            <button class="rt-btn" onclick="document.execCommand('formatBlock', false, 'H2')" title="标题2">H2</button>
+            <button class="rt-btn" onclick="document.execCommand('formatBlock', false, 'H3')" title="标题3">H3</button>
+            <button class="rt-btn" onclick="document.execCommand('formatBlock', false, 'H4')" title="标题4">H4</button>
+            <button class="rt-btn" onclick="document.execCommand('formatBlock', false, 'H5')" title="标题5">H5</button>
+            <div style="width:1px;background:#cbd5e1;margin:0 4px;"></div>
+            <button class="rt-btn" onclick="document.execCommand('bold', false, null)" title="加粗" style="font-weight:bold;">B</button>
+            <button class="rt-btn" onclick="document.execCommand('italic', false, null)" title="斜体" style="font-style:italic;">I</button>
+            <button class="rt-btn" onclick="document.execCommand('underline', false, null)" title="下划线" style="text-decoration:underline;">U</button>
+            <button class="rt-btn" onclick="document.execCommand('strikeThrough', false, null)" title="删除线" style="text-decoration:line-through;">S</button>
+            <button class="rt-btn" onclick="document.execCommand('removeFormat', false, null)" title="清除格式">T×</button>
+            <div style="width:1px;background:#cbd5e1;margin:0 4px;"></div>
+            <button class="rt-btn" onclick="document.execCommand('insertOrderedList', false, null)" title="有序列表">1.</button>
+            <button class="rt-btn" onclick="document.execCommand('insertUnorderedList', false, null)" title="无序列表">•</button>
+            <div style="width:1px;background:#cbd5e1;margin:0 4px;"></div>
+            <label style="font-size:.7rem;display:flex;align-items:center;gap:2px;cursor:pointer;" title="字体颜色">
+              <input type="color" onchange="document.execCommand('foreColor', false, this.value)" style="width:20px;height:20px;padding:0;border:none;cursor:pointer;"> A
+            </label>
+            <label style="font-size:.7rem;display:flex;align-items:center;gap:2px;cursor:pointer;" title="背景颜色">
+              <input type="color" value="#ffffff" onchange="document.execCommand('hiliteColor', false, this.value)" style="width:20px;height:20px;padding:0;border:none;cursor:pointer;"> 背景
+            </label>
+          </div>
+          <div class="ef ef-content" id="edContentImportBlog" contenteditable="true" style="flex:1;min-height:200px;overflow-y:auto;background:#fff; white-space: pre-wrap; word-wrap: break-word;"></div>
+        </div>
+        <div style="display:flex;align-items:center;flex-shrink:0">
+          <button class="save-btn" onclick="saveToBlog()">保存并导入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 导入博客功能
+function openImportBlogModal() {
+  const outputBox = document.getElementById('outputBox');
+  const edContent = document.getElementById('edContentImportBlog');
+  const edTitle = document.getElementById('edTitleImportBlog');
+  const edTags = document.getElementById('edTagsImportBlog');
+  const edImgs = document.getElementById('edImgsImportBlog');
+  
+  // 清空表单
+  edTitle.value = '';
+  edTags.value = '';
+  edImgs.value = '';
+  
+  // 获取输出内容，写入 contenteditable 编辑区
+  let content = outputBox.innerText || outputBox.textContent || '';
+  // 简单处理，将文本按换行写入编辑器
+  edContent.innerText = content;
+  
+  document.getElementById('moImportBlog').classList.add('open');
+}
+
+function closeImportBlogModal() {
+  document.getElementById('moImportBlog').classList.remove('open');
+}
+
+async function saveToBlog() {
+  const title = document.getElementById('edTitleImportBlog').value.trim() || '无标题';
+  const tags = document.getElementById('edTagsImportBlog').value.split(',').map(t => t.trim()).filter(Boolean);
+  const imgs = document.getElementById('edImgsImportBlog').value.split(',').map(s => s.trim()).filter(Boolean);
+  const contentHtml = document.getElementById('edContentImportBlog').innerHTML;
+  
+  const token = localStorage.getItem('auth_token');
+  if (!token) {
+    showToast('未授权，请先登录');
+    return;
+  }
+  
+  const saveBtn = document.querySelector('#moImportBlog .save-btn');
+  const originalText = saveBtn.innerText;
+  saveBtn.innerText = '保存中...';
+  saveBtn.disabled = true;
+
+  try {
+    // 1. 构造新的博客对象
+    const newBlog = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      title: title,
+      tags: tags,
+      imgs: imgs,
+      content: contentHtml,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      badges: []
+    };
+    
+    // 2. 直接调用单条保存接口，避免覆盖其它会话内容
+    const saveRes = await fetch('/api/blogs/item', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(newBlog)
+    });
+    
+    if (!saveRes.ok) throw new Error('保存博客失败');
+    
+    showToast('成功导入到博客');
+    closeImportBlogModal();
+  } catch (error) {
+    console.error('导入博客错误:', error);
+    showToast('导入失败: ' + error.message, 'error');
+  } finally {
+    saveBtn.innerText = originalText;
+    saveBtn.disabled = false;
+  }
+}
+ 
+ if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.5.136/build/pdf.worker.min.js";
+}
+
+// 动态对齐输入区与模型面板高度
+ function syncPanelHeight() {
+   const pModel = document.querySelector('.col-left .panel:nth-child(1)');
+   const pInput = document.querySelector('.col-center .panel:nth-child(1)');
+   const txtInput = document.getElementById('userInput');
+   if (window.innerWidth <= 1380) {
+     if(txtInput) {
+       txtInput.style.height = '240px';
+       txtInput.style.minHeight = '240px';
+     }
+     return;
+   }
+   if (pModel && pInput && txtInput) {
+     txtInput.style.minHeight = '100px'; // 放宽限制以便缩小
+    txtInput.style.height = '240px'; // 重置为默认高度后再重新计算
+     const diff = pModel.offsetHeight - pInput.offsetHeight;
+     if (diff !== 0) {
+       txtInput.style.height = (240 + diff) + 'px';
+     }
+   }
+ }
+ window.addEventListener('load', syncPanelHeight);
+ window.addEventListener('resize', syncPanelHeight);
+
+const $ = id => document.getElementById(id);
+let abortController = null;
+let parsedFiles = [];
+let conversationStore = { deepseek: [], minimax: [] };
+
+const MODEL_REGISTRY = [
+  { key:"deepseek", name:"DeepSeek 通用模型", provider:"deepseek", desc:"通用内容生成、总结、改写、问答", checked:true },
+  { key:"minimax", name:"MiniMax 文本模型", provider:"minimax", desc:"文本模型入口，可做结果对比", checked:false },
+  
+  { key:"doubao-seed-2-0-pro-260215", name:"豆包 Seed 2.0 Pro", provider:"ai6800", desc:"字节跳动豆包 Seed 2.0 Pro 旗舰模型", checked:false },
+  { key:"doubao-seed-1-8-251228", name:"豆包 Seed 1.8", provider:"ai6800", desc:"字节跳动豆包 Seed 1.8 旗舰模型", checked:false },
+  { key:"deepseek-v4-pro", name:"DeepSeek V4 Pro", provider:"ai6800", desc:"DeepSeek V4 系列高性能旗舰", checked:false },
+  { key:"deepseek-v4-flash", name:"DeepSeek V4 Flash", provider:"ai6800", desc:"DeepSeek V4 系列轻量版", checked:false },
+  { key:"grok-4.2", name:"Grok 4.2", provider:"ai6800", desc:"Grok-4.2 万亿级参数模型", checked:false },
+  { key:"gpt-5.5", name:"GPT-5.5", provider:"ai6800", desc:"新一代旗舰对话模型", checked:false },
+  { key:"gpt-5.5-xhigh", name:"GPT-5.5 深度推理", provider:"ai6800", desc:"最高推理强度", checked:false },
+  { key:"gpt-5.4", name:"GPT-5.4", provider:"ai6800", desc:"专业前沿模型", checked:false },
+  { key:"claude-opus-4-7", name:"Claude Opus 4.7", provider:"ai6800", desc:"最新旗舰模型", checked:false },
+  { key:"claude-sonnet-4-6", name:"Claude Sonnet 4.6", provider:"ai6800", desc:"平衡性能与成本", checked:false },
+  { key:"claude-haiku-4-5-20251001", name:"Claude 4.5", provider:"ai6800", desc:"均衡型全能选手", checked:false },
+  { key:"gemini-3.1-pro-preview", name:"Gemini 3.1 Pro", provider:"ai6800", desc:"高级推理与多模态能力", checked:false },
+  { key:"gemini-3.1-flash-lite-preview", name:"Gemini 3.1 Flash", provider:"ai6800", desc:"极速轻量模型", checked:false }
+];
+
+const PROVIDERS = {
+  ai6800: {
+    label: "全模型聚合 API",
+    docs: "支持 OpenAI, Anthropic, Gemini 等协议的聚合接口",
+    getBaseUrl: () => $("ai6800BaseUrl").value.trim().replace(/\/+$/, '') || "https://api.lk888.ai",
+    getApiKey: () => $("ai6800Key").value.trim(),
+    async call({modelKey, systemPrompt, userInput, maxTokens, temperature, responseMode, conversationMode, signal}) {
+      const apiKey = this.getApiKey();
+      if (!apiKey) throw new Error("全模型聚合 API Key 未填写");
+      const baseUrl = this.getBaseUrl();
+
+      const ALL_MODELS = {
+        'doubao-seed-2-0-pro-260215': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'doubao-seed-1-8-251228': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'deepseek-v4-pro': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'deepseek-v4-flash': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'grok-4.2': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'gpt-5.5': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'gpt-5.5-xhigh': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'gpt-5.4': { protocol: 'openai', endpoint: '/v1/chat/completions' },
+        'claude-haiku-4-5-20251001': { protocol: 'anthropic', endpoint: '/v1/messages' },
+        'claude-opus-4-7': { protocol: 'anthropic', endpoint: '/v1/messages' },
+        'claude-opus-4-6': { protocol: 'anthropic', endpoint: '/v1/messages' },
+        'claude-sonnet-4-6': { protocol: 'anthropic', endpoint: '/v1/messages' },
+        'gemini-3.1-pro-preview': { protocol: 'gemini', endpoint: '/v1beta/models/gemini-3.1-pro-preview:generateContent' },
+        'gemini-3.1-flash-lite-preview': { protocol: 'gemini', endpoint: '/v1beta/models/gemini-3.1-flash-lite-preview:generateContent' }
+      };
+
+      const m = ALL_MODELS[modelKey];
+      if (!m) throw new Error(`未知的模型: ${modelKey}`);
+
+      let messages = [];
+      if (!conversationStore.ai6800) conversationStore.ai6800 = {};
+      if (conversationMode === "multi" && Array.isArray(conversationStore.ai6800[modelKey])) {
+        messages = [...conversationStore.ai6800[modelKey]];
+      }
+
+      if (m.protocol === 'openai' || m.protocol === 'anthropic') {
+        if (messages.length === 0 && systemPrompt) messages.push({ role: "system", content: systemPrompt });
+        if (messages.length > 0 && systemPrompt && !messages.find(x => x.role === "system")) {
+          messages.unshift({ role: "system", content: systemPrompt });
+        }
+        messages.push({ role: "user", content: userInput });
+      }
+
+      let url = baseUrl + m.endpoint;
+      let headers = {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      };
+      let body = {};
+
+      if (m.protocol === 'openai') {
+        body = {
+          model: modelKey,
+          messages,
+          max_tokens: Number(maxTokens),
+          temperature: Math.max(0.01, Math.min(Number(temperature || 0.7), 2))
+        };
+        if (responseMode === "json") body.response_format = { type: "json_object" };
+      } else if (m.protocol === 'anthropic') {
+        body = {
+          model: modelKey,
+          max_tokens: Number(maxTokens) || 4096,
+          messages: messages.filter(x => x.role !== 'system'),
+          temperature: Math.max(0.01, Math.min(Number(temperature || 0.7), 1))
+        };
+        if (systemPrompt) body.system = systemPrompt;
+      } else if (m.protocol === 'gemini') {
+        let parts = [];
+        if (systemPrompt) parts.push({ text: `System: ${systemPrompt}` });
+        parts.push({ text: userInput });
+        body = {
+          contents: [{ parts }]
+        };
+      }
+
+      log(`${modelKey} (${m.protocol}) 开始请求`);
+      const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal });
+      const text = await res.text();
+      if (!res.ok) throw new Error(`${modelKey} 请求失败：HTTP ${res.status}\n${text}`);
+
+      const data = JSON.parse(text);
+      let content = "";
+      let think = "";
+
+      if (m.protocol === 'openai') {
+        content = data.choices?.[0]?.message?.content || "";
+        think = data.choices?.[0]?.message?.reasoning_content || "";
+        if (!content && !think) content = JSON.stringify(data, null, 2);
+      } else if (m.protocol === 'anthropic') {
+        if (data.content) {
+          for (const block of data.content) {
+            if (block.type === 'thinking') think += block.thinking || '';
+            else if (block.type === 'text') content += block.text;
+          }
+        }
+        if (!content && !think) content = JSON.stringify(data, null, 2);
+      } else if (m.protocol === 'gemini') {
+        if (data.candidates?.[0]?.content?.parts) {
+          for (const part of data.candidates[0].content.parts) {
+            if (part.thought) think += part.text || '';
+            else if (part.text) content += part.text;
+          }
+        }
+        if (!content && !think) content = JSON.stringify(data, null, 2);
+      }
+
+      let finalOutput = content;
+      if (think) finalOutput = `[思考过程]\n${think}\n\n` + finalOutput;
+
+      if (conversationMode === "multi") {
+        if (m.protocol === 'openai' || m.protocol === 'anthropic') {
+           conversationStore.ai6800[modelKey] = [...messages, { role: "assistant", content: finalOutput }];
+        }
+      } else {
+        conversationStore.ai6800[modelKey] = [];
+      }
+
+      return finalOutput;
+    }
+  },
+  deepseek: {
+    label: "DeepSeek",
+    baseUrl: "https://api.deepseek.com/v1/chat/completions",
+    docs: "兼容 OpenAI 风格的文本聊天接口",
+    getApiKey: () => $("deepseekKey").value.trim(),
+    getModel: () => $("deepseekModel").value.trim() || "deepseek-chat",
+    async call({systemPrompt, userInput, maxTokens, temperature, responseMode, conversationMode, signal}) {
+      const apiKey = this.getApiKey();
+      if (!apiKey) throw new Error("DeepSeek API Key 未填写");
+
+      let messages = [];
+      if (conversationMode === "multi" && Array.isArray(conversationStore.deepseek)) {
+        messages = [...conversationStore.deepseek];
+      }
+      if (messages.length === 0 && systemPrompt) messages.push({ role: "system", content: systemPrompt });
+      if (messages.length > 0 && systemPrompt && !messages.find(m => m.role === "system")) {
+        messages.unshift({ role: "system", content: systemPrompt });
+      }
+      messages.push({ role: "user", content: userInput });
+
+      const body = {
+        model: this.getModel(),
+        messages,
+        max_tokens: maxTokens,
+        temperature
+      };
+      if (responseMode === "json") body.response_format = { type: "json_object" };
+
+      log("DeepSeek 开始请求");
+      const res = await fetch(this.baseUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type":"application/json",
+          "Authorization":`Bearer ${apiKey}`
+        },
+        body: JSON.stringify(body),
+        signal
+      });
+      const text = await res.text();
+      if (!res.ok) throw new Error(`DeepSeek 请求失败：HTTP ${res.status}\n${text}`);
+      const data = JSON.parse(text);
+      const content = data?.choices?.[0]?.message?.content ?? "[DeepSeek] 未返回可解析内容";
+
+      if (conversationMode === "multi") {
+        conversationStore.deepseek = [...messages, { role: "assistant", content }];
+      } else {
+        conversationStore.deepseek = [];
+      }
+      return content;
+    }
+  },
+
+  minimax: {
+    label: "MiniMax",
+    docs: "文本聊天接口，支持国际站和中国站切换",
+    getBaseUrl: () => ($("minimaxRegion").value === "cn"
+      ? "https://api.minimaxi.com/v1/text/chatcompletion_v2"
+      : "https://api.minimax.io/v1/text/chatcompletion_v2"),
+    getApiKey: () => $("minimaxKey").value.trim(),
+    getModel: () => $("minimaxModel").value.trim() || "MiniMax-M2.7",
+    getGroupId: () => $("minimaxGroupId").value.trim(),
+    async call({systemPrompt, userInput, maxTokens, temperature, responseMode, conversationMode, signal}) {
+      const apiKey = this.getApiKey();
+      const groupId = this.getGroupId();
+      if (!apiKey) throw new Error("MiniMax API Key 未填写");
+
+      let messages = [];
+      if (conversationMode === "multi" && Array.isArray(conversationStore.minimax)) {
+        messages = [...conversationStore.minimax];
+      }
+      if (messages.length === 0 && systemPrompt) {
+        messages.push({ role: "system", content: systemPrompt });
+      }
+      if (messages.length > 0 && systemPrompt && !messages.find(m => m.role === "system")) {
+        messages.unshift({ role: "system", content: systemPrompt });
+      }
+      messages.push({ role: "user", content: userInput });
+
+      const body = {
+        model: this.getModel(),
+        messages,
+        max_completion_tokens: maxTokens,
+        temperature: Math.max(0.01, Math.min(Number(temperature || 0.7), 1))
+      };
+      if (groupId) body.group_id = groupId;
+
+      log("MiniMax 开始请求");
+      const res = await fetch(this.getBaseUrl(), {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "Authorization":`Bearer ${apiKey}`
+        },
+        body:JSON.stringify(body),
+        signal
+      });
+
+      const text = await res.text();
+      if (!res.ok) throw new Error(`MiniMax 请求失败：HTTP ${res.status}\n${text}`);
+
+      const data = JSON.parse(text);
+      let content =
+        data?.choices?.[0]?.message?.content ||
+        data?.reply ||
+        data?.output_text ||
+        data?.base_resp?.status_msg ||
+        "[MiniMax] 未返回可解析内容";
+
+      if (responseMode === "json" && typeof content !== "string") {
+        content = JSON.stringify(content, null, 2);
+      }
+
+      if (conversationMode === "multi") {
+        conversationStore.minimax = [...messages, { role: "assistant", content }];
+      } else {
+        conversationStore.minimax = [];
+      }
+      return content;
+    }
+  }
+};
+
+function log(msg, type="info"){
+  const ts = new Date().toLocaleTimeString();
+  const prefix = type === "error" ? "[错误]" : type === "success" ? "[成功]" : type === "warn" ? "[警告]" : "[信息]";
+  const box = $("logBox");
+  box.textContent += `\n${ts} ${prefix} ${msg}`;
+  box.scrollTop = box.scrollHeight;
+}
+
+function setStatus(text){ $("statusText").textContent = "状态：" + text; }
+function setProgress(num){ $("progressBar").style.width = `${Math.max(0, Math.min(num,100))}%`; }
+
+function getSelectedModelKeys(){
+  return Array.from(document.querySelectorAll(".model-check:checked")).map(el => el.value);
+}
+function updateSelectedModelsText(){
+  const selected = getSelectedModelKeys().map(key => MODEL_REGISTRY.find(m => m.key === key)?.name || key);
+  $("selectedModelsText").textContent = "已选模型：" + (selected.length ? selected.join("、") : "无");
+}
+function updateFileStatus(){
+  $("fileStatusText").textContent = `附件：${parsedFiles.length} 个`;
+}
+
+function renderModels(){
+  const box = $("modelList");
+  box.innerHTML = "";
+  MODEL_REGISTRY.forEach(item => {
+    const node = document.createElement("label");
+    node.className = "model-card";
+    
+    let extraHtml = "";
+    if (item.key === "deepseek") {
+      extraHtml = `
+        <select class="deepseek-model-select" style="margin-top:8px; padding:4px 8px; font-size:12px; border-radius:6px; width:100%; border:1px solid var(--line2); outline:none; background:#f8fafc;">
+          <option value="deepseek-v4-flash">deepseek-v4-flash</option>
+          <option value="deepseek-v4-pro">deepseek-v4-pro</option>
+          <option value="deepseek-chat">deepseek-chat</option>
+          <option value="deepseek-reasoner">deepseek-reasoner</option>
+        </select>
+      `;
+    }
+
+    node.innerHTML = `
+      <input class="model-check" type="checkbox" value="${item.key}" ${item.checked ? "checked":""}>
+      <div style="flex:1; min-width:0">
+        <div class="title">${item.name}</div>
+        <div class="mini">${item.desc}</div>
+        ${extraHtml}
+      </div>
+      <div class="provider-pill">${item.provider}</div>
+    `;
+    box.appendChild(node);
+  });
+  
+  // 绑定 deepseek select 事件
+  const dsSelect = box.querySelector(".deepseek-model-select");
+  if (dsSelect) {
+    const dsInput = $("deepseekModel");
+    if (dsInput) {
+      // 初始同步
+      const matchOpt = Array.from(dsSelect.options).find(opt => opt.value === dsInput.value);
+      if (matchOpt) dsSelect.value = dsInput.value;
+      
+      dsSelect.addEventListener("change", (e) => {
+        dsInput.value = e.target.value;
+      });
+      
+      // 防止点击下拉框时触发 label 的 checkbox 切换
+      dsSelect.addEventListener("click", (e) => {
+        e.stopPropagation();
+      });
+      
+      // 如果输入框的值变化了，也同步回写到 select
+      dsInput.addEventListener("input", (e) => {
+        const match = Array.from(dsSelect.options).find(opt => opt.value === e.target.value);
+        if (match) dsSelect.value = e.target.value;
+      });
+    }
+  }
+  
+  updateSelectedModelsText();
+}
+
+function renderProviders(){
+  const box = $("providerList");
+  box.innerHTML = "";
+  Object.entries(PROVIDERS).forEach(([key, item]) => {
+    const node = document.createElement("div");
+    node.className = "card";
+    node.innerHTML = `
+      <div class="title">${item.label}</div>
+      <div class="mini">Base URL：<code>${item.baseUrl || (item.getBaseUrl ? item.getBaseUrl() : "")}</code></div>
+      <div class="mini">${item.docs}</div>
+    `;
+    box.appendChild(node);
+  });
+}
+
+function renderFileList(){
+  const box = $("fileList");
+  box.innerHTML = "";
+  if (!parsedFiles.length) {
+    box.innerHTML = `<div class="file-item"><div class="title">暂无附件</div><div class="mini">上传文件后，这里会显示文件解析状态。</div></div>`;
+    updateFileStatus();
+    return;
+  }
+  parsedFiles.forEach((f, idx) => {
+    const node = document.createElement("div");
+    node.className = "file-item";
+    node.innerHTML = `
+      <div class="title">${escapeHtml(f.name)}</div>
+      <div class="mini">类型：${escapeHtml(f.kind || "")}</div>
+      <div class="mini">状态：<span class="${f.ok ? 'ok' : 'warn'}">${escapeHtml(f.status || "")}</span></div>
+      <div class="mini">文本长度：${f.text ? f.text.length : 0}</div>
+      <div class="btns" style="margin-top:8px">
+        <button class="btn-secondary" data-preview="${idx}">预览</button>
+        <button class="btn-secondary" data-insert="${idx}">插入输入框</button>
+      </div>
+    `;
+    box.appendChild(node);
+  });
+  updateFileStatus();
+}
+
+function escapeHtml(s){
+  return String(s || "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+}
+
+async function readTextFile(file){
+  return await file.text();
+}
+
+async function parseDocx(file){
+  const arrayBuffer = await file.arrayBuffer();
+  const result = await mammoth.extractRawText({ arrayBuffer });
+  return result.value || "";
+}
+
+async function parsePdf(file){
+  const arrayBuffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  let out = "";
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    const strings = content.items.map(it => it.str);
+    out += `\n--- 第 ${i} 页 ---\n` + strings.join(" ") + "\n";
+  }
+  return out.trim();
+}
+
+async function parseExcel(file){
+  const arrayBuffer = await file.arrayBuffer();
+  const workbook = XLSX.read(arrayBuffer, { type: "array" });
+  let out = "";
+  workbook.SheetNames.forEach(name => {
+    const sheet = workbook.Sheets[name];
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false });
+    out += `\n--- 工作表 ${name} ---\n`;
+    rows.forEach(row => {
+      out += row.map(v => String(v ?? "")).join(" | ") + "\n";
+    });
+  });
+  return out.trim();
+}
+
+async function parseImage(file){
+  const url = URL.createObjectURL(file);
+  return { text: `[图片附件] 文件名：${file.name}\n类型：${file.type}\n大小：${file.size} 字节\n当前版本支持图片上传与预览，但未接入 OCR / 视觉理解。`, previewUrl: url };
+}
+
+function showPreview(index){
+  const f = parsedFiles[index];
+  if (!f) return;
+  if (f.previewUrl) {
+    $("previewBox").innerHTML = `
+      <div><strong>${escapeHtml(f.name)}</strong></div>
+      <div class="mini" style="margin-top:6px">${escapeHtml(f.status)}</div>
+      <img class="img-preview" src="${f.previewUrl}" alt="${escapeHtml(f.name)}">
+      <pre style="white-space:pre-wrap;line-height:1.7;margin-top:12px">${escapeHtml(f.text || "")}</pre>
+    `;
+  } else {
+    $("previewBox").innerHTML = `
+      <div><strong>${escapeHtml(f.name)}</strong></div>
+      <div class="mini" style="margin-top:6px">${escapeHtml(f.status)}</div>
+      <pre style="white-space:pre-wrap;line-height:1.7;margin-top:12px">${escapeHtml(f.text || "")}</pre>
+    `;
+  }
+}
+
+function insertFileText(index){
+  const f = parsedFiles[index];
+  if (!f) return;
+  const current = $("userInput").value.trim();
+  $("userInput").value = (current ? current + "\n\n" : "") + f.text;
+  log(`已插入附件内容：${f.name}`, "success");
+}
+
+async function handleFiles(fileList){
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+
+  for (const file of files) {
+    const lower = file.name.toLowerCase();
+    let item = { name: file.name, kind: "", status: "", text: "", ok: false, previewUrl: "" };
+
+    try {
+      if (/\.(txt|md|json|html|xml|js|ts|css|yaml|yml|csv)$/i.test(lower)) {
+        item.kind = "文本";
+        item.text = await readTextFile(file);
+        item.status = "已读取文本内容";
+        item.ok = true
+      } else if (/\.docx$/i.test(lower)) {
+        item.kind = "Word";
+        item.text = await parseDocx(file);
+        item.status = item.text ? "Word 解析成功" : "Word 未提取到正文";
+        item.ok = true;
+      } else if (/\.pdf$/i.test(lower)) {
+        item.kind = "PDF";
+        item.text = await parsePdf(file);
+        item.status = item.text ? "PDF 文本提取成功" : "PDF 未提取到文本";
+        item.ok = true;
+      } else if (/\.(xlsx|xls)$/i.test(lower)) {
+        item.kind = "Excel";
+        item.text = await parseExcel(file);
+        item.status = item.text ? "Excel 读取成功" : "Excel 未提取到内容";
+        item.ok = true;
+      } else if (/\.(png|jpg|jpeg|webp|gif|bmp)$/i.test(lower)) {
+        item.kind = "图片";
+        const r = await parseImage(file);
+        item.text = r.text;
+        item.previewUrl = r.previewUrl;
+        item.status = "图片已上传并可预览";
+        item.ok = true;
+      } else {
+        item.kind = "未知";
+        item.status = "当前版本暂不支持该格式";
+        item.text = `[不支持的文件] ${file.name}`;
+        item.ok = false;
+      }
+
+      parsedFiles.push(item);
+      log(`附件处理完成：${file.name} - ${item.status}`, item.ok ? "success" : "warn");
+    } catch (err) {
+      item.status = "解析失败: " + err.message;
+      item.text = `[解析失败] ${file.name}\n${err.message}`;
+      item.ok = false;
+      parsedFiles.push(item);
+      log(`附件解析失败：${file.name} - ${err.message}`, "error");
+    }
+  }
+
+  renderFileList();
+  if (parsedFiles.length) showPreview(parsedFiles.length - 1);
+}
+
+function appendAllParsed(){
+  const combined = parsedFiles.map(f => `【附件：${f.name}】\n${f.text || ""}`).join("\n\n");
+  if (!combined.trim()) return;
+  const current = $("userInput").value.trim();
+  $("userInput").value = (current ? current + "\n\n" : "") + combined;
+  log("已把全部附件解析内容追加到输入框", "success");
+}
+function replaceWithParsed(){
+  const combined = parsedFiles.map(f => `【附件：${f.name}】\n${f.text || ""}`).join("\n\n");
+  $("userInput").value = combined;
+  log("已用全部附件解析内容覆盖输入框", "success");
+}
+function clearFiles(){
+  parsedFiles.forEach(f => {
+    if (f.previewUrl) URL.revokeObjectURL(f.previewUrl);
+  });
+  parsedFiles = [];
+  renderFileList();
+  $("previewBox").textContent = "上传附件后，这里显示预览。";
+  log("附件列表已清空", "success");
+}
+
+function saveConfig(){
+  const cfg = {
+    ai6800Key: $("ai6800Key").value,
+    ai6800BaseUrl: $("ai6800BaseUrl").value,
+    deepseekKey: $("deepseekKey").value,
+    deepseekModel: $("deepseekModel").value,
+    minimaxKey: $("minimaxKey").value,
+    minimaxModel: $("minimaxModel").value,
+    minimaxGroupId: $("minimaxGroupId").value,
+    minimaxRegion: $("minimaxRegion").value,
+    runMode: $("runMode").value,
+    temperature: $("temperature").value,
+    maxTokens: $("maxTokens").value,
+    systemPrompt: $("systemPrompt").value,
+    conversationMode: $("conversationMode").value,
+    responseMode: $("responseMode").value,
+    selectedModels: getSelectedModelKeys()
+  };
+  localStorage.setItem("multi_ai_business_v6_config", JSON.stringify(cfg));
+  log("配置已保存到本地", "success");
+}
+async function loadConfig(){
+  try {
+    const res = await fetch('/api/settings/ai_config', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('auth_token') } });
+    const globalCfg = await res.json() || {};
+    
+    const raw = localStorage.getItem("multi_ai_business_v6_config");
+    let localCfg = {};
+    if (raw) {
+      try { localCfg = JSON.parse(raw); } catch(e){}
+    }
+    
+    $("ai6800Key").value = globalCfg.ai6800Key || localCfg.ai6800Key || "";
+    $("ai6800BaseUrl").value = globalCfg.ai6800BaseUrl || localCfg.ai6800BaseUrl || "https://api.lk888.ai";
+    $("deepseekKey").value = globalCfg.deepseekKey || localCfg.deepseekKey || "";
+    $("deepseekModel").value = globalCfg.deepseekModel || localCfg.deepseekModel || "deepseek-chat";
+    
+    // 同步配置里的模型名称到下拉框
+    const dsSelect = document.querySelector(".deepseek-model-select");
+    if (dsSelect) {
+      const match = Array.from(dsSelect.options).find(opt => opt.value === $("deepseekModel").value);
+      if (match) dsSelect.value = $("deepseekModel").value;
+    }
+    
+    $("minimaxKey").value = globalCfg.minimaxKey || localCfg.minimaxKey || "";
+    $("minimaxModel").value = globalCfg.minimaxModel || localCfg.minimaxModel || "MiniMax-M2.7";
+    $("minimaxGroupId").value = globalCfg.minimaxGroupId || localCfg.minimaxGroupId || "";
+    $("minimaxRegion").value = globalCfg.minimaxRegion || localCfg.minimaxRegion || "intl";
+    $("runMode").value = localCfg.runMode || "first";
+    $("temperature").value = localCfg.temperature || "0.7";
+    $("maxTokens").value = localCfg.maxTokens || "1200";
+    $("systemPrompt").value = localCfg.systemPrompt || "";
+    $("conversationMode").value = localCfg.conversationMode || "single";
+    $("responseMode").value = localCfg.responseMode || "text";
+
+    const selected = new Set(localCfg.selectedModels || []);
+    document.querySelectorAll(".model-check").forEach(el => {
+      el.checked = selected.has(el.value);
+    });
+    updateSelectedModelsText();
+    log("已读取配置（优先全局配置，未配置则使用本地）", "success");
+  } catch(err) {
+    log("读取配置失败：" + err.message, "error");
+  }
+}
+
+async function runTask(){
+  try {
+    const selectedKeys = getSelectedModelKeys();
+    if (!selectedKeys.length) {
+      showToast("请至少勾选一个模型", "error");
+      log("未勾选模型，无法开始生成", "warn");
+      return;
+    }
+
+    const userInput = $("userInput").value.trim();
+    if (!userInput) {
+      showToast("请输入内容，或先把附件解析结果插入输入框", "error");
+      log("输入框为空，无法开始生成", "warn");
+      return;
+    }
+
+    const firstModelKey = selectedKeys[0];
+    const firstModelDef = MODEL_REGISTRY.find(m => m.key === firstModelKey);
+    if (firstModelDef?.provider === "deepseek" && !$("deepseekKey").value.trim()) {
+      showToast("你还没有填写 DeepSeek API Key", "error");
+      log("DeepSeek API Key 未填写", "warn");
+      return;
+    }
+    if (firstModelDef?.provider === "minimax" && !$("minimaxKey").value.trim()) {
+      showToast("你还没有填写 MiniMax API Key", "error");
+      log("MiniMax API Key 未填写", "warn");
+      return;
+    }
+    if (firstModelDef?.provider === "ai6800" && !$("ai6800Key").value.trim()) {
+      showToast("你还没有填写全模型聚合 API Key", "error");
+      log("全模型聚合 API Key 未填写", "warn");
+      return;
+    }
+
+    abortController = new AbortController();
+    $("runBtn").disabled = true;
+    $("outputBox").textContent = "";
+    $("logBox").textContent = "[系统] 开始执行任务...";
+    setStatus("准备中");
+    setProgress(5);
+
+    const systemPrompt = $("systemPrompt").value.trim();
+    const runMode = $("runMode").value;
+    const responseMode = $("responseMode").value;
+    const conversationMode = $("conversationMode").value;
+    const maxTokens = Number($("maxTokens").value || 1200);
+    const temperature = Number($("temperature").value || 0.7);
+
+    const targets = runMode === "first" ? [selectedKeys[0]] : selectedKeys;
+    let finalOutput = "";
+
+    for(let i=0; i<targets.length; i++){
+      const modelKey = targets[i];
+      const modelDef = MODEL_REGISTRY.find(m => m.key === modelKey);
+      const provider = PROVIDERS[modelDef.provider];
+      const p1 = Math.round((i / targets.length) * 82) + 8;
+      const p2 = Math.round(((i + 1) / targets.length) * 82) + 8;
+
+      setStatus(`正在调用 ${modelDef.name}`);
+      setProgress(p1);
+      log(`准备调用 ${modelDef.name}`);
+
+      const result = await provider.call({
+        modelKey,
+        systemPrompt,
+        userInput,
+        maxTokens,
+        temperature,
+        responseMode,
+        conversationMode,
+        signal: abortController.signal
+      });
+
+      finalOutput += `【${modelDef.name}】
+${result}
+
+${"=".repeat(70)}
+
+`;
+      $("outputBox").textContent = finalOutput.trim();
+      setProgress(p2);
+      log(`${modelDef.name} 执行完成`, "success");
+      
+      // 保存到数据库
+      saveAiLog(modelDef.name, userInput, result);
+    }
+
+    setStatus("处理完成");
+    setProgress(100);
+    log("全部任务完成", "success");
+  } catch(err) {
+    if (err.name === "AbortError") {
+      setStatus("已中止");
+      log("任务已被手动中止", "warn");
+    } else {
+      setStatus("执行失败");
+      $("outputBox").textContent = "执行失败：\n" + (err.message || String(err));
+      log(err.message || String(err), "error");
+      showToast("执行失败，请查看日志面板或输出框中的报错信息。", "error");
+    }
+  } finally {
+    $("runBtn").disabled = false;
+    abortController = null;
+  }
+}
+
+function stopTask(){
+  if (abortController) abortController.abort();
+  else log("当前没有运行中的任务", "warn");
+}
+function clearAll(){
+  $("systemPrompt").value = "";
+  $("userInput").value = "";
+  $("outputBox").textContent = "这里会显示模型输出结果。";
+  $("logBox").textContent = "[系统] 已清空，等待操作...";
+  setProgress(0);
+  setStatus("等待开始");
+}
+function copyOutput(){
+  navigator.clipboard.writeText($("outputBox").textContent || "").then(() => log("结果已复制", "success"));
+}
+function downloadFile(filename, content, mime){
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 500);
+}
+function exportTxt(){ downloadFile("ai_output.txt", $("outputBox").textContent || "", "text/plain;charset=utf-8"); }
+function exportHtml(){
+  const html = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>AI Output</title></head><body style="font-family:Arial,'Microsoft YaHei',sans-serif;padding:24px;line-height:1.8;white-space:pre-wrap;">${escapeHtml($("outputBox").textContent || "")}
+</body></html>`;
+  downloadFile("ai_output.html", html, "text/html;charset=utf-8");
+}
+
+function bindUploadEvents(){
+  $("fileInput").addEventListener("change", e => handleFiles(e.target.files));
+
+  const drop = $("dropZone");
+  ["dragenter","dragover"].forEach(evt => drop.addEventListener(evt, e => {
+    e.preventDefault(); e.stopPropagation(); drop.classList.add("drag");
+  }));
+  ["dragleave","drop"].forEach(evt => drop.addEventListener(evt, e => {
+    e.preventDefault(); e.stopPropagation(); drop.classList.remove("drag");
+  }));
+  drop.addEventListener("drop", e => {
+    const files = e.dataTransfer.files;
+    handleFiles(files);
+  });
+}
+
+function bindEvents(){
+  $("runBtn").addEventListener("click", () => { log("点击了开始生成按钮"); runTask(); });
+  $("stopBtn").addEventListener("click", stopTask);
+  $("clearBtn").addEventListener("click", clearAll);
+  $("copyOutputBtn").addEventListener("click", copyOutput);
+  $("exportTxtBtn").addEventListener("click", exportTxt);
+  $("exportHtmlBtn").addEventListener("click", exportHtml);
+  $("saveConfigBtn").addEventListener("click", saveConfig);
+  $("loadConfigBtn").addEventListener("click", loadConfig);
+  $("appendParsedBtn").addEventListener("click", appendAllParsed);
+  $("replaceParsedBtn").addEventListener("click", replaceWithParsed);
+  $("clearFilesBtn").addEventListener("click", clearFiles);
+
+  document.addEventListener("change", e => {
+    if (e.target.classList.contains("model-check")) updateSelectedModelsText();
+    if (e.target.id === "minimaxRegion") renderProviders();
+  });
+
+  document.addEventListener("click", e => {
+    const p = e.target.getAttribute("data-preview");
+    if (p !== null) showPreview(Number(p));
+    const ins = e.target.getAttribute("data-insert");
+    if (ins !== null) insertFileText(Number(ins));
+  });
+
+  bindUploadEvents();
+}
+
+async function init() {
+  renderModels();
+  renderProviders();
+  renderFileList();
+  bindEvents();
+  await loadConfig();
+  updateSelectedModelsText();
+  updateFileStatus();
+  setStatus("等待开始");
+  setProgress(0);
+  
+  // 设置默认月份为当前月份并加载日志
+  const now = new Date();
+  const monthStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const monthInput = $("aiLogMonth");
+  if(monthInput) monthInput.value = monthStr;
+  loadAiLogs();
+}
+
+// -----------------------------------------
+// 加载与显示 AI 对话日志
+// -----------------------------------------
+async function loadAiLogs() {
+  const container = $("aiLogContainer");
+  if (!container) return;
+
+  const monthVal = $("aiLogMonth")?.value; // "YYYY-MM"
+  let url = '/api/ai/logs?limit=30';
+  
+  if (monthVal) {
+    const [year, month] = monthVal.split('-');
+    const startDate = new Date(year, month - 1, 1).getTime();
+    const endDate = new Date(year, month, 0, 23, 59, 59, 999).getTime();
+    url += `&startDate=${startDate}&endDate=${endDate}`;
+  }
+
+  try {
+    const res = await fetch(url, {
+      headers: { 'Authorization': 'Bearer ' + localStorage.getItem('auth_token') }
+    });
+    if (!res.ok) throw new Error("加载日志失败");
+    const logs = await res.json();
+    
+    if (!logs || logs.length === 0) {
+      container.innerHTML = '<div style="color:var(--t3);font-size:0.9rem;text-align:center;padding:20px;">暂无对话日志</div>';
+      return;
+    }
+
+    container.innerHTML = logs.map(log => {
+      const timeStr = new Date(log.timestamp).toLocaleString('zh-CN', {
+        year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'
+      }).replace(/\//g,'-');
+      return `
+        <div style="background:#fff; border:1px solid var(--line2); border-radius:8px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px dashed var(--line); padding-bottom:8px;">
+            <div style="font-size:0.85rem; color:var(--primary); font-weight:600;">[${escapeHtml(log.model)}]</div>
+            <div style="font-size:0.8rem; color:var(--muted);">${timeStr}</div>
+          </div>
+          <div style="font-size:0.9rem; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="color:var(--t1);">提问：</strong>
+              <button onclick="navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(log.prompt)}')).then(()=>showToast('提问已复制'))" style="border:none;background:#dcfce7;color:#059669;padding:2px 8px;border-radius:4px;font-size:12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='#bbf7d0'" onmouseout="this.style.background='#dcfce7'">复制</button>
+            </div>
+            <div style="color:var(--t2); margin-top:4px; white-space:pre-wrap; word-break:break-all;">${escapeHtml(log.prompt)}</div>
+          </div>
+          <div style="font-size:0.9rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="color:#10b981;">回答：</strong>
+              <button onclick="navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(log.response)}')).then(()=>showToast('回答已复制'))" style="border:none;background:#dcfce7;color:#059669;padding:2px 8px;border-radius:4px;font-size:12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='#bbf7d0'" onmouseout="this.style.background='#dcfce7'">复制</button>
+            </div>
+            <div style="color:var(--t2); margin-top:4px; white-space:pre-wrap; word-break:break-all;">${escapeHtml(log.response)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (err) {
+    container.innerHTML = `<div style="color:#ef4444;font-size:0.8rem;padding:10px 0;">加载失败: ${err.message}</div>`;
+  }
+}
+
+// -----------------------------------------
+// 保存 AI 对话日志到数据库
+// -----------------------------------------
+function saveAiLog(modelName, prompt, response) {
+  const user = localStorage.getItem('auth_user') || '未知用户';
+  fetch('/api/ai/logs', {
+    method: 'POST',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + localStorage.getItem('auth_token')
+    },
+    body: JSON.stringify({
+      username: user,
+      model: modelName,
+      prompt: prompt,
+      response: response
+    })
+  }).then(res => res.json())
+    .then(data => {
+      if(data.success) {
+        loadAiLogs(); // 保存成功后刷新日志列表
+      }
+    })
+    .catch(err => console.error("保存对话日志失败:", err));
+}
+
+// Ensure escapeHtml is defined at the global scope for the logs to use
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+init();
+</script>
+
+<script>
+function logout() {
+  localStorage.removeItem('auth_token');
+  localStorage.removeItem('auth_user');
+  localStorage.removeItem('auth_role');
+  localStorage.removeItem('auth_permissions');
+  location.href = 'login.html';
+}
+</script>
+<script src="utils.js"></script>
+<script src="/nav-auth.js?v=1781600000000"></script>
+</body>
+</html>

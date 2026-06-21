@@ -1,0 +1,10 @@
+{
+  "suite": "Security",
+  "account": "管理员",
+  "role": "admin",
+  "target": "POST /api/delete-image",
+  "expected": "400 or 403",
+  "actual": "403; keys=error; body={\"error\":\"Invalid path: ../server.js\"}",
+  "message": "",
+  "data": null
+}

@@ -1,0 +1,37 @@
+{
+  "suite": "UI",
+  "account": "管理员",
+  "role": "admin",
+  "target": "1440x900",
+  "expected": "no horizontal overflow",
+  "actual": "overflow=true; scrollWidth=1473; cards=40",
+  "message": "",
+  "data": {
+    "innerWidth": 1440,
+    "innerHeight": 900,
+    "bodyScrollWidth": 1473,
+    "horizontalOverflow": true,
+    "cardCount": 40,
+    "columns": 5,
+    "overflowCandidates": [
+      {
+        "tag": "div",
+        "id": "",
+        "className": "hd-right",
+        "x": 834,
+        "width": 639,
+        "right": 1473,
+        "text": "过滤▼\n大\n中\n小\n密\n超密\n时间轴\n列表\n回收站\n🔍\n退出\n新增"
+      },
+      {
+        "tag": "button",
+        "id": "addCardBtn",
+        "className": "add-card-btn",
+        "x": 1418,
+        "width": 54,
+        "right": 1473,
+        "text": "新增"
+      }
+    ]
+  }
+}

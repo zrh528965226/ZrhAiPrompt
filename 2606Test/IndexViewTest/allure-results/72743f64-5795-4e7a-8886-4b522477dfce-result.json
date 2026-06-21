@@ -1,0 +1,70 @@
+{
+  "uuid": "72743f64-5795-4e7a-8886-4b522477dfce",
+  "historyId": "4fe651c10a23426ffced740e07e4cb48",
+  "testCaseId": "8360eb5eb07d4bcadb071be5b3e4e54d",
+  "name": "重命名标签缺少 newTag 返回 400",
+  "fullName": "IndexView.API-Negative.admin.重命名标签缺少 newTag 返回 400",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "400; keys=error; body={\"error\":\"Missing tags\"}",
+    "trace": "Target: POST /api/prompts/rename-custom-tag\nExpected: 400\nActual: 400; keys=error; body={\"error\":\"Missing tags\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Negative"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/prompts/rename-custom-tag"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "72743f64-5795-4e7a-8886-4b522477dfce-details",
+      "source": "72743f64-5795-4e7a-8886-4b522477dfce-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284181451,
+  "stop": 1781284181451
+}

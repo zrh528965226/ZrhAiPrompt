@@ -1,0 +1,10 @@
+{
+  "suite": "API-Negative",
+  "account": "普通用户",
+  "role": "user",
+  "target": "GET /api/prompt/__not_exists__",
+  "expected": "404",
+  "actual": "404; keys=error; body={\"error\":\"Prompt not found\"}",
+  "message": "",
+  "data": null
+}

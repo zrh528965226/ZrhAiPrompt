@@ -1,0 +1,70 @@
+{
+  "uuid": "5dd009b1-88f6-47d9-9611-3e9bfe328275",
+  "historyId": "58f8bf07a9c3c7db305bb94e74a2313e",
+  "testCaseId": "d15214c7f86770edf9f506123bce5439",
+  "name": "删除图片拒绝越权路径",
+  "fullName": "IndexView.Security.user.删除图片拒绝越权路径",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "403; keys=error; body={\"error\":\"Invalid path: ../server.js\"}",
+    "trace": "Target: POST /api/delete-image\nExpected: 400 or 403\nActual: 403; keys=error; body={\"error\":\"Invalid path: ../server.js\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Security"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "critical"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/delete-image"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "5dd009b1-88f6-47d9-9611-3e9bfe328275-details",
+      "source": "5dd009b1-88f6-47d9-9611-3e9bfe328275-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284162473,
+  "stop": 1781284162473
+}

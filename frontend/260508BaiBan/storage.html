@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云端存储 - ZrhAiPrompts</title>
+<script>
+    if (!localStorage.getItem('auth_token')) {
+        window.location.href = '../login.html';
+    }
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="whiteboard.css">
+<link rel="stylesheet" href="storage.css">
+</head>
+<body>
+
+<div class="hd">
+    <div class="logo" onclick="location.href='../'">ZrhAi<em>Prompts</em></div>
+    <div class="nav-area" id="commonNavArea" data-prefix="../">
+        <!-- Common navigation will be injected here by nav-auth.js -->
+    </div>
+</div>
+
+<div class="topbar">
+  <button class="btn" id="btnBack" style="display:none">⬅️ 返回</button>
+  <button class="btn" id="btnMkdir">📁 新建文件夹</button>
+  <button class="btn primary" id="btnUpload">📤 上传文件</button>
+  <input type="file" id="fileInput" style="display:none" multiple>
+  <span class="spacer"></span>
+  <div class="breadcrumb" id="breadcrumb">
+    <span class="breadcrumb-item" data-id="root">根目录</span>
+  </div>
+</div>
+
+<div class="storage-container">
+  <div class="file-grid" id="fileGrid">
+    <!-- Files and folders will be rendered here -->
+  </div>
+  <!-- 拖拽上传覆盖层 -->
+  <div class="drag-overlay" id="dragOverlay">
+    <div class="drag-overlay-content">
+      <div style="font-size: 48px; margin-bottom: 16px;">📥</div>
+      <h2>松开鼠标上传文件</h2>
+      <p>支持多文件、图片、视频等</p>
+    </div>
+  </div>
+</div>
+
+<!-- Rename Modal -->
+<div class="modal-overlay" id="renameModal" style="display:none">
+  <div class="modal">
+    <h3>重命名</h3>
+    <input type="text" id="newNameInput" placeholder="输入新名称">
+    <div class="actions">
+      <button class="btn" onclick="closeModal('renameModal')">取消</button>
+      <button class="btn primary" id="confirmRename">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mkdir Modal -->
+<div class="modal-overlay" id="mkdirModal" style="display:none">
+  <div class="modal">
+    <h3>新建文件夹</h3>
+    <input type="text" id="folderNameInput" placeholder="文件夹名称">
+    <div class="actions">
+      <button class="btn" onclick="closeModal('mkdirModal')">取消</button>
+      <button class="btn primary" id="confirmMkdir">创建</button>
+    </div>
+  </div>
+</div>
+
+<script src="storage.js"></script>
+<script src="../utils.js"></script>
+<script src="/nav-auth.js?v=1781600000000"></script>
+</body>
+</html>

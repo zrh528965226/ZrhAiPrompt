@@ -1,0 +1,70 @@
+{
+  "uuid": "ba12f642-85df-4d3a-a644-07c041555226",
+  "historyId": "87634736ffe740df137d3ffa7ec30aa6",
+  "testCaseId": "9c5952b9cffa9d0f1997b7a91e7281f2",
+  "name": "错误密码不能登录",
+  "fullName": "Index.Auth.user.错误密码不能登录",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "401; keys=success,message; body={\"success\":false,\"message\":\"用户名或密码错误\"}",
+    "trace": "Target: POST /api/login\nExpected: 401\nActual: 401; keys=success,message; body={\"success\":false,\"message\":\"用户名或密码错误\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Auth"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/login"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "ba12f642-85df-4d3a-a644-07c041555226-details",
+      "source": "ba12f642-85df-4d3a-a644-07c041555226-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487631,
+  "stop": 1781276487631
+}

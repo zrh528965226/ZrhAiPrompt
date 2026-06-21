@@ -1,0 +1,70 @@
+{
+  "uuid": "24d58412-ee9d-4843-8c27-312169456c40",
+  "historyId": "7ebda06e474013f3b76b2456436ec2ea",
+  "testCaseId": "74112f874b20ef5f5fc7562f16db3bb0",
+  "name": "搜索框输入 KFC 后页面可更新",
+  "fullName": "Index.UI.user.搜索框输入 KFC 后页面可更新",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "cards=1; first=1288 | 2026.6.4 | 🔒 无权限查看 | KFC海报",
+    "trace": "Target: #si\nExpected: search action completes without crash\nActual: cards=1; first=1288 | 2026.6.4 | 🔒 无权限查看 | KFC海报"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "UI"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "#si"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "24d58412-ee9d-4843-8c27-312169456c40-details",
+      "source": "24d58412-ee9d-4843-8c27-312169456c40-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276500765,
+  "stop": 1781276500765
+}

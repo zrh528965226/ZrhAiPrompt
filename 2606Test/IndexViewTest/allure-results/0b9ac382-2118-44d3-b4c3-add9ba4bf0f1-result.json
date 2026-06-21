@@ -1,0 +1,70 @@
+{
+  "uuid": "0b9ac382-2118-44d3-b4c3-add9ba4bf0f1",
+  "historyId": "5f61067756724cb723305c68dc4edd47",
+  "testCaseId": "a5818801450e150b45aa9356c8770645",
+  "name": "frontend/utils.js 语法检查",
+  "fullName": "IndexView.Static.system.frontend/utils.js 语法检查",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "Syntax OK",
+    "trace": "Target: frontend/utils.js\nExpected: Syntax OK\nActual: Syntax OK"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Static"
+    },
+    {
+      "name": "subSuite",
+      "value": "System"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "system"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "system"
+    },
+    {
+      "name": "role",
+      "value": "system"
+    },
+    {
+      "name": "target",
+      "value": "frontend/utils.js"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "0b9ac382-2118-44d3-b4c3-add9ba4bf0f1-details",
+      "source": "0b9ac382-2118-44d3-b4c3-add9ba4bf0f1-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284161959,
+  "stop": 1781284161959
+}

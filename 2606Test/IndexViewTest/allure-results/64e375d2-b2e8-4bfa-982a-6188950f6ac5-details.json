@@ -1,0 +1,10 @@
+{
+  "suite": "API-Activities",
+  "account": "管理员",
+  "role": "admin",
+  "target": "GET /api/activities?limit=5",
+  "expected": "200 + array",
+  "actual": "200; count=5",
+  "message": "",
+  "data": null
+}

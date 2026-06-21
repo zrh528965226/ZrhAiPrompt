@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AllApi - 全局大模型配置与并发测试</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --bg-soft: #F1F5F9;
+    --card: #FFFFFF;
+    --card-soft: rgba(255,255,255,0.82);
+    --t1: #1E293B;
+    --t2: #475569;
+    --t3: #94A3B8;
+    --bd: #E2E8F0;
+    --bd-strong: #CBD5E1;
+    --or: #FF6B2B;
+    --or-hover: #E85D22;
+    --or-soft: rgba(255, 107, 43, 0.1);
+    --red: #EF4444;
+    --green: #10B981;
+    --blue: #3B82F6;
+    --sh: 0 16px 40px rgba(15,23,42,0.06);
+    --sh-soft: 0 10px 24px rgba(15,23,42,0.04);
+    --font: 'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font);
+    background:
+      radial-gradient(circle at top left, rgba(255,107,43,0.08), transparent 22%),
+      radial-gradient(circle at top right, rgba(59,130,246,0.07), transparent 18%),
+      linear-gradient(180deg, #f8fafc 0%, #f3f7fb 52%, #eef4fa 100%);
+    color: var(--t1);
+    min-height: 100vh;
+    padding-top: 62px;
+  }
+  
+  /* Header Styles Matching Other Pages */
+  .hd{position:fixed;top:0;z-index:100;background:rgba(255,255,255,.85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(226,232,240,.6);height:62px;padding:0 24px;display:flex;align-items:center;gap:16px;left:0;right:0;}
+  .logo{font-size:1.25rem;font-weight:800;color:var(--t1);cursor:pointer;user-select:none;flex-shrink:0}.logo em{font-style:normal;color:var(--or)}
+  .nav-area{display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .nb{padding:5px 14px;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;border:none;font-family:var(--font);transition:all .2s;background:0 0;color:var(--t2); text-decoration:none; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; height: 32px;}
+  .nb.a{background:var(--or);color:#fff}.nb:not(.a){background:0 0;color:var(--t2)}.nb:not(.a):hover{background:#f1f5f9;color:var(--t1)}
+  .nb.logout { color: #ef4444; } .nb.logout:hover { background: #fef2f2; color: #dc2626; }
+  
+  .dropdown { position: relative; display: inline-block; padding-bottom: 10px; margin-bottom: -10px;}
+  .dropdown-content { display: none; position: absolute; background-color: var(--card, #fff); min-width: 120px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); z-index: 200; border-radius: 8px; top: 100%; left: 50%; transform: translateX(-50%); padding: 4px 0; border: 1px solid var(--bd, #e2e8f0); margin-top: 0;}
+  .dropdown-content .nb-drop { display: block; width: 100%; text-align: center; background: none; border: none; color: var(--t2, #434345); padding: 10px 16px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background 0.2s; font-family: var(--font); }
+  .dropdown-content .nb-drop:hover { background-color: #f1f5f9; color: var(--t1); }
+  .dropdown-content .nb-drop.a { background-color: #fef2f2; color: #ef4444; }
+  .dropdown:hover .dropdown-content { display: block; }
+  
+  /* Container */
+  .container { max-width: 1540px; margin: 0 auto; padding: 24px 22px 30px; display: grid; grid-template-columns: minmax(300px, 336px) minmax(0, 1fr); gap: 24px; align-items: start; }
+  
+  /* Left Panel - Configs */
+  .left-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: sticky;
+    top: 82px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    padding-right: 6px;
+    padding-bottom: 8px;
+    scroll-padding-bottom: 36px;
+  }
+  .card {
+    background: var(--card-soft);
+    border: 1px solid rgba(226,232,240,0.9);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: var(--sh-soft);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .panel-section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 4px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--t3);
+  }
+  .panel-section-label::after {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: rgba(148,163,184,0.45);
+  }
+  .card h3 { margin: 0 0 12px 0; font-size: 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .config-card { position: relative; overflow: hidden; }
+  .config-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, rgba(255,107,43,0.9), rgba(59,130,246,0.55));
+    opacity: 0.72;
+  }
+  .config-card.is-collapsed { padding-bottom: 14px; }
+  .config-card.is-collapsed .config-card-body { display: none; }
+  .card-title-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-title-main { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
+  .collapse-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid rgba(226,232,240,0.95);
+    background: rgba(255,255,255,0.85);
+    color: var(--t2);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .collapse-btn:hover { color: var(--t1); background: #fff; border-color: rgba(255,107,43,0.28); }
+  .config-card-body { margin-top: 10px; }
+  
+  .form-group { margin-bottom: 10px; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-group label { display: block; font-size: 12px; color: var(--t2); font-weight: 600; margin-bottom: 5px; }
+  .form-group.form-group-inline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .form-group.form-group-inline label {
+    width: 72px;
+    flex: 0 0 72px;
+    margin-bottom: 0;
+    text-align: left;
+  }
+  .form-group.form-group-inline > .form-input,
+  .form-group.form-group-inline > .input-row {
+    flex: 1;
+    min-width: 0;
+  }
+  .form-input {
+    width: 100%;
+    padding: 9px 11px;
+    font-size: 12px;
+    border: 1px solid var(--bd);
+    border-radius: 9px;
+    font-family: inherit;
+    background: rgba(255,255,255,0.92);
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .form-input:focus {
+    outline: none;
+    border-color: rgba(255,107,43,0.65);
+    box-shadow: 0 0 0 4px rgba(255,107,43,0.12);
+    background: #fff;
+  }
+  
+  .btn { padding: 9px 14px; font-size: 13px; font-weight: 600; border-radius: 11px; cursor: pointer; border: none; font-family: inherit; transition: all 0.2s; }
+  .btn-primary { background: linear-gradient(135deg, var(--or), #ff874f); color: #fff; width: 100%; box-shadow: 0 10px 22px rgba(255,107,43,0.22); }
+  .btn-primary:hover { background: var(--or-hover); transform: translateY(-1px); }
+  .btn-secondary { background: rgba(255,255,255,0.88); border: 1px solid var(--bd); color: var(--t2); }
+  .btn-secondary:hover { border-color: var(--bd-strong); background: #fff; color: var(--t1); }
+  .save-card {
+    position: static;
+    margin-top: 0;
+    padding: 14px;
+    background: linear-gradient(180deg, rgba(248,250,252,0.96), rgba(255,255,255,0.94));
+    box-shadow: 0 8px 18px rgba(15,23,42,0.05);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .save-card .btn-primary {
+    min-height: 42px;
+    box-shadow: none;
+    background: rgba(255,255,255,0.96);
+    color: var(--t1);
+    border: 1px solid rgba(226,232,240,0.95);
+  }
+  .save-card .btn-primary:hover { background: #fff; border-color: rgba(255,107,43,0.3); color: var(--or-hover); }
+  .save-card-tip {
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--t3);
+  }
+  
+  .input-row { display: flex; gap: 6px; align-items: center; }
+  .eye-btn { background: rgba(241,245,249,0.9); border: 1px solid var(--bd); border-radius: 9px; padding: 9px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--t2); min-width: 38px; }
+  .eye-btn:hover { background: #e2e8f0; }
+
+  /* Right Panel - Testing */
+  .right-panel { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .test-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(226,232,240,0.85);
+    background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(250,252,255,0.9));
+    box-shadow: 0 12px 28px rgba(15,23,42,0.05);
+  }
+  .hero-copy h2 { margin: 6px 0 6px; font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; }
+  .hero-copy p { margin: 0; max-width: 620px; font-size: 13px; line-height: 1.7; color: var(--t2); }
+  .hero-kicker { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: 999px; background: rgba(255,107,43,0.08); color: var(--or); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+  .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(92px, 1fr)); gap: 10px; min-width: 320px; }
+  .hero-stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid rgba(226,232,240,0.85);
+  }
+  .hero-stat strong { font-size: 22px; line-height: 1; }
+  .stat-label { font-size: 11px; font-weight: 700; color: var(--t3); text-transform: uppercase; letter-spacing: 0.04em; }
+  .test-area { background: rgba(255,255,255,0.88); border: 1px solid rgba(226,232,240,0.9); border-radius: 22px; box-shadow: var(--sh); display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+  
+  .bottom-actions {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px 20px;
+    border-top: 1px solid rgba(226,232,240,0.95);
+    background: linear-gradient(180deg, rgba(248,250,252,0.82), rgba(255,255,255,0.98));
+    gap: 16px;
+    position: static;
+    box-shadow: none;
+  }
+  .workspace-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .workspace-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .workspace-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--t1);
+  }
+  .workspace-subtitle {
+    font-size: 12px;
+    color: var(--t3);
+    line-height: 1.7;
+  }
+  .workspace-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .summary-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid rgba(226,232,240,0.92);
+    color: var(--t2);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .workspace-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr); gap: 16px; }
+  .workspace-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(226,232,240,0.95);
+    background: rgba(255,255,255,0.88);
+    box-shadow: var(--sh-soft);
+    min-width: 0;
+  }
+  .prompt-box {
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,248,244,0.84));
+    border-color: rgba(255,107,43,0.14);
+  }
+  .panel-label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .panel-label { font-size: 13px; font-weight: 700; color: var(--t2); }
+  .panel-helper { font-size: 12px; color: var(--t3); }
+  .log-panel-controls { display: inline-flex; align-items: center; gap: 8px; }
+  .text-btn {
+    border: none;
+    background: transparent;
+    color: var(--t3);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+  }
+  .text-btn:hover { color: var(--t1); }
+  .prompt-box, .log-box-container { min-width: 0; }
+  .prompt-textarea {
+    width: 100%;
+    min-height: 136px;
+    padding: 14px 14px;
+    border: 1px solid var(--bd);
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.7;
+    background: #fff;
+    resize: vertical;
+  }
+  .prompt-textarea:focus { outline: none; border-color: rgba(255,107,43,0.65); box-shadow: 0 0 0 4px rgba(255,107,43,0.1); }
+  .prompt-hint {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .prompt-hint span {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.92);
+    border: 1px solid rgba(226,232,240,0.9);
+    color: var(--t3);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .log-textarea {
+    width: 100%;
+    min-height: 136px;
+    padding: 14px;
+    border: 1px solid rgba(15,23,42,0.16);
+    border-radius: 14px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    background: linear-gradient(180deg, #152033 0%, #0f172a 100%);
+    color: #8ef3c4;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    line-height: 1.6;
+  }
+  .log-summary {
+    display: none;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px dashed rgba(148,163,184,0.45);
+    background: rgba(248,250,252,0.9);
+    color: var(--t3);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .bottom-actions.logs-collapsed .workspace-grid { grid-template-columns: minmax(0, 1fr) minmax(240px, 0.52fr); }
+  .bottom-actions.logs-collapsed .log-textarea { display: none; }
+  .bottom-actions.logs-collapsed .log-summary { display: block; }
+  .action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(226,232,240,0.94);
+    background: rgba(255,255,255,0.94);
+    box-shadow: var(--sh-soft);
+  }
+  .action-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .concurrency-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.92);
+    border: 1px solid rgba(226,232,240,0.95);
+  }
+  .concurrency-box .form-input { width: 84px; padding: 8px 10px; }
+  .action-tip { font-size: 12px; color: var(--t3); }
+  .action-buttons { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  
+  /* Model Selection Grid */
+  .model-section-header {
+    padding: 16px 20px;
+    background: rgba(255,255,255,0.82);
+    border-bottom: 1px solid rgba(226,232,240,0.95);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .model-section-header.alt { background: rgba(248,250,252,0.96); border-top: 1px solid rgba(226,232,240,0.95); }
+  .section-heading { display: flex; flex-direction: column; gap: 6px; }
+  .section-title { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; color: var(--t1); }
+  .section-title em { font-style: normal; color: var(--t3); font-size: 12px; font-weight: 600; }
+  .section-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; }
+  .section-counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: rgba(255,107,43,0.08);
+    color: var(--or);
+    font-weight: 700;
+  }
+  .section-link { color: var(--t2); text-decoration: none; font-weight: 600; }
+  .section-link.primary { color: var(--or); }
+  .section-link:hover { color: var(--t1); }
+  .model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; padding: 16px 20px 18px; border-bottom: 1px solid rgba(226,232,240,0.95); background: rgba(248,250,252,0.48); }
+  .model-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--t1);
+    cursor: pointer;
+    padding: 13px 14px;
+    border: 1px solid rgba(226,232,240,0.95);
+    border-radius: 16px;
+    background: rgba(255,255,255,0.92);
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    min-height: 70px;
+  }
+  .model-item:hover { transform: translateY(-1px); border-color: rgba(255,107,43,0.32); box-shadow: var(--sh-soft); background: #fff; }
+  .model-item.is-checked {
+    border-color: rgba(255,107,43,0.45);
+    background: linear-gradient(180deg, rgba(255,255,255,1), rgba(255,247,242,0.96));
+    box-shadow: 0 12px 24px rgba(255,107,43,0.12);
+  }
+  .model-item input { cursor: pointer; width: 16px; height: 16px; margin-top: 2px; accent-color: var(--or); flex-shrink: 0; }
+  .model-item-content { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .model-item-title { font-size: 13px; line-height: 1.5; font-weight: 700; color: var(--t1); word-break: break-word; }
+  .model-item-meta {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--t2);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  
+  /* Results Area */
+  .results-area {
+    padding: 18px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 18px;
+    align-content: flex-start;
+    background: linear-gradient(180deg, rgba(246,249,252,0.78), rgba(248,250,252,0.92));
+    min-height: 320px;
+  }
+  .results-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px 20px;
+    border-top: 1px solid rgba(226,232,240,0.95);
+    border-bottom: 1px solid rgba(226,232,240,0.95);
+    background: rgba(255,255,255,0.9);
+  }
+  .results-toolbar-main { display: flex; flex-direction: column; gap: 6px; }
+  .results-toolbar-title { font-size: 14px; font-weight: 800; color: var(--t1); }
+  .results-toolbar-meta { font-size: 12px; color: var(--t3); }
+  .results-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .results-summary-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(248,250,252,0.98);
+    border: 1px solid rgba(226,232,240,0.94);
+    color: var(--t2);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .results-toolbar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex-wrap: wrap; }
+  .results-filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .results-batch-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .filter-chip {
+    border: 1px solid rgba(226,232,240,0.95);
+    background: rgba(248,250,252,0.92);
+    color: var(--t2);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-chip:hover { border-color: rgba(255,107,43,0.28); color: var(--t1); background: #fff; }
+  .filter-chip.is-active { background: rgba(255,107,43,0.12); border-color: rgba(255,107,43,0.3); color: var(--or); }
+  .mini-action-btn {
+    border: 1px solid rgba(226,232,240,0.95);
+    background: rgba(255,255,255,0.92);
+    color: var(--t2);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mini-action-btn:hover { color: var(--t1); background: #fff; border-color: rgba(59,130,246,0.25); }
+  .result-card {
+    background: rgba(255,255,255,0.96);
+    border: 1px solid rgba(226,232,240,0.98);
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--sh-soft);
+    min-width: 0;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  }
+  .result-card:hover { transform: translateY(-2px); box-shadow: var(--sh); }
+  .result-card.is-hidden { display: none; }
+  .result-card.is-running { border-color: rgba(245,158,11,0.34); box-shadow: 0 14px 28px rgba(245,158,11,0.12); }
+  .result-card.is-success { border-color: rgba(16,185,129,0.26); }
+  .result-card.is-error { border-color: rgba(239,68,68,0.28); }
+  .result-card[data-model-type="text"] .result-header { box-shadow: inset 0 3px 0 rgba(59,130,246,0.72); }
+  .result-card[data-model-type="image"] .result-header { box-shadow: inset 0 3px 0 rgba(255,107,43,0.72); }
+  .result-header {
+    padding: 14px 16px;
+    background: linear-gradient(180deg, rgba(248,250,252,0.95), rgba(255,255,255,0.98));
+    border-bottom: 1px solid rgba(226,232,240,0.95);
+    font-weight: bold;
+    font-size: 13px;
+    color: var(--t1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .result-header-info { display:flex; align-items:center; gap:8px; min-width:0; }
+  .result-header-stack { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .result-topline { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .result-title { font-size: 13px; font-weight: 800; color: var(--t1); word-break: break-word; }
+  .result-subtitle { font-size: 11px; color: var(--t3); line-height: 1.5; }
+  .result-type-pill {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .type-pill-text { background: rgba(59,130,246,0.1); color: var(--blue); }
+  .type-pill-image { background: rgba(255,107,43,0.1); color: var(--or); }
+  .result-body {
+    padding: 16px;
+    font-size: 13px;
+    color: var(--t2);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-y: auto;
+    max-height: 520px;
+    line-height: 1.7;
+    background: rgba(255,255,255,0.92);
+  }
+  .text-result-body {
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,250,252,0.96));
+    font-size: 13px;
+  }
+  .image-result-body {
+    background: linear-gradient(180deg, rgba(255,251,248,0.92), rgba(255,255,255,0.98));
+  }
+  .image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 180px;
+    padding: 20px;
+    border: 1px dashed rgba(255,107,43,0.22);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255,247,242,0.78), rgba(255,255,255,0.96));
+    color: var(--t3);
+    text-align: center;
+    line-height: 1.8;
+  }
+  .result-img { width: 100%; height: auto; border-radius: 6px; margin-top: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: pointer; }
+  .model-params { padding: 12px 16px; border-bottom: 1px solid rgba(226,232,240,0.95); background: rgba(248,250,252,0.92); display: flex; flex-wrap: wrap; gap: 10px; }
+  .param-select, .param-n { width: 100%; font-size: 12px; padding: 7px 8px; border: 1px solid var(--bd); border-radius: 8px; background: #fff; }
+  
+  .btn-single-run { background: #fff; border: 1px solid var(--bd); border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer; color: var(--t1); font-weight: 700; transition: all 0.2s; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .btn-single-run:hover { background: var(--or); color: #fff; border-color: var(--or); }
+  .btn-single-run:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+  
+  .status-badge { font-size: 11px; padding: 5px 9px; border-radius: 999px; font-weight: 700; }
+  .status-waiting { background: #e2e8f0; color: #475569; }
+  .status-running { background: #fef3c7; color: #d97706; }
+  .status-success { background: #d1fae5; color: #059669; }
+  .status-error { background: #fee2e2; color: #dc2626; }
+  .empty-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--t3);
+    font-size: 13px;
+    margin: 28px auto;
+    max-width: 460px;
+    line-height: 1.8;
+    padding: 24px 28px;
+    border-radius: 18px;
+    border: 1px dashed rgba(148,163,184,0.36);
+    background: rgba(255,255,255,0.78);
+  }
+
+  /* Toast */
+  #toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); background: rgba(0,0,0,0.8); color: #fff; padding: 12px 24px; border-radius: 8px; font-size: 14px; z-index: 10000; opacity: 0; transition: all 0.3s; pointer-events: none; }
+  #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  @media (max-width: 1200px) {
+    .container { grid-template-columns: 1fr; }
+    .left-panel { position: static; max-height: none; overflow: visible; padding-right: 0; }
+    .hero-stats { min-width: 0; }
+    .workspace-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 900px) {
+    .container { padding: 18px 14px 24px; }
+    .hd { padding: 0 14px; }
+    .test-header { flex-direction: column; align-items: stretch; }
+    .hero-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+    .model-grid { grid-template-columns: 1fr; }
+    .results-area { grid-template-columns: 1fr; }
+    .action-bar { align-items: stretch; }
+  }
+
+  @media (max-width: 640px) {
+    body { padding-top: 62px; }
+    .hero-copy h2 { font-size: 20px; }
+    .hero-stats { grid-template-columns: 1fr; }
+    .form-group.form-group-inline {
+      display: block;
+    }
+    .form-group.form-group-inline label {
+      width: auto;
+      flex: none;
+      margin-bottom: 5px;
+    }
+    .model-section-header,
+    .bottom-actions,
+    .test-header { padding-left: 16px; padding-right: 16px; }
+    .results-area { padding: 16px; }
+    .workspace-header { align-items: stretch; }
+    .action-buttons { width: 100%; }
+    .action-buttons .btn { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div class="logo" id="logoHome">ZrhAi<em>Prompts</em></div>
+  <div class="nav-area" id="commonNavArea"></div>
+  <div style="font-size: 13px; color: var(--t2); font-weight: 600; margin-left: auto; position: absolute; left: 50%; transform: translateX(-50%);"></div>
+</div>
+
+<div class="container">
+  <!-- Left Panel: API Configurations -->
+  <div class="left-panel">
+    <div class="panel-section-label">基础配置</div>
+    <div class="card config-card" data-config-section="ai6800">
+      <div class="card-title-wrap">
+        <div class="card-title-row">
+          <div class="card-title-main">
+            <h3>GPT2 / AI6800 平台</h3>
+          </div>
+          <button class="collapse-btn" type="button" data-config-toggle="ai6800">收起</button>
+        </div>
+      </div>
+      <div class="config-card-body">
+      <div class="form-group form-group-inline">
+        <label>Base URL</label>
+        <input type="text" id="cfgAi6800Url" class="form-input" value="https://api.lk888.ai">
+      </div>
+      <div class="form-group form-group-inline">
+        <label>API Key</label>
+        <div class="input-row">
+          <input type="password" id="cfgAi6800Key" class="form-input" placeholder="sk-...">
+          <button class="eye-btn" type="button" data-toggle-target="cfgAi6800Key">👁</button>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <div class="card config-card" data-config-section="deepseek">
+      <div class="card-title-wrap">
+        <div class="card-title-row">
+          <div class="card-title-main">
+            <h3>DeepSeek 官方</h3>
+          </div>
+          <button class="collapse-btn" type="button" data-config-toggle="deepseek">收起</button>
+        </div>
+      </div>
+      <div class="config-card-body">
+      <div class="form-group form-group-inline">
+        <label>Base URL</label>
+        <input type="text" id="cfgDsUrl" class="form-input" value="https://api.deepseek.com">
+      </div>
+      <div class="form-group form-group-inline">
+        <label>API Key</label>
+        <div class="input-row">
+          <input type="password" id="cfgDsKey" class="form-input" placeholder="sk-...">
+          <button class="eye-btn" type="button" data-toggle-target="cfgDsKey">👁</button>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <div class="card config-card" data-config-section="minimax">
+      <div class="card-title-wrap">
+        <div class="card-title-row">
+          <div class="card-title-main">
+            <h3>MiniMax 官方</h3>
+          </div>
+          <button class="collapse-btn" type="button" data-config-toggle="minimax">收起</button>
+        </div>
+      </div>
+      <div class="config-card-body">
+      <div class="form-group form-group-inline">
+        <label>API Key</label>
+        <div class="input-row">
+          <input type="password" id="cfgMmKey" class="form-input" placeholder="sk-...">
+          <button class="eye-btn" type="button" data-toggle-target="cfgMmKey">👁</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Group ID (可选)</label>
+        <input type="text" id="cfgMmGroup" class="form-input" placeholder="2036015227660673311">
+      </div>
+      <div class="form-group">
+        <label>接口区域</label>
+        <select id="cfgMmRegion" class="form-input">
+          <option value="cn">中国站 api.minimaxi.com</option>
+          <option value="intl">国际站 api.minimax.chat</option>
+        </select>
+      </div>
+      </div>
+    </div>
+
+    <div hidden aria-hidden="true">
+      <input type="hidden" id="cfgAiDrawUrl" value="https://ggapi.timiai.cc">
+      <input type="hidden" id="cfgAiDrawKey" value="">
+    </div>
+    <div class="panel-section-label">保存同步</div>
+    <div class="card save-card">
+      <button class="btn btn-primary" id="btnSaveConfig" type="button">保存当前配置到数据库</button>
+      <div class="save-card-tip">配置保存后会同步到数据库，并保留本地脱敏缓存，方便你下次继续测试。</div>
+    </div>
+  </div>
+
+  <!-- Right Panel: Concurrent Testing -->
+  <div class="right-panel">
+    <div class="test-header">
+      <div class="hero-copy">
+        <span class="hero-kicker">Workspace</span>
+        <h2>多模型并发测试工作台</h2>
+        <p>在同一视图里完成配置确认、模型选择、提示词输入和结果对比，适合连续验证文本与绘图接口的可用性。</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="stat-label">可用模型</span>
+          <strong id="statTotalModels">0</strong>
+        </div>
+        <div class="hero-stat">
+          <span class="stat-label">已选模型</span>
+          <strong id="statSelectedModels">0</strong>
+        </div>
+        <div class="hero-stat">
+          <span class="stat-label">运行中</span>
+          <strong id="statActiveModels">0</strong>
+        </div>
+      </div>
+    </div>
+    
+    <div class="test-area">
+      <!-- Model Selection -->
+      <div class="model-section-header">
+        <div class="section-heading">
+          <span class="section-title">文本生成模型 <em>文本接口</em></span>
+        </div>
+        <div class="section-actions">
+            <span class="section-counter" id="textModelCount">0 个</span>
+            <a href="#" class="section-link primary" data-select-type="text" data-select-check="true">全选文本</a>
+            <a href="#" class="section-link" data-select-type="text" data-select-check="false">清空文本</a>
+        </div>
+      </div>
+      <div class="model-grid" id="textModelGrid">
+        <!-- Generated by JS -->
+      </div>
+
+      <div class="model-section-header alt">
+        <div class="section-heading">
+          <span class="section-title">图像生成模型 <em>绘图接口</em></span>
+        </div>
+        <div class="section-actions">
+            <span class="section-counter" id="imageModelCount">0 个</span>
+            <a href="#" class="section-link primary" data-select-type="image" data-select-check="true">全选绘图</a>
+            <a href="#" class="section-link" data-select-type="image" data-select-check="false">清空绘图</a>
+        </div>
+      </div>
+      <div class="model-grid" id="imageModelGrid">
+        <!-- Generated by JS -->
+      </div>
+      
+      <div class="results-toolbar">
+        <div class="results-toolbar-main">
+          <span class="results-toolbar-title">结果面板</span>
+          <span class="results-toolbar-meta" id="resultsToolbarMeta">已选 0 个模型，当前显示 0 张结果卡片。</span>
+          <div class="results-summary">
+            <span class="results-summary-chip" id="resultSummaryTotal">总卡片 0</span>
+            <span class="results-summary-chip" id="resultSummaryVisible">可见 0</span>
+            <span class="results-summary-chip" id="resultSummaryRunning">运行中 0</span>
+            <span class="results-summary-chip" id="resultSummaryError">失败 0</span>
+          </div>
+        </div>
+        <div class="results-toolbar-actions">
+          <div class="results-filter-group">
+            <button class="filter-chip is-active" type="button" data-result-filter="all">全部</button>
+            <button class="filter-chip" type="button" data-result-filter="running">运行中</button>
+            <button class="filter-chip" type="button" data-result-filter="success">成功</button>
+            <button class="filter-chip" type="button" data-result-filter="error">失败</button>
+            <button class="filter-chip" type="button" data-result-filter="text">文本</button>
+            <button class="filter-chip" type="button" data-result-filter="image">绘图</button>
+          </div>
+          <div class="results-batch-actions">
+            <button class="mini-action-btn" type="button" id="btnFocusFailures">只看失败</button>
+            <button class="mini-action-btn" type="button" id="btnResetResultFilter">重置筛选</button>
+            <button class="mini-action-btn" type="button" id="btnRemoveSuccessCards">移除成功项</button>
+            <button class="mini-action-btn" type="button" id="btnRemoveErrorCards">移除失败项</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Grid -->
+      <div class="results-area" id="resultsArea">
+        <div id="emptyResultsMsg" class="empty-results">
+          请勾选上方模型，勾选后将在此处生成测试卡片。
+        </div>
+      </div>
+      
+      <!-- Bottom Actions: Prompt & Log -->
+      <div class="bottom-actions">
+        <div class="workspace-header">
+          <div class="workspace-heading">
+            <span class="workspace-title">测试输入与执行区</span>
+            <span class="workspace-subtitle">先选模型，再输入统一提示词，然后直接发起并发测试。</span>
+          </div>
+          <div class="workspace-summary">
+            <span class="summary-chip">支持文本与绘图混测</span>
+            <span class="summary-chip">日志可折叠但持续记录</span>
+            <span class="summary-chip">结果区按状态自动排序</span>
+          </div>
+        </div>
+        <div class="action-bar">
+          <div class="action-meta">
+            <div class="concurrency-box">
+              <label for="maxParallelRuns" style="font-size: 12px; color: var(--t2); font-weight: 700;">并发数</label>
+              <input id="maxParallelRuns" class="form-input" type="number" min="1" max="10" value="4">
+            </div>
+            <span class="action-tip">建议从低并发开始，确认稳定后再逐步提高，避免一次性打满全部接口。</span>
+          </div>
+          <div class="action-buttons">
+            <button class="btn btn-secondary" id="btnAbortAll" style="color: var(--red);" type="button">⏹ 中止所有并发</button>
+            <button class="btn btn-primary" id="btnRunTest" style="width: auto; padding: 10px 32px;" type="button">🚀 启动并发生成</button>
+          </div>
+        </div>
+        <div class="workspace-grid">
+          <div class="workspace-panel prompt-box">
+            <div class="panel-label-row">
+              <label for="testPrompt" class="panel-label">统一测试提示词</label>
+              <span class="panel-helper">同一份输入会投递给当前所有已选模型</span>
+            </div>
+            <textarea id="testPrompt" class="prompt-textarea" placeholder="在此输入测试用的提示词。例如：写一首关于春天的诗。 / 或者画图提示词：一只赛博朋克风格的猫。"></textarea>
+            <div class="prompt-hint">
+              <span>文本模型: 问答、改写、总结</span>
+              <span>绘图模型: 主体 + 风格 + 构图</span>
+              <span>结果区会按状态优先展示</span>
+            </div>
+          </div>
+          <div class="workspace-panel log-box-container">
+            <div class="panel-label-row">
+              <label class="panel-label">运行过程与系统日志</label>
+              <div class="log-panel-controls">
+                <button class="text-btn" id="btnToggleLogPanel" type="button">收起日志</button>
+                <button class="btn btn-secondary" id="btnClearLog" type="button" style="padding: 6px 10px; font-size: 12px;">清空日志</button>
+              </div>
+            </div>
+            <div id="sysLog" class="log-textarea">[系统] 控制台已就绪...</div>
+            <div id="logSummary" class="log-summary">日志已收起。运行任务时仍会继续记录，展开后可查看完整过程。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// --- Model Registry ---
+let TEXT_MODELS = [];
+let IMAGE_MODELS = [];
+let ALL_MODELS = [];
+
+async function loadGlobalModels() {
+    try {
+        const token = localStorage.getItem('auth_token') || '';
+        const txtData = await fetchJsonSafe('/api/settings/global_text_models', { headers: { 'Authorization': `Bearer ${token}` } });
+        const imgData = await fetchJsonSafe('/api/settings/global_image_models', { headers: { 'Authorization': `Bearer ${token}` } });
+        
+        if (txtData && Array.isArray(txtData)) TEXT_MODELS = txtData;
+        if (imgData && Array.isArray(imgData)) IMAGE_MODELS = imgData;
+        
+        ALL_MODELS = [...TEXT_MODELS, ...IMAGE_MODELS];
+        return true;
+    } catch(e) {
+        console.error('Failed to load global models from DB', e);
+        TEXT_MODELS = [];
+        IMAGE_MODELS = [];
+        ALL_MODELS = [];
+        showToast('模型加载失败，请检查登录状态或接口服务', 'error');
+        return false;
+    }
+}
+
+// --- Global State ---
+let globalAiConfig = {};
+let abortControllers = [];
+const DEFAULT_MAX_PARALLEL_RUNS = 4;
+const MAX_PARALLEL_RUNS_KEY = 'zrh_allapi_max_parallel_runs';
+const LOG_PANEL_COLLAPSED_KEY = 'zrh_allapi_log_collapsed';
+const RESULT_FILTER_KEY = 'zrh_allapi_result_filter';
+const CONFIG_COLLAPSE_KEY = 'zrh_allapi_config_collapse';
+let abortAllRequested = false;
+let currentResultFilter = 'all';
+let configSectionCollapseState = {};
+
+// --- Initialization ---
+document.addEventListener('DOMContentLoaded', async () => {
+    initConcurrencySetting();
+    initLogPanelState();
+    initResultFilterState();
+    initConfigCollapseState();
+    const modelsLoaded = await loadGlobalModels();
+    renderModelGrid();
+    updateRunButtonAvailability();
+    await loadConfig();
+    if (!modelsLoaded || ALL_MODELS.length === 0) {
+        setModelLoadEmptyState('模型加载失败或暂无可用模型，请检查登录状态、接口配置或全局模型设置。');
+    }
+    
+    // Auth Nav injection (from nav-auth.js)
+    if (typeof checkAuthAndUpdateNav === 'function') {
+        checkAuthAndUpdateNav('commonNavArea', '');
+    }
+});
+
+function toggleVis(id) {
+    const el = document.getElementById(id);
+    if (el.type === 'password') el.type = 'text';
+    else el.type = 'password';
+}
+
+function showToast(msg, type = 'info') {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.style.background = type === 'error' ? 'rgba(239, 68, 68, 0.9)' : 'rgba(0,0,0,0.8)';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function safeOpenUrl(url) {
+    if (!url) return;
+    const newWindow = window.open(url, '_blank', 'noopener,noreferrer');
+    if (newWindow) newWindow.opener = null;
+}
+
+function sanitizeText(value) {
+    return value == null ? '' : String(value);
+}
+
+function getModelBadgeText(model = {}) {
+    const provider = sanitizeText(model.provider || '').trim();
+    const type = sanitizeText(model.type || '').trim();
+    if (provider && type) return `${provider} / ${type}`;
+    if (provider) return provider;
+    if (type) return type;
+    return 'model';
+}
+
+function refreshModelSelectionStyles() {
+    document.querySelectorAll('.model-item').forEach(label => {
+        const checkbox = label.querySelector('.model-cb');
+        label.classList.toggle('is-checked', !!checkbox?.checked);
+    });
+}
+
+function updateDashboardStats() {
+    const totalEl = document.getElementById('statTotalModels');
+    const selectedEl = document.getElementById('statSelectedModels');
+    const activeEl = document.getElementById('statActiveModels');
+    const textCountEl = document.getElementById('textModelCount');
+    const imageCountEl = document.getElementById('imageModelCount');
+    if (totalEl) totalEl.textContent = String(ALL_MODELS.length);
+    if (selectedEl) selectedEl.textContent = String(document.querySelectorAll('.model-cb:checked').length);
+    if (activeEl) activeEl.textContent = String(activeControllers.size);
+    if (textCountEl) textCountEl.textContent = `${TEXT_MODELS.length} 个`;
+    if (imageCountEl) imageCountEl.textContent = `${IMAGE_MODELS.length} 个`;
+    updateResultsToolbarMeta();
+}
+
+function setResultCardState(card, state) {
+    if (!card) return;
+    card.classList.remove('is-running', 'is-success', 'is-error');
+    const nextState = state || 'waiting';
+    card.dataset.resultState = nextState;
+    if (nextState === 'running') card.classList.add('is-running');
+    if (nextState === 'success') card.classList.add('is-success');
+    if (nextState === 'error') card.classList.add('is-error');
+    applyResultCardView();
+}
+
+function getResultTypeLabel(type) {
+    return type === 'image' ? 'image' : 'text';
+}
+
+function getResultTypeDescription(model = {}) {
+    if (model.type === 'image') {
+        return '绘图结果卡片，支持参数选择、轮询状态与图片预览。';
+    }
+    return '文本结果卡片，用于查看回复内容、错误信息与返回状态。';
+}
+
+function createImagePlaceholder() {
+    const placeholder = document.createElement('div');
+    placeholder.className = 'image-placeholder';
+    placeholder.textContent = '图像结果将显示在这里。提交后若是异步任务，页面会自动轮询最新状态。';
+    return placeholder;
+}
+
+function updateLogPanelButton() {
+    const button = document.getElementById('btnToggleLogPanel');
+    const container = document.querySelector('.bottom-actions');
+    if (!button || !container) return;
+    button.textContent = container.classList.contains('logs-collapsed') ? '展开日志' : '收起日志';
+}
+
+function setLogPanelCollapsed(collapsed) {
+    const container = document.querySelector('.bottom-actions');
+    if (!container) return;
+    container.classList.toggle('logs-collapsed', !!collapsed);
+    localStorage.setItem(LOG_PANEL_COLLAPSED_KEY, collapsed ? '1' : '0');
+    updateLogPanelButton();
+}
+
+function toggleLogPanel() {
+    const container = document.querySelector('.bottom-actions');
+    if (!container) return;
+    setLogPanelCollapsed(!container.classList.contains('logs-collapsed'));
+}
+
+function initLogPanelState() {
+    const collapsed = localStorage.getItem(LOG_PANEL_COLLAPSED_KEY) === '1';
+    setLogPanelCollapsed(collapsed);
+}
+
+function updateConfigCollapseButton(card) {
+    const button = card?.querySelector('[data-config-toggle]');
+    if (!button) return;
+    button.textContent = card.classList.contains('is-collapsed') ? '展开' : '收起';
+}
+
+function persistConfigCollapseState() {
+    localStorage.setItem(CONFIG_COLLAPSE_KEY, JSON.stringify(configSectionCollapseState));
+}
+
+function setConfigSectionCollapsed(sectionId, collapsed, persist = true) {
+    const card = document.querySelector(`.config-card[data-config-section="${sectionId}"]`);
+    if (!card) return;
+    card.classList.toggle('is-collapsed', !!collapsed);
+    configSectionCollapseState[sectionId] = !!collapsed;
+    updateConfigCollapseButton(card);
+    if (persist) persistConfigCollapseState();
+}
+
+function toggleConfigSection(sectionId) {
+    const card = document.querySelector(`.config-card[data-config-section="${sectionId}"]`);
+    if (!card) return;
+    setConfigSectionCollapsed(sectionId, !card.classList.contains('is-collapsed'));
+}
+
+function initConfigCollapseState() {
+    try {
+        configSectionCollapseState = JSON.parse(localStorage.getItem(CONFIG_COLLAPSE_KEY) || '{}') || {};
+    } catch (e) {
+        configSectionCollapseState = {};
+    }
+    document.querySelectorAll('.config-card[data-config-section]').forEach(card => {
+        const sectionId = card.dataset.configSection;
+        setConfigSectionCollapsed(sectionId, !!configSectionCollapseState[sectionId], false);
+    });
+}
+
+function syncResultFilterButtons() {
+    document.querySelectorAll('[data-result-filter]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.resultFilter === currentResultFilter);
+    });
+}
+
+function initResultFilterState() {
+    const stored = localStorage.getItem(RESULT_FILTER_KEY);
+    currentResultFilter = stored || 'all';
+    syncResultFilterButtons();
+}
+
+function setResultFilter(filter) {
+    const allowed = new Set(['all', 'running', 'success', 'error', 'text', 'image']);
+    currentResultFilter = allowed.has(filter) ? filter : 'all';
+    localStorage.setItem(RESULT_FILTER_KEY, currentResultFilter);
+    syncResultFilterButtons();
+    applyResultCardView();
+}
+
+function getResultStateWeight(state) {
+    if (state === 'running') return 0;
+    if (state === 'error') return 1;
+    if (state === 'success') return 2;
+    return 3;
+}
+
+function matchesCurrentResultFilter(card) {
+    if (!card) return false;
+    if (currentResultFilter === 'all') return true;
+    if (currentResultFilter === 'text' || currentResultFilter === 'image') {
+        return card.dataset.modelType === currentResultFilter;
+    }
+    return (card.dataset.resultState || 'waiting') === currentResultFilter;
+}
+
+function updateResultsToolbarMeta() {
+    const metaEl = document.getElementById('resultsToolbarMeta');
+    if (!metaEl) return;
+    const selectedCount = document.querySelectorAll('.model-cb:checked').length;
+    const totalCards = document.querySelectorAll('.result-card').length;
+    const visibleCards = document.querySelectorAll('.result-card:not(.is-hidden)').length;
+    const runningCards = document.querySelectorAll('.result-card.is-running').length;
+    const errorCards = document.querySelectorAll('.result-card.is-error').length;
+    const totalEl = document.getElementById('resultSummaryTotal');
+    const visibleEl = document.getElementById('resultSummaryVisible');
+    const runningEl = document.getElementById('resultSummaryRunning');
+    const errorEl = document.getElementById('resultSummaryError');
+    let message = `已选 ${selectedCount} 个模型，当前显示 ${visibleCards} / ${totalCards || 0} 张结果卡片。`;
+    if (runningCards > 0) message += ` 其中 ${runningCards} 个正在运行。`;
+    metaEl.textContent = message;
+    if (totalEl) totalEl.textContent = `总卡片 ${totalCards || 0}`;
+    if (visibleEl) visibleEl.textContent = `可见 ${visibleCards}`;
+    if (runningEl) runningEl.textContent = `运行中 ${runningCards}`;
+    if (errorEl) errorEl.textContent = `失败 ${errorCards}`;
+}
+
+function getModelCheckboxById(modelId) {
+    return Array.from(document.querySelectorAll('.model-cb')).find(cb => cb.value === modelId) || null;
+}
+
+function removeResultCardsByState(state) {
+    const matchedCards = Array.from(document.querySelectorAll('.result-card')).filter(card => card.dataset.resultState === state);
+    if (matchedCards.length === 0) {
+        showToast(state === 'success' ? '暂无可移除的成功项' : '暂无可移除的失败项');
+        return;
+    }
+    matchedCards.forEach(card => {
+        const checkbox = getModelCheckboxById(card.dataset.modelId);
+        if (checkbox) checkbox.checked = false;
+    });
+    syncResultsArea();
+    const label = state === 'success' ? '成功项' : '失败项';
+    logSys(`已批量移除 ${matchedCards.length} 个${label}`);
+    showToast(`已移除 ${matchedCards.length} 个${label}`);
+}
+
+function updateResultsEmptyState(selectedCount, visibleCount) {
+    const emptyMsg = document.getElementById('emptyResultsMsg');
+    if (!emptyMsg) return;
+    if (selectedCount === 0) {
+        emptyMsg.textContent = '请勾选上方模型，勾选后将在此处生成测试卡片。';
+        emptyMsg.style.display = 'block';
+        return;
+    }
+    if (visibleCount === 0) {
+        const filterLabelMap = {
+            all: '全部结果',
+            running: '运行中',
+            success: '成功结果',
+            error: '失败结果',
+            text: '文本结果',
+            image: '绘图结果'
+        };
+        emptyMsg.textContent = `当前筛选为“${filterLabelMap[currentResultFilter] || '全部结果'}”，暂无匹配的结果卡片。`;
+        emptyMsg.style.display = 'block';
+        return;
+    }
+    emptyMsg.style.display = 'none';
+}
+
+function applyResultCardView() {
+    const resultsArea = document.getElementById('resultsArea');
+    if (!resultsArea) return;
+    const cards = Array.from(resultsArea.querySelectorAll('.result-card'));
+    cards
+        .sort((a, b) => {
+            const stateDiff = getResultStateWeight(a.dataset.resultState || 'waiting') - getResultStateWeight(b.dataset.resultState || 'waiting');
+            if (stateDiff !== 0) return stateDiff;
+            const orderA = parseInt(a.dataset.selectionOrder || '999', 10);
+            const orderB = parseInt(b.dataset.selectionOrder || '999', 10);
+            return orderA - orderB;
+        })
+        .forEach(card => resultsArea.appendChild(card));
+
+    let visibleCount = 0;
+    cards.forEach(card => {
+        const matched = matchesCurrentResultFilter(card);
+        card.classList.toggle('is-hidden', !matched);
+        if (matched) visibleCount++;
+    });
+
+    updateResultsToolbarMeta();
+    updateResultsEmptyState(document.querySelectorAll('.model-cb:checked').length, visibleCount);
+}
+
+function buildSafeLocalConfigCache(cfg = {}) {
+    const safeCfg = JSON.parse(JSON.stringify(cfg || {}));
+    delete safeCfg.ai6800Key;
+    delete safeCfg.deepseekKey;
+    delete safeCfg.minimaxKey;
+    if (safeCfg.gpt2) safeCfg.gpt2.key = '';
+    if (safeCfg.deepseek) safeCfg.deepseek.key = '';
+    if (safeCfg.minimax) safeCfg.minimax.key = '';
+    if (safeCfg.aiDrawing) safeCfg.aiDrawing.key = '';
+    return safeCfg;
+}
+
+function writeSafeLocalConfigCache(cfg = {}) {
+    localStorage.setItem('zrh_ai_config', JSON.stringify(buildSafeLocalConfigCache(cfg)));
+}
+
+function createModelGridItem(m, typeClass) {
+    const label = document.createElement('label');
+    label.className = 'model-item';
+    label.dataset.modelId = sanitizeText(m.id);
+
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.className = `model-cb ${typeClass}`;
+    input.value = sanitizeText(m.id);
+    input.dataset.type = typeClass === 'text-cb' ? 'text' : 'image';
+
+    const content = document.createElement('div');
+    content.className = 'model-item-content';
+
+    const title = document.createElement('span');
+    title.className = 'model-item-title';
+    title.textContent = sanitizeText(m.name);
+
+    const meta = document.createElement('span');
+    meta.className = 'model-item-meta';
+    meta.textContent = getModelBadgeText(m);
+
+    label.appendChild(input);
+    content.appendChild(title);
+    content.appendChild(meta);
+    label.appendChild(content);
+    return label;
+}
+
+function renderModelGrid() {
+    const textGrid = document.getElementById('textModelGrid');
+    const imageGrid = document.getElementById('imageModelGrid');
+    textGrid.replaceChildren(...TEXT_MODELS.map(m => createModelGridItem(m, 'text-cb')));
+    imageGrid.replaceChildren(...IMAGE_MODELS.map(m => createModelGridItem(m, 'image-cb')));
+    refreshModelSelectionStyles();
+    updateDashboardStats();
+    updateRunButtonAvailability();
+}
+
+function findResultCard(modelId) {
+    return Array.from(document.querySelectorAll('.result-card')).find(card => card.dataset.modelId === modelId) || null;
+}
+
+function setResultBodyMessage(bodyEl, message, color = '') {
+    bodyEl.textContent = sanitizeText(message);
+    bodyEl.style.color = color;
+}
+
+function setResultBodyError(bodyEl, message) {
+    setResultBodyMessage(bodyEl, `❌ 错误: ${sanitizeText(message)}`, 'var(--red)');
+}
+
+function appendParamField(paramsSection, labelText, controlEl, minWidth = '80px', maxWidth = '') {
+    const wrapper = document.createElement('div');
+    wrapper.style.flex = '1';
+    wrapper.style.minWidth = minWidth;
+    if (maxWidth) wrapper.style.maxWidth = maxWidth;
+
+    const label = document.createElement('label');
+    label.style.cssText = 'font-size: 11px; color: var(--t3); display: block; margin-bottom: 4px;';
+    label.textContent = labelText;
+    wrapper.appendChild(label);
+    wrapper.appendChild(controlEl);
+    paramsSection.appendChild(wrapper);
+}
+
+async function readResponsePayload(res) {
+    const contentType = res.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+        try {
+            return await res.json();
+        } catch (e) {
+            return { message: 'JSON 解析失败' };
+        }
+    }
+    return await res.text();
+}
+
+function formatResponseError(status, payload) {
+    if (typeof payload === 'string') {
+        return `HTTP ${status}: ${payload.slice(0, 300)}`;
+    }
+    const message = payload?.error || payload?.message || payload?.msg || payload?.base_resp?.status_msg;
+    return `HTTP ${status}: ${message || JSON.stringify(payload).slice(0, 300)}`;
+}
+
+function isValidHttpUrl(value) {
+    if (!value) return false;
+    try {
+        const parsed = new URL(value);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch (e) {
+        return false;
+    }
+}
+
+function validateConfigInputs({ ai6800Url, dsUrl, drawUrl, mmGroup }) {
+    if (!isValidHttpUrl(ai6800Url)) return 'GPT2 / AI6800 的 Base URL 格式不正确';
+    if (!isValidHttpUrl(dsUrl)) return 'DeepSeek 的 Base URL 格式不正确';
+    if (!isValidHttpUrl(drawUrl)) return 'Ai 绘图 的 Base URL 格式不正确';
+    if (mmGroup && !/^\d+$/.test(mmGroup)) return 'MiniMax Group ID 只能包含数字';
+    return '';
+}
+
+async function fetchJsonSafe(url, options = {}) {
+    const res = await fetch(url, options);
+    const payload = await readResponsePayload(res);
+    if (!res.ok) {
+        throw new Error(formatResponseError(res.status, payload));
+    }
+    return payload;
+}
+
+function logSys(msg) {
+    const logBox = document.getElementById('sysLog');
+    const time = new Date().toLocaleTimeString();
+    logBox.textContent += `\n[${time}] ${msg}`;
+    logBox.scrollTop = logBox.scrollHeight;
+}
+
+function clearLog() {
+    const logBox = document.getElementById('sysLog');
+    if (!logBox) return;
+    logBox.textContent = '[系统] 控制台已清空，等待新的任务日志...';
+}
+
+function setModelLoadEmptyState(message) {
+    const emptyMsg = document.getElementById('emptyResultsMsg');
+    if (emptyMsg) {
+        emptyMsg.textContent = message;
+        emptyMsg.style.display = 'block';
+    }
+}
+
+function updateRunButtonAvailability() {
+    const btn = document.getElementById('btnRunTest');
+    if (!btn) return;
+    const hasModels = ALL_MODELS.length > 0;
+    btn.disabled = !hasModels;
+    btn.title = hasModels ? '' : '暂无可运行模型';
+    updateDashboardStats();
+}
+
+function initConcurrencySetting() {
+    const input = document.getElementById('maxParallelRuns');
+    if (!input) return;
+    const stored = parseInt(localStorage.getItem(MAX_PARALLEL_RUNS_KEY) || '', 10);
+    input.value = String(Number.isFinite(stored) ? Math.min(10, Math.max(1, stored)) : DEFAULT_MAX_PARALLEL_RUNS);
+}
+
+// Checkbox change listener
+document.addEventListener('change', (e) => {
+    if (e.target && e.target.classList.contains('model-cb')) {
+        syncResultsArea();
+        return;
+    }
+
+    if (e.target && e.target.id === 'maxParallelRuns') {
+        const safeValue = getMaxParallelRuns();
+        e.target.value = String(safeValue);
+        localStorage.setItem(MAX_PARALLEL_RUNS_KEY, String(safeValue));
+        return;
+    }
+
+    if (e.target && e.target.matches('[data-result-filter]')) {
+        setResultFilter(e.target.dataset.resultFilter);
+    }
+});
+
+document.addEventListener('click', (e) => {
+    const runBtn = e.target.closest('.btn-single-run');
+    if (runBtn) {
+        runSingleModel(runBtn.dataset.modelId);
+        return;
+    }
+
+    const toggleBtn = e.target.closest('.eye-btn');
+    if (toggleBtn) {
+        toggleVis(toggleBtn.dataset.toggleTarget);
+        return;
+    }
+
+    const selectLink = e.target.closest('[data-select-type]');
+    if (selectLink) {
+        e.preventDefault();
+        selectAllType(selectLink.dataset.selectType, selectLink.dataset.selectCheck === 'true');
+        return;
+    }
+
+    const filterBtn = e.target.closest('[data-result-filter]');
+    if (filterBtn) {
+        setResultFilter(filterBtn.dataset.resultFilter);
+        return;
+    }
+
+    if (e.target.closest('#logoHome')) {
+        location.href = 'index.html';
+        return;
+    }
+
+    if (e.target.closest('#btnAbortAll')) {
+        abortAll();
+        return;
+    }
+
+    if (e.target.closest('#btnRunTest')) {
+        runConcurrentTest();
+        return;
+    }
+
+    if (e.target.closest('#btnClearLog')) {
+        clearLog();
+        return;
+    }
+
+    if (e.target.closest('#btnToggleLogPanel')) {
+        toggleLogPanel();
+        return;
+    }
+
+    const configToggleBtn = e.target.closest('[data-config-toggle]');
+    if (configToggleBtn) {
+        toggleConfigSection(configToggleBtn.dataset.configToggle);
+        return;
+    }
+
+    if (e.target.closest('#btnFocusFailures')) {
+        setResultFilter('error');
+        return;
+    }
+
+    if (e.target.closest('#btnResetResultFilter')) {
+        setResultFilter('all');
+        return;
+    }
+
+    if (e.target.closest('#btnRemoveSuccessCards')) {
+        removeResultCardsByState('success');
+        return;
+    }
+
+    if (e.target.closest('#btnRemoveErrorCards')) {
+        removeResultCardsByState('error');
+        return;
+    }
+});
+
+function getMaxParallelRuns() {
+    const input = document.getElementById('maxParallelRuns');
+    const value = parseInt(input?.value, 10);
+    if (!Number.isFinite(value)) return DEFAULT_MAX_PARALLEL_RUNS;
+    return Math.min(10, Math.max(1, value));
+}
+
+function selectAllType(type, check) {
+    const selector = type === 'text' ? '.text-cb' : '.image-cb';
+    document.querySelectorAll(selector).forEach(cb => cb.checked = check);
+    syncResultsArea();
+}
+
+function syncResultsArea() {
+    const selected = Array.from(document.querySelectorAll('.model-cb:checked'));
+    const resultsArea = document.getElementById('resultsArea');
+    refreshModelSelectionStyles();
+    updateDashboardStats();
+    
+    if (selected.length === 0) {
+        // Remove all cards
+        Array.from(resultsArea.children).forEach(child => {
+            if (child.id !== 'emptyResultsMsg') child.remove();
+        });
+        updateResultsEmptyState(0, 0);
+        updateResultsToolbarMeta();
+        return;
+    }
+
+    // Create map of currently selected
+    const selectedIds = new Set(selected.map(cb => cb.value));
+    
+    // Remove unselected cards
+    Array.from(resultsArea.children).forEach(child => {
+        if (child.id !== 'emptyResultsMsg' && !selectedIds.has(child.dataset.modelId)) {
+            child.remove();
+        }
+    });
+    
+    // Add new cards
+    selected.forEach((cb, index) => {
+        const modelId = cb.value;
+        const existingCard = findResultCard(modelId);
+        if (existingCard) {
+            existingCard.dataset.selectionOrder = String(index);
+        } else {
+            const mDef = ALL_MODELS.find(m => m.id === modelId);
+            const card = document.createElement('div');
+            card.className = 'result-card';
+            card.dataset.modelId = modelId;
+            card.dataset.selectionOrder = String(index);
+            
+            const header = document.createElement('div');
+            header.className = 'result-header';
+            const headerInfo = document.createElement('div');
+            headerInfo.className = 'result-header-info';
+            const headerStack = document.createElement('div');
+            headerStack.className = 'result-header-stack';
+            const topline = document.createElement('div');
+            topline.className = 'result-topline';
+            const title = document.createElement('span');
+            title.className = 'result-title';
+            title.textContent = sanitizeText(mDef?.name || modelId);
+            const typePill = document.createElement('span');
+            typePill.className = `result-type-pill ${mDef?.type === 'image' ? 'type-pill-image' : 'type-pill-text'}`;
+            typePill.textContent = getResultTypeLabel(mDef?.type);
+            const subtitle = document.createElement('div');
+            subtitle.className = 'result-subtitle';
+            subtitle.textContent = getResultTypeDescription(mDef || {});
+            const status = document.createElement('span');
+            status.className = 'status-badge status-waiting';
+            status.textContent = '待运行';
+            topline.appendChild(typePill);
+            topline.appendChild(title);
+            headerStack.appendChild(topline);
+            headerStack.appendChild(subtitle);
+            headerInfo.appendChild(headerStack);
+            headerInfo.appendChild(status);
+
+            const runBtn = document.createElement('button');
+            runBtn.className = 'btn-single-run';
+            runBtn.type = 'button';
+            runBtn.dataset.modelId = modelId;
+            runBtn.textContent = '▶ 单独运行';
+
+            header.appendChild(headerInfo);
+            header.appendChild(runBtn);
+            
+            card.appendChild(header);
+
+            // Add dynamic params section for image models
+            if (mDef.type === 'image') {
+                const paramsSection = document.createElement('div');
+                paramsSection.className = 'model-params';
+                
+                if (mDef.params && mDef.params.length > 0) {
+                    mDef.params.forEach(p => {
+                        const select = document.createElement('select');
+                        select.className = 'param-select';
+                        select.dataset.paramId = sanitizeText(p.id);
+                        (Array.isArray(p.options) ? p.options : []).forEach(o => {
+                            const option = document.createElement('option');
+                            option.value = sanitizeText(o.v);
+                            option.textContent = sanitizeText(o.t);
+                            if (o.v === p.default) option.selected = true;
+                            select.appendChild(option);
+                        });
+                        appendParamField(paramsSection, sanitizeText(p.label), select);
+                    });
+                }
+                
+                const countInput = document.createElement('input');
+                countInput.type = 'number';
+                countInput.className = 'param-n';
+                countInput.value = '1';
+                countInput.min = '1';
+                countInput.max = '4';
+                appendParamField(paramsSection, '生成数量', countInput, '60px', '80px');
+                
+                card.appendChild(paramsSection);
+            }
+            
+            const body = document.createElement('div');
+            body.className = `result-body ${mDef?.type === 'image' ? 'image-result-body' : 'text-result-body'}`;
+            if (mDef?.type === 'image') {
+                body.appendChild(createImagePlaceholder());
+            } else {
+                body.textContent = '准备就绪，等待发送文本请求...';
+            }
+            
+            card.appendChild(body);
+            card.dataset.modelType = sanitizeText(mDef?.type || '');
+            card.dataset.resultState = 'waiting';
+            resultsArea.appendChild(card);
+        }
+    });
+    applyResultCardView();
+}
+
+// --- Configuration Management ---
+async function loadConfig() {
+    try {
+        const token = localStorage.getItem('auth_token') || '';
+        const data = await fetchJsonSafe('/api/settings/ai_config', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (data) {
+            if (data.value && typeof data.value === 'string') {
+                try { globalAiConfig = JSON.parse(data.value); } catch(e) {}
+            } else {
+                globalAiConfig = data;
+            }
+        }
+    } catch(e) { console.warn('Failed to load from API', e); }
+    
+    // Fallback to local storage
+    if (Object.keys(globalAiConfig).length === 0) {
+        const ls = localStorage.getItem('zrh_ai_config');
+        if (ls) {
+            try { globalAiConfig = JSON.parse(ls); } catch(e) {}
+        }
+    }
+    writeSafeLocalConfigCache(globalAiConfig);
+    
+    // Populate form
+    if (globalAiConfig.ai6800Key) document.getElementById('cfgAi6800Key').value = globalAiConfig.ai6800Key;
+    if (globalAiConfig.ai6800BaseUrl) document.getElementById('cfgAi6800Url').value = globalAiConfig.ai6800BaseUrl;
+    else if (globalAiConfig.gpt2) {
+        document.getElementById('cfgAi6800Key').value = globalAiConfig.gpt2.key || '';
+        document.getElementById('cfgAi6800Url').value = globalAiConfig.gpt2.url || 'https://api.lk888.ai';
+    }
+    
+    if (globalAiConfig.deepseekKey) document.getElementById('cfgDsKey').value = globalAiConfig.deepseekKey;
+    else if (globalAiConfig.deepseek) {
+        document.getElementById('cfgDsKey').value = globalAiConfig.deepseek.key || '';
+        document.getElementById('cfgDsUrl').value = globalAiConfig.deepseek.url || 'https://api.deepseek.com';
+    }
+    
+    if (globalAiConfig.minimaxKey) {
+        document.getElementById('cfgMmKey').value = globalAiConfig.minimaxKey;
+        document.getElementById('cfgMmGroup').value = globalAiConfig.minimaxGroupId || '';
+        document.getElementById('cfgMmRegion').value = (globalAiConfig.minimaxRegion === 'intl') ? 'intl' : 'cn';
+    } else if (globalAiConfig.minimax) {
+        document.getElementById('cfgMmKey').value = globalAiConfig.minimax.key || '';
+        document.getElementById('cfgMmGroup').value = globalAiConfig.minimax.group || '';
+        document.getElementById('cfgMmRegion').value = (globalAiConfig.minimax.region && globalAiConfig.minimax.region.includes('intl')) ? 'intl' : 'cn';
+    }
+    
+    if (globalAiConfig.aiDrawing) {
+        document.getElementById('cfgAiDrawKey').value = globalAiConfig.aiDrawing.key || '';
+        document.getElementById('cfgAiDrawUrl').value = globalAiConfig.aiDrawing.url || 'https://ggapi.timiai.cc';
+    }
+}
+
+document.getElementById('btnSaveConfig').addEventListener('click', async () => {
+    // Gather values
+    const cfg = { ...globalAiConfig }; // Preserve other unmanaged settings if any
+    
+    // Save in both formats (flat and nested) to ensure 100% compatibility across all old and new pages
+    const ai6800Url = document.getElementById('cfgAi6800Url').value.trim();
+    const ai6800Key = document.getElementById('cfgAi6800Key').value.trim();
+    
+    const dsUrl = document.getElementById('cfgDsUrl').value.trim();
+    const dsKey = document.getElementById('cfgDsKey').value.trim();
+    
+    const mmKey = document.getElementById('cfgMmKey').value.trim();
+    const mmGroup = document.getElementById('cfgMmGroup').value.trim();
+    const mmRegion = document.getElementById('cfgMmRegion').value;
+    const mmUrl = mmRegion === 'intl' ? 'https://api.minimax.chat/v1/text/chatcompletion_v2' : 'https://api.minimaxi.com/v1/text/chatcompletion_v2';
+    
+    const drawUrl = document.getElementById('cfgAiDrawUrl').value.trim();
+    const drawKey = document.getElementById('cfgAiDrawKey').value.trim();
+
+    const validationMessage = validateConfigInputs({ ai6800Url, dsUrl, drawUrl, mmGroup });
+    if (validationMessage) {
+        showToast(validationMessage, 'error');
+        return;
+    }
+
+    // 1. Flat format (for users.html compatibility)
+    cfg.ai6800BaseUrl = ai6800Url;
+    cfg.ai6800Key = ai6800Key;
+    cfg.deepseekKey = dsKey;
+    cfg.minimaxKey = mmKey;
+    cfg.minimaxGroupId = mmGroup;
+    cfg.minimaxRegion = mmRegion;
+    
+    // 2. Nested format (for admin.html and new parsers compatibility)
+    cfg.gpt2 = { url: ai6800Url, key: ai6800Key, model: 'gpt-image-2' };
+    cfg.deepseek = { url: dsUrl, key: dsKey, model: 'deepseek-chat' };
+    cfg.minimax = { url: mmUrl, key: mmKey, group: mmGroup, region: mmRegion };
+    cfg.aiDrawing = { url: drawUrl, key: drawKey, model: 'nano-banana-pro' };
+    
+    globalAiConfig = cfg;
+
+    try {
+        const token = localStorage.getItem('auth_token') || '';
+        
+        // Save to API
+        const res = await fetch('/api/settings/ai_config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify(cfg)
+        });
+        
+        // Save non-sensitive fallback to localStorage
+        writeSafeLocalConfigCache(cfg);
+        
+        if (res.ok) {
+            showToast('配置保存成功！全站生效。', 'success');
+        } else {
+            showToast('API保存失败，但已缓存到本地。', 'error');
+        }
+    } catch(e) {
+        showToast('网络错误，已缓存到本地。', 'error');
+    }
+});
+
+// --- Concurrent Execution Logic ---
+let activeControllers = new Map(); // modelId -> AbortController
+
+function abortAll() {
+    abortAllRequested = true;
+    activeControllers.forEach((c, id) => {
+        c.abort();
+        logSys(`用户手动中止了模型 [${id}] 的运行`);
+    });
+    activeControllers.clear();
+    document.getElementById('btnRunTest').disabled = false;
+    document.getElementById('btnRunTest').textContent = '🚀 启动并发生成';
+    document.querySelectorAll('.result-card.is-running').forEach(card => setResultCardState(card, 'error'));
+    updateDashboardStats();
+    showToast('已下发中止指令');
+}
+
+async function runSingleModel(modelId) {
+    const prompt = document.getElementById('testPrompt').value.trim();
+    if (!prompt) {
+        showToast('请输入提示词', 'error');
+        return;
+    }
+    
+    const card = findResultCard(modelId);
+    if (!card) return;
+    
+    const header = card.querySelector('.result-header');
+    const body = card.querySelector('.result-body');
+    const statusBadge = header.querySelector('.status-badge');
+    const runBtn = header.querySelector('.btn-single-run');
+    
+    const mDef = ALL_MODELS.find(m => m.id === modelId);
+    
+    // Check if already running
+    if (activeControllers.has(modelId)) {
+        activeControllers.get(modelId).abort();
+        activeControllers.delete(modelId);
+        logSys(`中止了模型 [${mDef.name}]`);
+        return;
+    }
+    
+    const controller = new AbortController();
+    activeControllers.set(modelId, controller);
+    
+    try {
+        statusBadge.className = 'status-badge status-running';
+        statusBadge.textContent = '运行中...';
+        setResultCardState(card, 'running');
+        runBtn.textContent = '⏹ 中止';
+        runBtn.style.color = 'var(--red)';
+        body.textContent = '请求已发送...';
+        updateDashboardStats();
+        logSys(`[${mDef.name}] 开始发起请求...`);
+        
+        if (mDef.type === 'text') {
+            await runTextTest(mDef, prompt, body, controller.signal);
+        } else {
+            await runImageTest(mDef, prompt, body, controller.signal);
+        }
+        
+        statusBadge.className = 'status-badge status-success';
+        statusBadge.textContent = '成功';
+        setResultCardState(card, 'success');
+        logSys(`[${mDef.name}] 生成成功`);
+    } catch (err) {
+        if (err.name === 'AbortError') {
+            statusBadge.className = 'status-badge status-error';
+            statusBadge.textContent = '已中止';
+            setResultCardState(card, 'error');
+            setResultBodyMessage(body, '请求被中止。', 'var(--red)');
+        } else {
+            statusBadge.className = 'status-badge status-error';
+            statusBadge.textContent = '失败';
+            setResultCardState(card, 'error');
+            setResultBodyError(body, err.message);
+            logSys(`[${mDef.name}] 错误: ${err.message}`);
+        }
+    } finally {
+        activeControllers.delete(modelId);
+        runBtn.textContent = '▶ 单独运行';
+        runBtn.style.color = '';
+        updateDashboardStats();
+    }
+}
+
+async function runConcurrentTest() {
+    const selected = Array.from(document.querySelectorAll('.model-cb:checked'));
+    if (selected.length === 0) {
+        showToast('请至少勾选一个模型', 'error');
+        return;
+    }
+    
+    const prompt = document.getElementById('testPrompt').value.trim();
+    if (!prompt) {
+        showToast('请输入提示词', 'error');
+        return;
+    }
+    
+    const btn = document.getElementById('btnRunTest');
+    abortAllRequested = false;
+    btn.disabled = true;
+    btn.textContent = '测试运行中...';
+    const concurrency = Math.min(getMaxParallelRuns(), Math.max(1, selected.length));
+    updateDashboardStats();
+    logSys(`启动全局并发测试，共 ${selected.length} 个模型，最大并发 ${concurrency}`);
+
+    const queue = selected.map(cb => cb.value);
+    const workers = Array.from({ length: concurrency }, () => (async () => {
+        while (queue.length && !abortAllRequested) {
+            const modelId = queue.shift();
+            if (!modelId) return;
+            await runSingleModel(modelId);
+        }
+    })());
+    
+    await Promise.allSettled(workers);
+    
+    btn.disabled = false;
+    btn.textContent = '🚀 启动并发生成';
+    logSys(abortAllRequested ? '并发测试已中止' : '并发测试全部结束');
+    abortAllRequested = false;
+    updateDashboardStats();
+}
+
+async function runTextTest(mDef, prompt, bodyEl, signal) {
+    let key = '';
+    let baseUrl = '';
+    let reqBody = {};
+    
+    if (mDef.provider === 'deepseek') {
+        key = globalAiConfig.deepseekKey || globalAiConfig.deepseek?.key || '';
+        baseUrl = globalAiConfig.deepseek?.url || 'https://api.deepseek.com';
+        baseUrl = baseUrl.replace(/\/+$/, '') + '/v1/chat/completions';
+        reqBody = {
+            model: mDef.id,
+            messages: [{role: 'user', content: prompt}],
+            stream: false
+        };
+    } else if (mDef.provider === 'minimax') {
+        key = globalAiConfig.minimaxKey || globalAiConfig.minimax?.key || '';
+        const region = globalAiConfig.minimaxRegion || (globalAiConfig.minimax?.region?.includes('intl') ? 'intl' : 'cn');
+        baseUrl = region === 'intl' ? 'https://api.minimax.chat/v1/text/chatcompletion_v2' : 'https://api.minimaxi.com/v1/text/chatcompletion_v2';
+        const groupId = globalAiConfig.minimaxGroupId || globalAiConfig.minimax?.group || '';
+        reqBody = {
+            model: mDef.id,
+            messages: [{role: 'user', name: 'user', content: prompt}],
+            stream: false
+        };
+        if (groupId) reqBody.group_id = groupId;
+    } else if (mDef.provider === 'ai6800') {
+        key = globalAiConfig.ai6800Key || globalAiConfig.gpt2?.key || '';
+        baseUrl = globalAiConfig.ai6800BaseUrl || globalAiConfig.gpt2?.url || 'https://api.lk888.ai';
+        baseUrl = baseUrl.replace(/\/+$/, '');
+        
+        if (mDef.id.startsWith('claude')) {
+            baseUrl += '/v1/chat/completions';
+            reqBody = { model: mDef.id, messages: [{role: 'user', content: prompt}] };
+        } else if (mDef.id.startsWith('gemini')) {
+            baseUrl += '/v1/chat/completions';
+            reqBody = { model: mDef.id, messages: [{role: 'user', content: prompt}] };
+        } else {
+            baseUrl += '/v1/chat/completions';
+            reqBody = { model: mDef.id, messages: [{role: 'user', content: prompt}] };
+        }
+    }
+    
+    if (!key) throw new Error(`未配置 ${mDef.provider} 的 API Key`);
+    
+    const headers = { 'Content-Type': 'application/json' };
+    headers['Authorization'] = `Bearer ${key}`;
+    
+    const data = await fetchJsonSafe(baseUrl, { method: 'POST', headers, body: JSON.stringify(reqBody), signal });
+    
+    // Parse response
+    let content = '';
+    content = data.choices?.[0]?.message?.content || JSON.stringify(data);
+    if (data.choices?.[0]?.message?.reasoning_content) {
+        content = `[思考过程]\n${data.choices[0].message.reasoning_content}\n\n${content}`;
+    }
+    
+    bodyEl.textContent = content;
+}
+
+async function runImageTest(mDef, prompt, bodyEl, signal) {
+    let key = '';
+    let baseUrl = '';
+    
+    if (mDef.provider === 'gpt2') {
+        key = globalAiConfig.gpt2?.key || globalAiConfig.ai6800Key || '';
+        baseUrl = globalAiConfig.gpt2?.url || globalAiConfig.ai6800BaseUrl || 'https://api.lk888.ai';
+    } else if (mDef.provider === 'aiDrawing') {
+        key = globalAiConfig.aiDrawing?.key || globalAiConfig.ai6800Key || '';
+        baseUrl = globalAiConfig.aiDrawing?.url || globalAiConfig.ai6800BaseUrl || 'https://ggapi.timiai.cc';
+    }
+    
+    if (!key) throw new Error(`未配置 ${mDef.provider} 的 API Key`);
+    baseUrl = baseUrl.replace(/\/+$/, '');
+    const endpoint = `${baseUrl}/v1/media/generate`;
+    
+    // Get dynamic parameters from the specific card
+    let params = {};
+    const card = findResultCard(mDef.id);
+    if (card) {
+        const nInput = card.querySelector('.param-n');
+        if (nInput) params.n = parseInt(nInput.value, 10) || 1;
+        
+        const selects = card.querySelectorAll('.param-select');
+        selects.forEach(sel => {
+            const paramId = sel.getAttribute('data-param-id');
+            params[paramId] = sel.value;
+        });
+    }
+
+    // Minimal standard body for testing
+    let reqBody = typeof ModelAdapter !== 'undefined' 
+        ? ModelAdapter.buildImageRequest(mDef.id, prompt, params)
+        : { model: mDef.id, prompt: prompt, n: params.n || 1 };
+    
+    bodyEl.textContent = '正在生成图像，可能需要较长时间，请耐心等待...';
+    
+    const data = await fetchJsonSafe(endpoint, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(reqBody),
+        signal
+    });
+    
+    let parsed = typeof ModelAdapter !== 'undefined' ? ModelAdapter.parseImageResponse(data) : {};
+    let taskId = parsed.taskId || data.task_id || data.data?.task_id || data.result || data.output?.task_id;
+    let url = parsed.url || data.url || data.data?.[0]?.url;
+    let base64 = parsed.base64 || data.base64;
+    let mimeType = parsed.mime || 'image/png';
+    
+    if (url) {
+        displayImage(url, bodyEl);
+    } else if (base64) {
+        displayImage(`data:${mimeType};base64,${base64}`, bodyEl);
+    } else if (taskId) {
+        bodyEl.textContent = `任务已提交，TaskID: ${taskId}\n正在轮询获取结果...`;
+        const finalUrl = await pollImageTask(taskId, key, baseUrl, signal, bodyEl);
+        displayImage(finalUrl, bodyEl);
+    } else {
+        throw new Error('未返回图片 URL 或任务 ID');
+    }
+}
+
+async function pollImageTask(taskId, key, baseUrl, signal, bodyEl) {
+    let attempts = 0;
+    let waitMs = 2000;
+    let lastTransientError = '';
+    while (attempts < 60) { // 3 mins max
+        if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+        await new Promise(r => setTimeout(r, waitMs));
+        attempts++;
+        
+        bodyEl.textContent = `轮询中... 第 ${attempts} 次\nTaskID: ${taskId}${lastTransientError ? `\n最近错误: ${lastTransientError}` : ''}`;
+        
+        try {
+            const data = await fetchJsonSafe(`${baseUrl}/v1/media/status?task_id=${taskId}`, {
+                headers: { 'Authorization': `Bearer ${key}` },
+                signal
+            });
+            
+            if (data.is_final === true || data.status === 'success' || data.status === 'succeeded' || data.state === 'success' || data.state === 'succeeded') {
+                let url = data.result_url || data.url || (data.data && data.data[0]?.url) || (data.images && data.images[0]?.url);
+                if (url) return url;
+                throw new Error('成功但未找到图片链接');
+            } else if (data.state === 'failed' || data.status === 'failed') {
+                throw new Error(data.error || data.message || '后端返回生成失败');
+            }
+            lastTransientError = '';
+            waitMs = Math.min(waitMs + 500, 6000);
+        } catch(e) {
+            if (e.name === 'AbortError') throw e;
+            if (/HTTP 401|HTTP 403|HTTP 404|HTTP 500/i.test(String(e.message || ''))) {
+                throw e;
+            }
+            lastTransientError = String(e.message || '轮询请求异常').slice(0, 120);
+            waitMs = Math.min(waitMs + 1000, 8000);
+        }
+    }
+    throw new Error(`轮询超时${lastTransientError ? `，最近错误：${lastTransientError}` : ''}`);
+}
+
+function displayImage(src, container) {
+    container.replaceChildren();
+    const img = document.createElement('img');
+    img.src = src;
+    img.className = 'result-img';
+    img.addEventListener('click', () => safeOpenUrl(src));
+    container.appendChild(img);
+}
+</script>
+<script src="assets/js/model-adapters.js"></script>
+<script src="nav-auth.js"></script>
+</body>
+</html>

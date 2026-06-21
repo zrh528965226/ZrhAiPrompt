@@ -1,0 +1,70 @@
+{
+  "uuid": "46b02e9b-9b70-4926-a7c4-3e8e4c90694d",
+  "historyId": "b0c1beb1d082f1f33ab5290e0cba2035",
+  "testCaseId": "db4b995030fbb3b4513ddc7e3cac387b",
+  "name": "账号登录并返回 token",
+  "fullName": "IndexView.Auth.user.账号登录并返回 token",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=success,message,token,user; body={\"success\":true,\"message\":\"登录成功\",\"token\":\"4b50c848f928f41140878976cdc62a71ba566d3642c8e1e3d5dc6b9aadc39976\",\"user\":{\"id\":\"17795859945790.5921934210406514\",\"user",
+    "trace": "Target: POST /api/login\nExpected: 200 + token + user\nActual: 200; keys=success,message,token,user; body={\"success\":true,\"message\":\"登录成功\",\"token\":\"4b50c848f928f41140878976cdc62a71ba566d3642c8e1e3d5dc6b9aadc39976\",\"user\":{\"id\":\"17795859945790.5921934210406514\",\"user"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Auth"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/login"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "46b02e9b-9b70-4926-a7c4-3e8e4c90694d-details",
+      "source": "46b02e9b-9b70-4926-a7c4-3e8e4c90694d-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284162024,
+  "stop": 1781284162024
+}

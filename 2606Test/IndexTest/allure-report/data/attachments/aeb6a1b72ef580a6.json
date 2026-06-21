@@ -1,0 +1,10 @@
+{
+  "suite": "API-Read",
+  "account": "管理员",
+  "role": "admin",
+  "target": "GET /api/prompts?tag=今日上新",
+  "expected": "200 + data array",
+  "actual": "200; count=0",
+  "message": "",
+  "data": null
+}

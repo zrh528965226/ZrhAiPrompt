@@ -1,0 +1,14 @@
+{
+  "suite": "API-Read",
+  "account": "管理员",
+  "role": "admin",
+  "target": "GET /api/prompts?page=1&limit=5&sort=index_desc",
+  "expected": "200 + data/page/total/totalPages",
+  "actual": "200; count=5; page=1; total=1020; totalPages=204",
+  "message": "",
+  "data": {
+    "total": 1020,
+    "page": 1,
+    "totalPages": 204
+  }
+}

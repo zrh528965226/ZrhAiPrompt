@@ -1,0 +1,70 @@
+{
+  "uuid": "fa7718ce-0827-4ea6-a455-de812cc3b729",
+  "historyId": "17c3ef327befa74f42de7b033e063a61",
+  "testCaseId": "bc7094aeed27ee377e0d42ff85a25047",
+  "name": "搜索关键字接口可用",
+  "fullName": "Index.API-Read.admin.搜索关键字接口可用",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; count=1",
+    "trace": "Target: GET /api/prompts?search=海报牛肉\nExpected: 200 + data array\nActual: 200; count=1"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Read"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompts?search=海报牛肉"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "fa7718ce-0827-4ea6-a455-de812cc3b729-details",
+      "source": "fa7718ce-0827-4ea6-a455-de812cc3b729-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276507571,
+  "stop": 1781276507571
+}

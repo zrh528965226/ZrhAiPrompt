@@ -1,0 +1,70 @@
+{
+  "uuid": "eba83bba-da22-4b5e-abeb-646fe33b7fa2",
+  "historyId": "7211e197f2ee0d26f538dc08e8eb29e9",
+  "testCaseId": "e706438161c4b6a3e66ef5d0d9df5481",
+  "name": "创建带临时自定义标签的卡片",
+  "fullName": "Index.API-Tags.admin.创建带临时自定义标签的卡片",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=success,message; body={\"success\":true,\"message\":\"Prompt saved successfully.\"}",
+    "trace": "Target: POST /api/prompt\nExpected: 200\nActual: 200; keys=success,message; body={\"success\":true,\"message\":\"Prompt saved successfully.\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Tags"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/prompt"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "eba83bba-da22-4b5e-abeb-646fe33b7fa2-details",
+      "source": "eba83bba-da22-4b5e-abeb-646fe33b7fa2-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276507885,
+  "stop": 1781276507885
+}

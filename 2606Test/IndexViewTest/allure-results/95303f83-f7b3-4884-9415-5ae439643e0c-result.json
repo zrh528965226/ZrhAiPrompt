@@ -1,0 +1,70 @@
+{
+  "uuid": "95303f83-f7b3-4884-9415-5ae439643e0c",
+  "historyId": "fbac11133213190b473c1a18e3146ba6",
+  "testCaseId": "be663268bf87ef87fa263379d7cfe2da",
+  "name": "管理员上传图片到 index 目录",
+  "fullName": "IndexView.API-Upload.admin.管理员上传图片到 index 目录",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; firstPath=img/index/2026/6月/index_api_test_1781284161951_1781284181510.png",
+    "trace": "Target: POST /api/upload-images\nExpected: 200 + saved image path\nActual: 200; firstPath=img/index/2026/6月/index_api_test_1781284161951_1781284181510.png"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Upload"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/upload-images"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "95303f83-f7b3-4884-9415-5ae439643e0c-details",
+      "source": "95303f83-f7b3-4884-9415-5ae439643e0c-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284181526,
+  "stop": 1781284181526
+}

@@ -1,0 +1,10 @@
+{
+  "suite": "API-Settings",
+  "account": "普通用户",
+  "role": "user",
+  "target": "GET /api/settings/nw_cfg3",
+  "expected": "200 JSON",
+  "actual": "200; keys=deepseek,minimax,selectedModel,cardTypes,cardCategories,relations,aiStyles,accountFlows; body={\"deepseek\":{\"key\":\"\",\"url\":\"https://api.deepseek.com\",\"model\":\"deepseek-chat\"},\"minimax\":{\"key\":\"\",\"group\":\"2036015227660673311\",\"model\":\"MiniMax-M2.7\",\"region",
+  "message": "",
+  "data": null
+}

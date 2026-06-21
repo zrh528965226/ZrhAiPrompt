@@ -1,0 +1,70 @@
+{
+  "uuid": "06cfd35a-952d-4e97-b5a2-74f93399f28e",
+  "historyId": "392d588934f2bde157d56705a5ac6eb9",
+  "testCaseId": "1ca55137e12b33173ec4b1fce2b96547",
+  "name": "IndexView 首屏渲染卡片瀑布流",
+  "fullName": "IndexView.UI.admin.IndexView 首屏渲染卡片瀑布流",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "cards=40; columns=4; search=true",
+    "trace": "Target: /IndexView.html\nExpected: cards, columns, search input visible\nActual: cards=40; columns=4; search=true"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "UI"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "/IndexView.html"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "06cfd35a-952d-4e97-b5a2-74f93399f28e-details",
+      "source": "06cfd35a-952d-4e97-b5a2-74f93399f28e-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284191057,
+  "stop": 1781284191057
+}

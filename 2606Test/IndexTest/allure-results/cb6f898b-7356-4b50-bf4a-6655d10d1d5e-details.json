@@ -1,0 +1,10 @@
+{
+  "suite": "API-Tags",
+  "account": "管理员",
+  "role": "admin",
+  "target": "POST /api/prompts/rename-custom-tag",
+  "expected": "200 + prompt customTags contains new tag",
+  "actual": "rename=200; renamed=true",
+  "message": "",
+  "data": null
+}

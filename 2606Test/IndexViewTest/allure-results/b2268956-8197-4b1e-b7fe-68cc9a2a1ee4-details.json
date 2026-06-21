@@ -1,0 +1,10 @@
+{
+  "suite": "API-Write",
+  "account": "管理员",
+  "role": "admin",
+  "target": "GET /api/prompts?search=__index_api_test_1781284161951_title_900821431_updated",
+  "expected": "200 + contains synthetic prompt",
+  "actual": "200; found=true",
+  "message": "",
+  "data": null
+}

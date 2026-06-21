@@ -1,0 +1,10 @@
+{
+  "suite": "API-Negative",
+  "account": "管理员",
+  "role": "admin",
+  "target": "POST /api/delete-image",
+  "expected": "400",
+  "actual": "400; keys=error; body={\"error\":\"Missing image url\"}",
+  "message": "",
+  "data": null
+}

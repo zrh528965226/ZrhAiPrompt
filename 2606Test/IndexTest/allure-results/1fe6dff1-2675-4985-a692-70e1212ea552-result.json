@@ -1,0 +1,70 @@
+{
+  "uuid": "1fe6dff1-2675-4985-a692-70e1212ea552",
+  "historyId": "e9cba55981a6068f50b2b00db8167496",
+  "testCaseId": "f19435c06dc4c7b17d207bbbe5f84ea1",
+  "name": "上传空文件数组返回 400",
+  "fullName": "Index.API-Negative.user.上传空文件数组返回 400",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "400; keys=error; body={\"error\":\"No files provided\"}",
+    "trace": "Target: POST /api/upload-images\nExpected: 400\nActual: 400; keys=error; body={\"error\":\"No files provided\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Negative"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/upload-images"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "1fe6dff1-2675-4985-a692-70e1212ea552-details",
+      "source": "1fe6dff1-2675-4985-a692-70e1212ea552-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487868,
+  "stop": 1781276487868
+}

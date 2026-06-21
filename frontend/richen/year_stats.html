@@ -1,0 +1,2988 @@
+﻿﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script>
+    // 采用 Local-First + 后端静默同步 架构 (类似 News.html)
+    const urlParams = new URLSearchParams(window.location.search);
+    const scheduleMode = urlParams.get('mode') || 'personal';
+    const scheduleToken = localStorage.getItem('auth_token') || 'anonymous';
+    const scheduleUsername = (localStorage.getItem('auth_user') || '').trim() || 'anonymous';
+    const LEGACY_SCHEDULE_STORAGE_KEY = scheduleMode === 'shared' ? 'ZRH_SCHEDULE_SHARED' : `ZRH_SCHEDULE_PERSONAL_${scheduleToken}`;
+    const SCHEDULE_STORAGE_KEY = scheduleMode === 'shared' ? 'ZRH_SCHEDULE_SHARED' : `ZRH_SCHEDULE_PERSONAL_${scheduleUsername}`;
+    const SCHEDULE_BOOTSTRAP_DISABLED_KEY = scheduleMode === 'shared' ? 'ZRH_SCHEDULE_SKIP_BOOTSTRAP_SHARED' : `ZRH_SCHEDULE_SKIP_BOOTSTRAP_${scheduleUsername}`;
+    const SCHEDULE_SERVER_VERSION_KEY = scheduleMode === 'shared' ? 'ZRH_SCHEDULE_SERVER_VERSION_SHARED' : `ZRH_SCHEDULE_SERVER_VERSION_${scheduleUsername}`;
+
+    let scheduleData = JSON.parse(localStorage.getItem(SCHEDULE_STORAGE_KEY) || localStorage.getItem(LEGACY_SCHEDULE_STORAGE_KEY) || '{}');
+    let scheduleServerVersion = Number(localStorage.getItem(SCHEDULE_SERVER_VERSION_KEY) || 0);
+    let scheduleSyncTimeout = null;
+    let scheduleConflictPromptOpen = false;
+    if (SCHEDULE_STORAGE_KEY !== LEGACY_SCHEDULE_STORAGE_KEY && !localStorage.getItem(SCHEDULE_STORAGE_KEY) && localStorage.getItem(LEGACY_SCHEDULE_STORAGE_KEY)) {
+        localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+    }
+
+    function rerenderScheduleView() {
+        if (typeof render === 'function') render();
+        if (typeof renderYearNotes === 'function') renderYearNotes();
+        if (typeof renderStats === 'function') renderStats();
+        if (typeof renderFields === 'function') renderFields();
+    }
+
+    function notifyParentSyncStatus(status, message = '', meta = {}) {
+        try {
+            if (window.parent && window.parent !== window && typeof window.parent.notifyScheduleSyncState === 'function') {
+                window.parent.notifyScheduleSyncState(status, message, Object.assign({
+                    mode: scheduleMode,
+                    source: window.location.pathname.split('/').pop()
+                }, meta));
+            }
+        } catch (e) {
+            console.warn('通知父级同步状态失败', e);
+        }
+    }
+
+    function setScheduleServerVersion(nextVersion) {
+        const normalized = Number(nextVersion || 0);
+        scheduleServerVersion = normalized;
+        if (normalized > 0) {
+            localStorage.setItem(SCHEDULE_SERVER_VERSION_KEY, String(normalized));
+        } else {
+            localStorage.removeItem(SCHEDULE_SERVER_VERSION_KEY);
+        }
+        return scheduleServerVersion;
+    }
+    function parseScheduleJsonValue(rawValue, fallback = {}) {
+        if (typeof rawValue !== 'string' || !rawValue) return fallback;
+        try {
+            const parsed = JSON.parse(rawValue);
+            return parsed && typeof parsed === 'object' ? parsed : fallback;
+        } catch (err) {
+            return fallback;
+        }
+    }
+
+    function formatConflictTime(timestamp) {
+        const value = Number(timestamp || 0);
+        if (!value) return '未知';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '未知';
+        const yyyy = date.getFullYear();
+        const mm = String(date.getMonth() + 1).padStart(2, '0');
+        const dd = String(date.getDate()).padStart(2, '0');
+        const hh = String(date.getHours()).padStart(2, '0');
+        const mi = String(date.getMinutes()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
+    }
+
+    function summarizeScheduleSnapshot(snapshot) {
+        const safeSnapshot = snapshot && typeof snapshot === 'object' ? snapshot : {};
+        const dayEntries = parseScheduleJsonValue(safeSnapshot['ZRH_MONTH_CAL_V4'], {});
+        const entryDates = Object.keys(dayEntries).filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date) && String(dayEntries[date] || '').trim());
+        const recentDates = entryDates.sort().reverse().slice(0, 3);
+        const noteMonths = Object.keys(safeSnapshot).filter((key) => key.startsWith('ZRH_MONTH_NOTE_') && String(safeSnapshot[key] || '').trim()).length;
+        const statsMonths = Object.keys(safeSnapshot).filter((key) => {
+            if (!key.startsWith('ZRH_MONTH_CAL_STATS_')) return false;
+            const stats = parseScheduleJsonValue(safeSnapshot[key], []);
+            return Array.isArray(stats) && stats.length > 0;
+        }).length;
+        const planYears = Object.keys(safeSnapshot).filter((key) => {
+            if (!key.startsWith('ZRH_YEAR_TARGETS_')) return false;
+            const targets = parseScheduleJsonValue(safeSnapshot[key], {});
+            return targets && typeof targets === 'object' && Object.keys(targets).length > 0;
+        }).length;
+        const recentPreview = recentDates.map((date) => {
+            const text = String(dayEntries[date] || '').replace(/\s+/g, ' ').trim().slice(0, 18);
+            return `${date} ${text || '(空)'}`;
+        });
+        return {
+            modifiedAt: Number(safeSnapshot['ZRH_LAST_MODIFIED'] || 0),
+            dayCount: entryDates.length,
+            noteMonths,
+            statsMonths,
+            planYears,
+            recentPreview
+        };
+    }
+
+    function buildConflictSummary(label, snapshot) {
+        const summary = summarizeScheduleSnapshot(snapshot);
+        const lines = [
+            `${label}：最近修改 ${formatConflictTime(summary.modifiedAt)}`,
+            `${label}：日程 ${summary.dayCount} 天，备注 ${summary.noteMonths} 月，统计 ${summary.statsMonths} 月，年计划 ${summary.planYears} 年`
+        ];
+        if (summary.recentPreview.length) {
+            lines.push(`${label}：最近内容 ${summary.recentPreview.join('；')}`);
+        }
+        return lines.join('\n');
+    }
+
+    async function fetchScheduleSnapshotForConflict() {
+        const res = await fetch(`/api/schedule?mode=${scheduleMode}`, { headers: { 'Authorization': `Bearer ${scheduleToken}` } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json().catch(() => ({}));
+        setScheduleServerVersion(json?.version || scheduleServerVersion || 0);
+        return json?.success && json?.data ? JSON.parse(json.data) : {};
+    }
+
+    async function applyLatestScheduleFromServer(message = '已加载云端最新版本') {
+        const res = await fetch(`/api/schedule?mode=${scheduleMode}`, { headers: { 'Authorization': `Bearer ${scheduleToken}` } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        setScheduleServerVersion(json?.version || 0);
+        scheduleData = json.success && json.data ? JSON.parse(json.data) : {};
+        localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+        rerenderScheduleView();
+        notifyParentSyncStatus('synced', message, { version: scheduleServerVersion });
+    }
+
+    async function overwriteScheduleFromLocal(message = '已保留本地修改并覆盖云端') {
+        if (scheduleSyncTimeout) clearTimeout(scheduleSyncTimeout);
+        scheduleData['ZRH_LAST_MODIFIED'] = Date.now();
+        localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+        notifyParentSyncStatus('syncing', '正在保留本地修改并覆盖云端');
+
+        const latestRes = await fetch(`/api/schedule?mode=${scheduleMode}`, { headers: { 'Authorization': `Bearer ${scheduleToken}` } });
+        if (!latestRes.ok) throw new Error(`HTTP ${latestRes.status}`);
+        const latestJson = await latestRes.json().catch(() => ({}));
+        setScheduleServerVersion(latestJson?.version || 0);
+
+        const res = await fetch(`/api/schedule?mode=${scheduleMode}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${scheduleToken}`,
+                'X-Schedule-Version': String(scheduleServerVersion || 0)
+            },
+            body: JSON.stringify(scheduleData)
+        });
+        const json = await res.json().catch(() => null);
+        if (res.status === 409 || json?.code === 'SCHEDULE_CONFLICT') {
+            setScheduleServerVersion(json?.serverVersion || scheduleServerVersion || 0);
+            throw new Error(json?.message || '云端版本再次变化，请重试');
+        }
+        if (!res.ok || !json?.success) {
+            throw new Error(json?.message || `HTTP ${res.status}`);
+        }
+        setScheduleServerVersion(json?.version || scheduleServerVersion || 0);
+        notifyParentSyncStatus('synced', message, { version: scheduleServerVersion });
+    }
+    async function promptScheduleConflict(message, serverVersion, serverSnapshot = null) {
+        setScheduleServerVersion(serverVersion || scheduleServerVersion || 0);
+        notifyParentSyncStatus('conflict', message || '云端数据已更新，请先刷新最新内容', { version: scheduleServerVersion });
+        if (scheduleConflictPromptOpen) return;
+        scheduleConflictPromptOpen = true;
+        const done = () => { scheduleConflictPromptOpen = false; };
+        let latestServerSnapshot = serverSnapshot;
+        if (!latestServerSnapshot) {
+            try {
+                latestServerSnapshot = await fetchScheduleSnapshotForConflict();
+            } catch (err) {
+                console.warn('加载冲突摘要失败:', err);
+            }
+        }
+        const headerText = scheduleMode === 'shared'
+            ? '共享日程刚刚被其他人更新。为避免互相覆盖，当前修改已暂停同步。'
+            : '这份个人日程已在其他设备更新。为避免覆盖，当前修改已暂停同步。';
+        const conflictMessage = [
+            headerText,
+            '',
+            buildConflictSummary('本地', scheduleData),
+            buildConflictSummary('云端', latestServerSnapshot),
+            '',
+            '点击「加载云端」：放弃当前未同步修改，加载云端最新版本。',
+            '点击「保留本地」：用当前本地内容覆盖云端。'
+        ].join('\n');
+        if (window.parent && typeof window.parent.showConfirm === 'function') {
+            window.parent.showConfirm('检测到云端更新', conflictMessage, async () => {
+                try {
+                    notifyParentSyncStatus('syncing', '正在加载云端最新版本');
+                    await applyLatestScheduleFromServer('已加载云端最新版本');
+                } catch (err) {
+                    console.error('加载云端最新版本失败:', err);
+                    notifyParentSyncStatus('error', '加载云端最新版本失败');
+                } finally {
+                    done();
+                }
+            }, async () => {
+                try {
+                    await overwriteScheduleFromLocal();
+                } catch (err) {
+                    console.error('保留本地修改失败:', err);
+                    notifyParentSyncStatus('error', '保留本地修改失败，请稍后重试');
+                } finally {
+                    done();
+                }
+            }, {
+                cancelText: '保留本地',
+                confirmText: '加载云端'
+            });
+        } else {
+            done();
+        }
+    }
+
+    // 只有管理员 (zrh) 才能把老旧裸键数据继承过来，其他用户是全新白板
+    function migrateRootKeysForAdmin() {
+        const role = localStorage.getItem('auth_role');
+        const user = localStorage.getItem('auth_user');
+        if (scheduleMode === 'personal' && (role === 'admin' || user === 'zrh')) {
+            let migrated = false;
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('ZRH_') && !key.startsWith('PERSONAL_') && !key.startsWith('SHARED_') && !key.startsWith('ZRH_SCHEDULE_')) {
+                    if (!scheduleData[key]) {
+                        scheduleData[key] = localStorage.getItem(key);
+                        migrated = true;
+                    }
+                }
+            }
+            if (migrated) {
+                scheduleData['ZRH_LAST_MODIFIED'] = Date.now();
+                localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+            }
+        }
+    }
+    migrateRootKeysForAdmin();
+
+    async function fetchScheduleFromServer() {
+        try {
+            notifyParentSyncStatus('syncing', '正在加载云端数据');
+            const res = await fetch(`/api/schedule?mode=${scheduleMode}`, { headers: { 'Authorization': `Bearer ${scheduleToken}` } });
+            if (!res.ok) {
+                notifyParentSyncStatus('error', `云端加载失败 (${res.status})`);
+                return;
+            }
+            const json = await res.json();
+            const previousServerVersion = Number(localStorage.getItem(SCHEDULE_SERVER_VERSION_KEY) || 0);
+            const serverVersion = Number(json?.version || 0);
+            setScheduleServerVersion(serverVersion);
+            if (json.success && json.data && json.data !== '{}') {
+                const serverData = JSON.parse(json.data);
+                const serverModified = parseInt(serverData['ZRH_LAST_MODIFIED'] || '0', 10);
+                const localModified = parseInt(scheduleData['ZRH_LAST_MODIFIED'] || '0', 10);
+                const serverAdvanced = serverVersion > previousServerVersion;
+                if (serverAdvanced && localModified > serverModified && Object.keys(scheduleData).length > 0) {
+                    promptScheduleConflict('云端版本已变化，请先确认是否加载最新内容', serverVersion, serverData);
+                    return;
+                }
+                if (serverModified > localModified || (serverAdvanced && serverModified === localModified)) {
+                    scheduleData = serverData;
+                    localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+                    rerenderScheduleView();
+                } else if (localModified > serverModified && Object.keys(scheduleData).length > 0) {
+                    saveScheduleToServer({ silentPending: true });
+                    return;
+                }
+            }
+            notifyParentSyncStatus('synced', '已连接云端', { version: scheduleServerVersion });
+        } catch (e) {
+            console.error('获取服务器日程失败, 使用本地缓存:', e);
+            notifyParentSyncStatus('error', '云端加载失败，已回退本地缓存');
+        }
+    }
+
+    function saveScheduleToServer(options = {}) {
+        if (!options.skipBump) {
+            scheduleData['ZRH_LAST_MODIFIED'] = Date.now();
+        }
+        localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+
+        if (scheduleSyncTimeout) clearTimeout(scheduleSyncTimeout);
+        if (!options.silentPending) {
+            notifyParentSyncStatus('pending', '本地已修改，等待同步');
+        }
+        scheduleSyncTimeout = setTimeout(async () => {
+            try {
+                notifyParentSyncStatus('syncing', '正在同步到云端');
+                const res = await fetch(`/api/schedule?mode=${scheduleMode}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${scheduleToken}`,
+                        'X-Schedule-Version': String(scheduleServerVersion || 0)
+                    },
+                    body: JSON.stringify(scheduleData)
+                });
+                const json = await res.json().catch(() => null);
+                if (res.status === 409 || json?.code === 'SCHEDULE_CONFLICT') {
+                    promptScheduleConflict(json?.message || '云端数据已更新，请先刷新最新内容', json?.serverVersion);
+                    return;
+                }
+                if (!res.ok || !json?.success) {
+                    throw new Error(json?.message || `HTTP ${res.status}`);
+                }
+                setScheduleServerVersion(json?.version || scheduleServerVersion || 0);
+                notifyParentSyncStatus('synced', '已同步到云端', { version: scheduleServerVersion });
+            } catch (err) {
+                console.error('同步服务器失败:', err);
+                notifyParentSyncStatus('error', '云端同步失败，可稍后重试');
+            }
+        }, 500); // 500ms 防抖
+    }
+
+    function getLocalItem(key) { return scheduleData[key] || null; }
+    function setLocalItem(key, value) { scheduleData[key] = value; saveScheduleToServer(); }
+    function removeLocalItem(key) { delete scheduleData[key]; saveScheduleToServer(); }
+    </script>
+    <title>年统计 · 12个月统计总览</title>
+    <style>
+        :root{
+            --border:#a8c5e0;
+            --accent:#0969da;
+            --text:#1a365d;
+            --muted:#5a7a9e;
+            --radius:14px;
+            --shadow:0 2px 12px rgba(9,105,218,.08);
+            --shadow2:0 10px 30px rgba(0,0,0,.10);
+            --container: 1200px;
+
+            --track: rgba(232,242,252,.85);
+            --fill: rgba(9,105,218,.18);
+
+            --danger:#d1242f;
+            --green:#1a7f37;
+            --greenFill: rgba(26,127,55,.20);
+
+            --grayBg: rgba(245,248,252,.95);
+            --grayText: rgba(90,122,158,.75);
+            --grayTrack: rgba(230,236,244,.9);
+            --grayFill: rgba(180,190,205,.55);
+        }
+        *{box-sizing:border-box}
+        body{
+            margin:0;
+            font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+            background:linear-gradient(165deg,#cce4f5 0%,#e0eef9 40%,#e8f4fc 70%,#d8ebf8 100%);
+            background-attachment:fixed;
+            min-height:100vh;
+            color:var(--text);
+            padding:18px 14px 32px;
+        }
+        .wrap{max-width:var(--container);margin:0 auto;}
+        .title{
+            text-align:center;
+            font-size:28px;
+            font-weight:1000;
+            letter-spacing:.06em;
+            color:#0b3d6b;
+            margin: 6px 0 10px;
+        }
+        .sub{
+            text-align:center;
+            color:var(--muted);
+            font-size:12px;
+            font-weight:900;
+            margin-bottom:12px;
+        }
+
+        /* 左上角：三页面切换按钮 */
+        .navBox{
+            position: fixed;left: 14px;top: 14px;
+            z-index: 9990;
+            display:flex;gap:8px;align-items:center;
+            padding:10px;
+            border-radius: 16px;
+            border: 1px solid rgba(9,105,218,.18);
+            background: rgba(255,255,255,.92);
+            box-shadow: var(--shadow2);
+            backdrop-filter: blur(6px);
+            flex-wrap:wrap;
+            max-width: calc(100vw - 28px);
+        }
+        .navBtn{
+            border:1px solid rgba(168,197,224,.9);
+            background:#fff;
+            color:#0b3d6b;
+            border-radius:999px;
+            padding: 10px 12px;
+            font-size:12px;
+            font-weight:1000;
+            cursor:pointer;
+            white-space:nowrap;
+        }
+        .navBtn:hover{border-color:var(--accent);color:var(--accent);background:#fff;}
+        .navBtn.active{
+            border-color:var(--accent);
+            color:#fff;
+            background:var(--accent);
+        }
+
+        .topBar{
+            display:flex;align-items:center;justify-content:space-between;
+            gap:10px;flex-wrap:wrap;
+            background:rgba(255,255,255,.9);
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            box-shadow:var(--shadow);
+            padding:12px;
+            margin-bottom:12px;
+        }
+        .left, .right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+        .btn{
+            border:1px solid var(--border);
+            background:#fff;
+            color:var(--text);
+            border-radius:10px;
+            padding:9px 12px;
+            font-size:12px;
+            font-weight:900;
+            cursor:pointer;
+            transition:.15s;
+            user-select:none;
+            white-space:nowrap;
+        }
+        .btn:hover{background:#e8f2fc;border-color:var(--accent)}
+        .btn.primary{border-color:var(--accent);color:var(--accent);}
+        .btn.danger{border-color:var(--danger);color:var(--danger);}
+        .btn.small{padding:7px 10px;font-size:11px;border-radius:9px;}
+        .yearBadge{
+            font-size:14px;
+            font-weight:1000;
+            color:#0b3d6b;
+            padding:0 6px;
+            white-space:nowrap;
+        }
+        .hint{
+            font-size:11px;color:var(--muted);font-weight:900;
+        }
+
+        /* ====== 年统计左侧悬浮窗：内部上下滚动 ====== */
+        .leftYearCol{
+            position: fixed;
+            left: 14px;
+            top: 96px;
+            width: min(325px, calc(100vw - 28px));
+            z-index: 8888;
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+
+            max-height: calc(100vh - 120px);
+        }
+        .panelFloat{
+            background: rgba(255,255,255,.92);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow2);
+            padding: 12px;
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+            backdrop-filter: blur(6px);
+
+            min-height: 0;
+            overflow: hidden;
+        }
+        .pHead{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:10px;
+            flex-wrap:wrap;
+        }
+        .pTitle{
+            font-size: 13px;
+            font-weight: 1100;
+            color:#0b3d6b;
+            white-space:nowrap;
+            flex: 1 1 120px;
+        }
+        .pHint{
+            font-size:11px;
+            color:var(--muted);
+            line-height:1.45;
+            font-weight:900;
+            padding-left:2px;
+        }
+        .panelFloat .showActions{
+            display:flex;
+            gap:8px;
+            flex-wrap:wrap;
+            justify-content:flex-end;
+        }
+        .metaSummaryBox{
+            border:1px dashed rgba(168,197,224,.9);
+            border-radius:14px;
+            padding:10px;
+            background:#fff;
+            display:flex;
+            flex-direction:column;
+            gap:8px;
+        }
+        .metaSummaryTitle{
+            font-size:12px;
+            font-weight:1000;
+            color:#0b3d6b;
+        }
+        .metaSummaryRow{
+            display:flex;
+            flex-wrap:wrap;
+            gap:6px;
+        }
+        .metaChip{
+            display:inline-flex;
+            align-items:center;
+            gap:4px;
+            padding:4px 9px;
+            border-radius:999px;
+            border:1px solid rgba(168,197,224,.75);
+            background:rgba(232,242,252,.6);
+            color:#0b3d6b;
+            font-size:11px;
+            font-weight:900;
+            white-space:nowrap;
+        }
+        .metaChip.high{
+            color:#b91c1c;
+            background:#fef2f2;
+            border-color:#fecaca;
+        }
+        .metaChip.medium{
+            color:#b45309;
+            background:#fffbeb;
+            border-color:#fde68a;
+        }
+        .metaChip.low{
+            color:#15803d;
+            background:#f0fdf4;
+            border-color:#bbf7d0;
+        }
+        button.metaChip{
+            cursor:pointer;
+            transition:.15s;
+        }
+        button.metaChip:hover{
+            border-color:var(--accent);
+            box-shadow:0 0 0 2px rgba(9,105,218,.08) inset;
+        }
+        button.metaChip.active{
+            color:#fff;
+            background:var(--accent);
+            border-color:var(--accent);
+        }
+        button.metaChip.active.high,
+        button.metaChip.active.medium,
+        button.metaChip.active.low{
+            color:#fff;
+            border-color:var(--accent);
+            background:var(--accent);
+        }
+        .metaEmpty{
+            font-size:11px;
+            color:var(--muted);
+            font-weight:900;
+            line-height:1.5;
+        }
+
+        /* ✅ 列表：内部上下滚动 */
+        .yearShowList{
+            border:1px dashed rgba(168,197,224,.9);
+            border-radius:14px;
+            padding:10px;
+            background:#fff;
+
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow:auto;
+
+            display:flex;
+            flex-direction:column;
+            gap:10px; /* 紧凑但不挤 */
+        
+      max-height: 420px;}
+        .yearShowList::-webkit-scrollbar{ width: 10px; }
+        .yearShowList::-webkit-scrollbar-thumb{
+            background: rgba(168,197,224,.8);
+            border-radius: 999px;
+            border: 2px solid #fff;
+        }
+        .yearShowList::-webkit-scrollbar-track{ background: transparent; }
+
+        /* === 年汇总条目：修复重叠（进度条不再 absolute） === */
+        .showItem{
+
+            border:1px solid rgba(168,197,224,.75);
+            border-radius:14px;
+            padding:12px 12px;
+            font-size:12px;
+            font-weight:1000;
+            color:#0b3d6b;
+            background:#fff;
+
+            /* ✅ 关键：不要裁切内容，避免子元素“挤在一起” */
+            overflow: visible;
+
+            display:flex;
+            flex-direction:column;
+
+            /* ✅ 行距/间距更舒服 */
+            gap:10px;
+            line-height:1.4;
+            min-height: 64px;
+
+        }
+
+        .showItem.isNoTarget{
+            background: var(--grayBg);
+            border-color: rgba(168,197,224,.55);
+            color: var(--grayText);
+        }
+        .showItem.isNoTarget .showKey{
+
+            font-weight:1200;
+            font-size:13px;
+            color:#0b3d6b;
+
+            /* ✅ 关键：标题占剩余空间，chips 不会被挤到下一行 */
+            flex: 1 1 auto;
+            min-width: 0;
+
+            white-space:nowrap;
+            overflow:hidden;
+            text-overflow:ellipsis;
+
+        }
+        .showItem.isNoTarget .chip{
+
+            font-size:11px;
+            font-weight:1100;
+            padding:3px 9px;
+            border-radius:999px;
+            border:1px solid rgba(168,197,224,.75);
+            background: rgba(232,242,252,.65);
+            color: var(--muted);
+            white-space:nowrap;
+            flex: 0 0 auto;
+
+        }
+
+        .showItem.isOver{
+            border-color: rgba(26,127,55,.45);
+            box-shadow: 0 0 0 2px rgba(26,127,55,.06) inset;
+        }
+
+        .keyLine{
+
+            display:flex;
+            align-items:center;
+            flex-wrap:nowrap;
+            column-gap:8px;
+            row-gap:6px;
+            line-height:1.35;
+
+        }
+        .showKey{
+            font-weight:1200;
+            font-size:13px;
+            max-width:100%;
+            white-space:nowrap;
+            overflow:hidden;
+            text-overflow:ellipsis;
+            color:#0b3d6b;
+        }
+        .chip{
+            font-size:11px;
+            font-weight:1100;
+            padding:3px 9px;
+            border-radius:999px;
+            border:1px solid rgba(168,197,224,.75);
+            background: rgba(232,242,252,.65);
+            color: var(--muted);
+            white-space:nowrap;
+        }
+        .chip strong{color:var(--accent);font-weight:1300;}
+        .chip.overTag{
+            border-color: rgba(26,127,55,.45);
+            color: var(--green);
+            background: rgba(26,127,55,.10);
+        }
+        .chip.overTag strong{ color: var(--green); }
+
+        .showMeta{
+
+            font-size:11px;
+            font-weight:900;
+            color:var(--muted);
+            line-height:1.45;
+
+        }
+        .showItem.isNoTarget .showMeta{ color: rgba(90,122,158,.65); }
+
+        /* ✅ 进度条改为正常流元素，不会压住内容 */
+        .track{
+            height:9px;
+            border-radius:999px;
+            background: var(--track);
+            border:1px solid rgba(168,197,224,.55);
+            overflow:hidden;
+            margin-top:2px;
+        }
+        .fill{
+            height:100%;
+            width:0%;
+            background: var(--fill);
+        }
+        .showItem.isOver .fill{ background: var(--greenFill); }
+        .showItem.isNoTarget .track{ background: var(--grayTrack); border-color: rgba(168,197,224,.35); }
+        .showItem.isNoTarget .fill{ background: var(--grayFill); }
+
+        /* ====== 12 个月宫格 ====== */
+        .grid{
+            display:grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap:10px;
+        }
+        .cell{
+
+            background:rgba(255,255,255,.92);
+            border:1px solid var(--border);
+            border-radius:14px;
+            box-shadow:var(--shadow);
+            padding:12px;
+            min-height:220px;
+
+            /* ✅ 限制高度，避免无限拉长；剩余内容在 list 内滚动 */
+            max-height: 420px;
+
+            display:flex;
+            flex-direction:column;
+            overflow:hidden;
+
+        }
+        .cellHead{
+            display:flex;align-items:center;justify-content:space-between;
+            gap:8px;margin-bottom:10px;
+        }
+        .cellHeadRight{
+            display:flex;
+            align-items:center;
+            gap:8px;
+            flex-wrap:wrap;
+            justify-content:flex-end;
+        }
+        .cellTitle{
+            font-size:14px;font-weight:1000;color:#0b3d6b;white-space:nowrap;
+        }
+        .cellJump{
+            border:none;
+            background:transparent;
+            padding:0;
+            cursor:pointer;
+            transition:.15s;
+            text-align:left;
+        }
+        .cellJump:hover{
+            color:var(--accent);
+        }
+        .tag{
+            font-size:11px;font-weight:900;
+            color:var(--muted);
+            background: rgba(232,242,252,.75);
+            border:1px solid rgba(168,197,224,.75);
+            padding:3px 8px;border-radius:999px;
+            white-space:nowrap;
+        }
+        .list{
+
+            border:1px dashed rgba(168,197,224,.9);
+            border-radius:12px;
+            padding:10px;
+            background:#fff;
+
+            /* ✅ 支持滚动展示更多条目 */
+            overflow:auto;
+            flex:1;
+            min-height:0;
+
+            display:flex;
+            flex-direction:column;
+            gap:8px;
+
+        }
+        .item{
+            border:1px solid rgba(168,197,224,.75);
+            border-radius:12px;
+            padding:9px 10px;
+            background:rgba(232,242,252,.45);
+        }
+        .line1{
+            font-size:12px;
+            font-weight:1000;
+            color:#0b3d6b;
+            line-height:1.35;
+            word-break:break-word;
+        }
+        .line2{
+            display:none; /* 隐藏原有的灰色次要字段信息 */
+            margin-top:4px;
+            font-size:11px;
+            font-weight:900;
+            color:var(--muted);
+            line-height:1.35;
+            word-break:break-word;
+        }
+        .empty{
+            font-size:12px;
+            color:var(--muted);
+            font-weight:900;
+            text-align:center;
+            padding:16px 8px;
+        }
+
+        /* ====== Modal 通用 ====== */
+        .modalMask{
+            position:fixed; inset:0;
+            background: rgba(0,0,0,.25);
+            backdrop-filter: blur(3px);
+            display:none;
+            z-index: 10050;
+            padding: 14px;
+        }
+        .modal{
+            width: min(760px, calc(100vw - 28px));
+            max-height: calc(100vh - 28px);
+            margin: 0 auto;
+            background: rgba(255,255,255,.96);
+            border:1px solid rgba(168,197,224,.9);
+            border-radius: 16px;
+            box-shadow: var(--shadow2);
+            overflow:hidden;
+            display:flex;
+            flex-direction:column;
+        }
+        .mHead{
+            padding: 12px 14px;
+            display:flex;
+            align-items:flex-start;
+            justify-content:space-between;
+            gap:10px;
+            border-bottom:1px solid rgba(168,197,224,.55);
+            flex-wrap:wrap;
+        }
+        .mTitle{
+            font-size:14px;
+            font-weight:1100;
+            color:#0b3d6b;
+            line-height:1.2;
+        }
+        .mSub{
+            margin-top:6px;
+            font-size:11px;
+            font-weight:900;
+            color:var(--muted);
+            line-height:1.35;
+        }
+        .mHeadRight{
+            display:flex;
+            gap:8px;
+            flex-wrap:wrap;
+            justify-content:flex-end;
+            align-items:center;
+        }
+        .mBody{
+            padding: 12px 14px;
+            overflow:auto;
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+        }
+        .mFoot{
+            padding: 12px 14px;
+            border-top:1px solid rgba(168,197,224,.55);
+            display:flex;
+            gap:8px;
+            justify-content:flex-end;
+            flex-wrap:wrap;
+        }
+
+        /* ====== 编辑目标/筛选 弹窗 ====== */
+        .row{
+            border:1px solid rgba(168,197,224,.75);
+            border-radius:12px;
+            background:#fff;
+            padding:10px;
+            display:flex;
+            gap:10px;
+            flex-wrap:wrap;
+            align-items:center;
+        }
+        .row.isOff{
+            opacity: .60;
+            background: rgba(245,248,252,.85);
+        }
+        .checkWrap{
+            display:flex;
+            align-items:center;
+            gap:8px;
+            flex: 0 0 auto;
+        }
+        .checkWrap input{ width: 18px; height: 18px; }
+        .rLeft{
+            flex: 1 1 260px;
+            min-width: 0;
+        }
+        .rKey{
+            font-size:13px;
+            font-weight:1100;
+            color:#0b3d6b;
+            white-space:nowrap;
+            overflow:hidden;
+            text-overflow:ellipsis;
+        }
+        .rMeta{
+            margin-top:6px;
+            font-size:11px;
+            font-weight:900;
+            color:var(--muted);
+            display:flex;
+            gap:8px;
+            flex-wrap:wrap;
+            align-items:center;
+        }
+        .rRight{
+            flex: 0 0 auto;
+            display:flex;
+            gap:8px;
+            flex-wrap:wrap;
+            align-items:center;
+            justify-content:flex-end;
+        }
+        .input{
+            width: 160px;
+            max-width: 100%;
+            border:1px solid rgba(168,197,224,.9);
+            border-radius:10px;
+            padding:9px 10px;
+            font-size:12px;
+            font-weight:900;
+            outline:none;
+            background:#fff;
+        }
+        .input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(9,105,218,.08);}
+        .mini{
+            font-size:11px;
+            font-weight:1000;
+            color: var(--muted);
+            border:1px solid rgba(168,197,224,.75);
+            background: rgba(232,242,252,.55);
+            padding:4px 8px;
+            border-radius:999px;
+            white-space:nowrap;
+        }
+
+        /* ====== 进度条弹窗：列表项 ====== */
+        .pRow{
+            border:1px solid rgba(168,197,224,.75);
+            border-radius:12px;
+            background:#fff;
+            padding:10px;
+            display:flex;
+            flex-direction:column;
+            gap:8px;
+        }
+        .pRow.isNoTarget{
+            background: var(--grayBg);
+            color: var(--grayText);
+            opacity: .95;
+        }
+        .pTop{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:10px;
+            flex-wrap:wrap;
+        }
+        .pName{
+            font-weight:1100;
+            color:#0b3d6b;
+            max-width:100%;
+            overflow:hidden;
+            text-overflow:ellipsis;
+            white-space:nowrap;
+        }
+        .pRow.isNoTarget .pName{ color: rgba(11,61,107,.70); }
+        .pInfo{
+            display:none; /* 隐藏原有的灰色次要字段信息 */
+            gap:8px;
+            flex-wrap:wrap;
+            align-items:center;
+            justify-content:flex-end;
+            font-size:11px;
+            font-weight:900;
+            color:var(--muted);
+        }
+        .pRow.isNoTarget .pInfo{ color: rgba(90,122,158,.70); }
+        .pBar{
+            height:10px;
+            border-radius:999px;
+            background: var(--track);
+            border:1px solid rgba(168,197,224,.55);
+            overflow:hidden;
+        }
+        .pBarFill{
+            height:100%;
+            width:0%;
+            background: var(--fill);
+        }
+        .pRow.isOver .pBarFill{ background: var(--greenFill); }
+        .pRow.isNoTarget .pBar{ background: var(--grayTrack); border-color: rgba(168,197,224,.35); }
+        .pRow.isNoTarget .pBarFill{ background: var(--grayFill); }
+        .monthMeta{
+            display:flex;
+            flex-wrap:wrap;
+            gap:6px;
+            margin-bottom:10px;
+        }
+        .monthMeta .metaChip{
+            padding:3px 8px;
+            font-size:10px;
+        }
+        .insightGrid{
+            display:grid;
+            grid-template-columns:repeat(3, minmax(0, 1fr));
+            gap:10px;
+            margin-bottom:12px;
+        }
+        .insightCard{
+            background:rgba(255,255,255,.92);
+            border:1px solid var(--border);
+            border-radius:14px;
+            box-shadow:var(--shadow);
+            padding:12px;
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+            min-height:170px;
+        }
+        .insightTitle{
+            font-size:13px;
+            font-weight:1000;
+            color:#0b3d6b;
+        }
+        .insightHint{
+            font-size:11px;
+            font-weight:900;
+            color:var(--muted);
+            line-height:1.45;
+        }
+        .insightList{
+            display:flex;
+            flex-direction:column;
+            gap:8px;
+        }
+        .insightRow{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:8px;
+        }
+        .insightKey{
+            min-width:0;
+            flex:1 1 auto;
+            font-size:12px;
+            font-weight:1000;
+            color:#0b3d6b;
+            white-space:nowrap;
+            overflow:hidden;
+            text-overflow:ellipsis;
+        }
+        .insightVal{
+            flex:0 0 auto;
+            font-size:11px;
+            font-weight:1000;
+            color:var(--muted);
+            white-space:nowrap;
+        }
+        .trendList{
+            display:flex;
+            flex-direction:column;
+            gap:7px;
+        }
+        .trendRow{
+            display:grid;
+            grid-template-columns:36px minmax(0, 1fr) auto;
+            align-items:center;
+            gap:8px;
+            border:none;
+            width:100%;
+            background:transparent;
+            padding:0;
+            cursor:pointer;
+            text-align:left;
+        }
+        .trendRow:hover .trendLabel,
+        .trendRow:hover .insightVal{
+            color:var(--accent);
+        }
+        .trendLabel{
+            font-size:11px;
+            font-weight:1000;
+            color:#0b3d6b;
+            white-space:nowrap;
+        }
+        .trendTrack{
+            height:8px;
+            border-radius:999px;
+            background:rgba(232,242,252,.85);
+            border:1px solid rgba(168,197,224,.55);
+            overflow:hidden;
+        }
+        .trendFill{
+            height:100%;
+            width:0%;
+            background:linear-gradient(90deg, rgba(9,105,218,.32), rgba(9,105,218,.68));
+        }
+        .trendFill.high{
+            background:linear-gradient(90deg, rgba(185,28,28,.28), rgba(185,28,28,.72));
+        }
+        .detailMetricGrid{
+            display:grid;
+            grid-template-columns:repeat(2, minmax(0, 1fr));
+            gap:8px;
+        }
+        .detailMetricCard{
+            border:1px solid rgba(168,197,224,.7);
+            border-radius:12px;
+            background:rgba(232,242,252,.45);
+            padding:10px;
+            display:flex;
+            flex-direction:column;
+            gap:4px;
+        }
+        .detailMetricLabel{
+            font-size:11px;
+            font-weight:900;
+            color:var(--muted);
+        }
+        .detailMetricValue{
+            font-size:15px;
+            font-weight:1100;
+            color:#0b3d6b;
+            line-height:1.2;
+        }
+        .detailSection{
+            display:flex;
+            flex-direction:column;
+            gap:8px;
+        }
+        .detailSectionTitle{
+            font-size:12px;
+            font-weight:1000;
+            color:#0b3d6b;
+        }
+        .detailChipRow{
+            display:flex;
+            flex-wrap:wrap;
+            gap:6px;
+        }
+        .detailDateList{
+            display:flex;
+            flex-direction:column;
+            gap:8px;
+        }
+        .detailDateBtn{
+            border:1px solid rgba(168,197,224,.72);
+            border-radius:12px;
+            background:rgba(232,242,252,.42);
+            padding:10px;
+            display:flex;
+            flex-direction:column;
+            gap:6px;
+            width:100%;
+            text-align:left;
+            cursor:pointer;
+            transition:.15s;
+        }
+        .detailDateBtn:hover{
+            border-color:var(--accent);
+            box-shadow:0 0 0 2px rgba(9,105,218,.08) inset;
+        }
+        .detailDateHead{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:8px;
+            flex-wrap:wrap;
+        }
+        .detailDateTitle{
+            font-size:12px;
+            font-weight:1000;
+            color:#0b3d6b;
+        }
+        .detailDateMeta{
+            display:flex;
+            flex-wrap:wrap;
+            gap:6px;
+        }
+        .detailDatePreview{
+            font-size:11px;
+            font-weight:900;
+            color:var(--muted);
+            line-height:1.5;
+            word-break:break-word;
+        }
+        .detailTaskList{
+            display:flex;
+            flex-direction:column;
+            gap:8px;
+        }
+        .detailTaskItem{
+            border:1px solid rgba(168,197,224,.72);
+            border-radius:12px;
+            background:rgba(255,255,255,.92);
+            padding:10px;
+            display:flex;
+            align-items:flex-start;
+            justify-content:space-between;
+            gap:10px;
+        }
+        .detailTaskItem.done{
+            background:rgba(240,253,244,.9);
+            border-color:rgba(34,197,94,.28);
+        }
+        .detailTaskMain{
+            min-width:0;
+            display:flex;
+            flex-direction:column;
+            gap:6px;
+        }
+        .detailTaskText{
+            font-size:12px;
+            font-weight:1000;
+            color:#0b3d6b;
+            line-height:1.45;
+            word-break:break-word;
+        }
+        .detailTaskItem.done .detailTaskText{
+            color:var(--muted);
+            text-decoration:line-through;
+        }
+        .detailTaskMeta{
+            display:flex;
+            flex-wrap:wrap;
+            gap:6px;
+            align-items:center;
+        }
+        .metaFilterBar{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:10px;
+            flex-wrap:wrap;
+            background:rgba(255,255,255,.9);
+            border:1px solid var(--border);
+            border-radius:14px;
+            box-shadow:var(--shadow);
+            padding:10px 12px;
+            margin-bottom:12px;
+        }
+        .metaFilterControls{
+            display:flex;
+            align-items:center;
+            gap:8px;
+            flex-wrap:wrap;
+        }
+        .metaFilterSelect{
+            border:1px solid rgba(168,197,224,.9);
+            background:#fff;
+            color:var(--text);
+            border-radius:10px;
+            padding:8px 10px;
+            font-size:12px;
+            font-weight:900;
+            outline:none;
+            min-width:132px;
+        }
+        .metaFilterSelect:focus{
+            border-color:var(--accent);
+            box-shadow:0 0 0 3px rgba(9,105,218,.08);
+        }
+        .metaFilterText{
+            font-size:12px;
+            font-weight:1000;
+            color:#0b3d6b;
+            line-height:1.45;
+        }
+        .metaFilterText span{
+            color:var(--accent);
+        }
+        .cell.meta-filtered{
+            opacity:.38;
+            background:rgba(248,250,252,.92);
+            border-style:dashed;
+        }
+        .cell.meta-matched{
+            border-color:rgba(15,118,110,.45);
+            box-shadow:0 0 0 2px rgba(15,118,110,.08) inset, var(--shadow);
+        }
+
+        /* 响应式：宫格适配 */
+        @media(max-width:1100px){ .insightGrid{ grid-template-columns: 1fr; } }
+        @media(max-width:1100px){ .grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media(max-width:520px){ .grid{ grid-template-columns: 1fr; } .leftYearCol{ top: 78px; } }
+    
+        @media (max-width: 420px){
+            .keyLine{ flex-wrap:wrap; }
+            .showKey{ flex: 0 0 100%; }
+        }
+
+</style>
+
+  <link rel="stylesheet" href="nav.css">
+  <script defer src="nav.js"></script>
+</head>
+
+<body>
+  <div id="appNav"></div>
+<!-- 左侧：年统计悬浮窗 -->
+<div class="leftYearCol" id="leftYearCol" aria-label="年统计悬浮窗">
+    <aside class="panelFloat" aria-label="全年汇总">
+        <div class="pHead">
+            <div class="pTitle">年统计汇总</div>
+            <div class="showActions">
+                <button class="btn small primary" id="recalcYear">一键统计</button>
+                <button class="btn small primary" id="openTargets">目标筛选</button>
+                <button class="btn small primary" id="openProgress">进度</button>
+                <button class="btn small danger" id="clearTargets">清空</button>
+            </div>
+        </div>
+        <div class="pHint" id="yearShowHint">统计：当前年 12 个月字段总和（同名字段自动合并）</div>
+        <div class="metaSummaryBox" id="yearMetaSummary"></div>
+        <div class="yearShowList" id="yearShowList"></div>
+    </aside>
+</div>
+
+<div class="wrap">
+    <div class="title">年统计 · 12个月统计总览</div>
+    <!-- <div class="sub">数据来源：每个月的「当月统计」列表</div> -->
+
+    <div class="topBar">
+        <div class="left">
+            <button class="btn" id="prevYear">← 上一年</button>
+            <div class="yearBadge" id="yearText">2026 年（北京时间）</div>
+            <button class="btn" id="nextYear">下一年 →</button>
+        </div>
+        <div class="right">
+            <div class="hint" id="updateHint">最后刷新：--</div>
+            <button class="btn" id="refreshNow">手动刷新</button>
+            <button class="btn" id="exportYearPlan">年导出</button>
+            <button class="btn" id="importYearPlanBtn">年导入</button>
+            <input type="file" id="importYearPlanFile" accept="application/json,.json" style="display:none;" />
+</div>
+    </div>
+
+    <div class="insightGrid" id="metaInsights"></div>
+    <div class="metaFilterBar">
+        <div class="metaFilterControls">
+            <select class="metaFilterSelect" id="metaProjectFilter">
+                <option value="">全部项目</option>
+            </select>
+        </div>
+        <div class="metaFilterText" id="metaFilterHint">当前联动：全部月份</div>
+        <button class="btn small" id="clearMetaTagFilter">清除联动</button>
+    </div>
+    <div class="grid" id="grid"></div>
+</div>
+
+<!-- 编辑目标/筛选 弹窗 -->
+<div class="modalMask" id="targetMask" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="编辑目标与筛选">
+        <div class="mHead">
+            <div style="min-width:0;">
+                <div class="mTitle" id="mTitle">编辑目标/筛选（2026 年）</div>
+                <div class="mSub">✅ 勾选=在悬浮窗展示；未勾选=隐藏。保存后自动更新完成度与进度条。</div>
+            </div>
+            <div class="mHeadRight">
+                <button class="btn small" id="selectAll">全选</button>
+                <button class="btn small" id="selectNone">全不选</button>
+                <button class="btn small" id="closeTargets">关闭</button>
+            </div>
+        </div>
+        <div class="mBody" id="targetList"></div>
+        <div class="mFoot">
+            <button class="btn small" id="fillZero">清空所有目标输入</button>
+            <button class="btn small primary" id="saveTargets">保存</button>
+        </div>
+    </div>
+</div>
+
+<!-- 进度条 弹窗 -->
+<div class="modalMask" id="progressMask" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="进度条总览">
+        <div class="mHead">
+            <div style="min-width:0;">
+                <div class="mTitle" id="pTitle">进度条总览（2026 年）</div>
+                <div class="mSub">这里展示“编辑目标弹窗内所有参数”的完成度进度条；未设目标默认置灰。</div>
+            </div>
+            <div class="mHeadRight">
+                <button class="btn small" id="closeProgress">关闭</button>
+            </div>
+        </div>
+        <div class="mBody" id="progressList"></div>
+    </div>
+</div>
+
+<script>
+// ========= 页面跳转 =========
+    // ========= 页面跳转 =========
+
+  // ✅ 自动高亮当前页（避免按钮一直“选中”）
+  (function(){
+    const file = (location.pathname.split("/").pop() || "").toLowerCase();
+    const map = {
+      "year.html": "goYear",
+      "index.html": "goMonth",
+      "year_stats.html": "goYearStats",
+      "year_fields.html": "goYearFields",
+    };
+    const id = map[file];
+    if(id){
+      const el = document.getElementById(id);
+      if(el) el.classList.add("active");
+    }
+  })();
+
+    // ========= 存储 Key =========
+    const STATS_PREFIX = "ZRH_MONTH_CAL_STATS_";      // ZRH_MONTH_CAL_STATS_YYYY-MM
+    const YEAR_TARGET_PREFIX = "ZRH_YEAR_TARGETS_";   // ZRH_YEAR_TARGETS_YYYY
+    const YEAR_VISIBLE_PREFIX = "ZRH_YEAR_VISIBLE_";  // ZRH_YEAR_VISIBLE_YYYY
+    const TASK_KEY = "ZRH_MONTH_CAL_TASKS_V1";
+
+    const pad2 = n => String(n).padStart(2, "0");
+    const escapeHtml = (s) => String(s ?? "")
+        .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#39;");
+
+    function loadJSON(key, fallback){
+        try{
+            const raw = getLocalItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+        }catch(e){
+            return fallback;
+        }
+    }
+    function saveJSON(key, value){
+        try{ 
+            setLocalItem(key, JSON.stringify(value));
+        }catch(e){}
+    }
+
+    // ========= 北京时间的“当前年” =========
+    function getBJYear(){
+        const fmt = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", year: "numeric" });
+        const parts = fmt.formatToParts(new Date());
+        const y = parts.find(p => p.type === "year")?.value;
+        return parseInt(y, 10) || new Date().getFullYear();
+    }
+    function nowBJText(){
+        return new Date().toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" });
+    }
+
+    let yearViewYear = getBJYear();
+
+    const yearTextEl = document.getElementById("yearText");
+    const gridEl = document.getElementById("grid");
+    const updateHint = document.getElementById("updateHint");
+    const metaInsights = document.getElementById("metaInsights");
+    const metaFilterHint = document.getElementById("metaFilterHint");
+    const metaProjectFilterEl = document.getElementById("metaProjectFilter");
+    const clearMetaTagFilterBtn = document.getElementById("clearMetaTagFilter");
+
+    // 左侧年汇总窗 DOM
+    const yearShowHint = document.getElementById("yearShowHint");
+    const yearMetaSummary = document.getElementById("yearMetaSummary");
+    const yearShowList = document.getElementById("yearShowList");
+    const recalcYearBtn = document.getElementById("recalcYear");
+    const clearTargetsBtn = document.getElementById("clearTargets");
+    const openTargetsBtn = document.getElementById("openTargets");
+    const openProgressBtn = document.getElementById("openProgress");
+
+    // 编辑弹窗 DOM
+    const targetMask = document.getElementById("targetMask");
+    const targetList = document.getElementById("targetList");
+    const closeTargetsBtn = document.getElementById("closeTargets");
+    const saveTargetsBtn = document.getElementById("saveTargets");
+    const fillZeroBtn = document.getElementById("fillZero");
+    const mTitle = document.getElementById("mTitle");
+    const selectAllBtn = document.getElementById("selectAll");
+    const selectNoneBtn = document.getElementById("selectNone");
+
+    // 进度条弹窗 DOM
+    const progressMask = document.getElementById("progressMask");
+    const progressList = document.getElementById("progressList");
+    const closeProgressBtn = document.getElementById("closeProgress");
+    const pTitle = document.getElementById("pTitle");
+
+    // 年计划：导入 / 导出
+    const exportYearPlanBtn = document.getElementById("exportYearPlan");
+    const importYearPlanBtn = document.getElementById("importYearPlanBtn");
+    const importYearPlanFile = document.getElementById("importYearPlanFile");
+    const metaViewFilter = { tag: "", project: "" };
+
+    // ========= 年计划：自动读取根目录的 YYYYYearlyPlan.json（规则参考 index.html） =========
+    function getNavTypeSafe(){
+        let navType = "navigate";
+        try{
+            const nav = performance.getEntriesByType && performance.getEntriesByType("navigation");
+            if(nav && nav[0] && nav[0].type) navType = nav[0].type; // 'navigate' | 'reload' | 'back_forward'
+            if((!nav || !nav[0] || !nav[0].type) && performance.navigation && performance.navigation.type === 1){
+                navType = "reload";
+            }
+        }catch(e){}
+        return navType;
+    }
+    const NAV_TYPE_AT_BOOT = getNavTypeSafe();
+
+    function ymOf(year, month1to12){
+        return `${year}-${pad2(month1to12)}`;
+    }
+
+    // ===== 目标值（按年存储）=====
+    function targetsKeyOf(year){ return YEAR_TARGET_PREFIX + year; }
+    function visibleKeyOf(year){ return YEAR_VISIBLE_PREFIX + year; }
+
+    function loadYearTargets(year){
+        const obj = loadJSON(targetsKeyOf(year), {});
+        return (obj && typeof obj === "object") ? obj : {};
+    }
+    function saveYearTargets(year, targetsObj){
+        saveJSON(targetsKeyOf(year), targetsObj || {});
+    }
+    function clearYearTargets(year){
+        saveJSON(targetsKeyOf(year), {});
+    }
+
+    // ===== 筛选显示项（按年存储）=====
+    function loadYearVisibleMap(year){
+        const obj = loadJSON(visibleKeyOf(year), null);
+        if(obj && typeof obj === "object") return obj;
+        return null; // null => 未设置过筛选，默认全部显示
+    }
+    function saveYearVisibleMap(year, map){
+        saveJSON(visibleKeyOf(year), map || {});
+    }
+
+    // ========= 年计划：导出 / 导入（只记录“目标值 + 筛选显示项”） =========
+    function exportYearPlan(){
+        const year = yearViewYear;
+        const targets = loadYearTargets(year);
+        const visibleMap = loadYearVisibleMap(year); // null => 默认全部展示
+
+        // ✅ 优化1：同时导出备注、统计、日程条目
+        const remarks = {};
+        const stats = {};
+        const NOTE_PREFIX = "ZRH_MONTH_NOTE_";
+        for(let m=1; m<=12; m++){
+            const ym = ymOf(year, m);
+            remarks[ym] = getLocalItem(NOTE_PREFIX + ym) || "";
+            const s = loadJSON(STATS_PREFIX + ym, []);
+            if(Array.isArray(s) && s.length) stats[ym] = s;
+        }
+
+        const allData = loadJSON(DAY_KEY, {});
+        const entries = {};
+        const prefix = String(year) + "-";
+        Object.keys(allData).forEach(d=>{
+            if(d.startsWith(prefix)){
+                const v = String(allData[d] ?? "");
+                if(v.trim()) entries[d] = v;
+            }
+        });
+
+        const pkg = {
+            schema: "zrh-year-plan",
+            version: 3,
+            year,
+            exportedAt: new Date().toISOString(),
+            targets,
+            visibleMap,
+            remarks,
+            stats,
+            entries,
+            entryMeta: Object.fromEntries(
+                Object.entries(loadJSON(META_KEY, {})).filter(([date]) => String(date).startsWith(prefix))
+            )
+        };
+
+        const blob = new Blob([JSON.stringify(pkg, null, 2)], {type:"application/json;charset=utf-8"});
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${year}YearlyPlan.json`;
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href), 800);
+    }
+
+    function importYearPlanObject(pkg, opts){
+        const silent = !!(opts && opts.silent);
+
+        if(!pkg || pkg.schema !== "zrh-year-plan"){
+            if(!silent) showToast("导入失败：不是可识别的年计划包（schema 不匹配）。", 'error');
+            return false;
+        }
+        if(!pkg.year || !Number.isFinite(Number(pkg.year))){
+            if(!silent) showToast("导入失败：year 不正确。", 'error');
+            return false;
+        }
+        const year = Number(pkg.year);
+
+        const targets = (pkg.targets && typeof pkg.targets === "object") ? pkg.targets : null;
+        if(!targets){
+            if(!silent) showToast("导入失败：targets 不正确。", 'error');
+            return false;
+        }
+
+        // visibleMap 允许为 null（代表默认全部展示）
+        const visibleMap = (pkg.visibleMap === null) ? null : ((pkg.visibleMap && typeof pkg.visibleMap === "object") ? pkg.visibleMap : null);
+
+        saveYearTargets(year, targets);
+        if(visibleMap === null){
+            try{ removeLocalItem(visibleKeyOf(year)); }catch(e){}
+        }else{
+            saveYearVisibleMap(year, visibleMap);
+        }
+
+        // ✅ 优化1：同时导入备注、统计、日程条目（如果包中有）
+        const NOTE_PREFIX = "ZRH_MONTH_NOTE_";
+        if(pkg.remarks && typeof pkg.remarks === "object"){
+            Object.keys(pkg.remarks).forEach(ym=>{
+                if(!/^\d{4}-\d{2}$/.test(ym)) return;
+                if(parseInt(ym.slice(0,4),10) !== year) return;
+                setLocalItem(NOTE_PREFIX + ym, String(pkg.remarks[ym] ?? ""));
+            });
+        }
+
+        if(pkg.stats && typeof pkg.stats === "object"){
+            Object.keys(pkg.stats).forEach(ym=>{
+                if(!/^\d{4}-\d{2}$/.test(ym)) return;
+                if(parseInt(ym.slice(0,4),10) !== year) return;
+                if(Array.isArray(pkg.stats[ym])){
+                    saveJSON(STATS_PREFIX + ym, pkg.stats[ym]);
+                }
+            });
+        }
+
+        if(pkg.entries && typeof pkg.entries === "object"){
+            const allData = loadJSON(DAY_KEY, {});
+            const prefix = String(year) + "-";
+            // 清空该年旧数据再写入
+            Object.keys(allData).forEach(k=>{
+                if(k.startsWith(prefix)) delete allData[k];
+            });
+            Object.keys(pkg.entries).forEach(date=>{
+                if(!date.startsWith(prefix)) return;
+                const val = String(pkg.entries[date] ?? "");
+                if(val.trim()) allData[date] = val;
+            });
+            saveJSON(DAY_KEY, allData);
+        }
+        if(pkg.entryMeta && typeof pkg.entryMeta === "object"){
+            const allMeta = loadJSON(META_KEY, {});
+            const prefix = String(year) + "-";
+            Object.keys(allMeta).forEach(k=>{
+                if(k.startsWith(prefix)) delete allMeta[k];
+            });
+            Object.keys(pkg.entryMeta).forEach(date=>{
+                if(!date.startsWith(prefix)) return;
+                allMeta[date] = normalizeMeta(pkg.entryMeta[date]);
+            });
+            saveJSON(META_KEY, allMeta);
+        }
+
+        // 如果导入年份就是当前显示年份：立即刷新 UI
+        if(yearViewYear === year){
+            renderAll();
+        }
+
+        if(!silent) showToast(`导入成功：已写入 ${year} 年计划（目标值/筛选/备注/统计/日程/标签）。`);
+        return true;
+    }
+
+    function handleYearPlanFile(file){
+        const reader = new FileReader();
+        reader.onload = ()=>{
+            try{
+                const text = String(reader.result || "");
+                const pkg = JSON.parse(text);
+                importYearPlanObject(pkg, { silent: false });
+            }catch(e){
+                showToast("导入失败：JSON 解析错误，请检查文件格式。", 'error');
+            }
+        };
+        reader.readAsText(file, "utf-8");
+    }
+
+    async function autoLoadYearlyPlan(year){
+        // 仅当根目录存在 ${year}YearlyPlan.json 时，尝试读取并同步到 localStorage
+        try{
+            const url = `${year}YearlyPlan.json?ts=` + Date.now();
+            const res = await fetch(url, { cache: "no-store" });
+            if(!res.ok) return false;
+            const pkg = await res.json();
+            return importYearPlanObject(pkg, { silent: true });
+        }catch(e){
+            return false;
+        }
+    }
+
+    async function ensureAutoLoadYearPlanForYear(year){
+        const BOOT_KEY = `ZRH_BOOTSTRAP_YEARLYPLAN_V1_${year}`;
+        const booted = sessionStorage.getItem(BOOT_KEY) === "1";
+        const bootstrapDisabled = localStorage.getItem(SCHEDULE_BOOTSTRAP_DISABLED_KEY) === "1";
+        const shouldLoad = !bootstrapDisabled && ((NAV_TYPE_AT_BOOT === "reload") || (!booted));
+        if(shouldLoad){
+            await autoLoadYearlyPlan(year);
+            sessionStorage.setItem(BOOT_KEY, "1");
+        }
+    }
+
+    // ✅ 优化2：从日程原始数据中提取字段统计（当月统计为空时的兜底）
+    const DAY_KEY = "ZRH_MONTH_CAL_V4";
+    const META_KEY = "ZRH_MONTH_CAL_META_V1";
+    const PAIR_RE = /(^|[^0-9A-Za-z\u4e00-\u9fa5])([\u4e00-\u9fa5A-Za-z][\u4e00-\u9fa5A-Za-z0-9_\-]{0,24})\s*[:：]\s*(\d+)/g;
+
+    function normalizePriority(value){
+        return ['high', 'medium', 'low'].includes(value) ? value : '';
+    }
+    function normalizeProject(value){
+        return String(value || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+    }
+    function priorityText(value){
+        return ({ high:'高优先级', medium:'中优先级', low:'低优先级' })[value] || '';
+    }
+    function normalizeMeta(rawMeta){
+        const safeMeta = rawMeta && typeof rawMeta === 'object' ? rawMeta : {};
+        const tags = Array.isArray(safeMeta.tags) ? safeMeta.tags : [];
+        return {
+            priority: normalizePriority(String(safeMeta.priority || '').trim()),
+            tags: tags.map(tag => String(tag || '').trim()).filter(Boolean).slice(0, 6),
+            project: normalizeProject(safeMeta.project)
+        };
+    }
+    function normalizeTask(rawTask, index = 0){
+        const safeTask = rawTask && typeof rawTask === 'object' ? rawTask : {};
+        const text = String(safeTask.text || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+        if(!text) return null;
+        return {
+            id: String(safeTask.id || `task_${Date.now()}_${index}_${Math.random().toString(16).slice(2, 8)}`),
+            text,
+            done: !!safeTask.done
+        };
+    }
+    function normalizeTasks(rawTasks){
+        if(!Array.isArray(rawTasks)) return [];
+        return rawTasks
+            .map((task, index)=> normalizeTask(task, index))
+            .filter(Boolean)
+            .slice(0, 30);
+    }
+    function computeMetaSummaryForMonth(ym){
+        const allMeta = loadJSON(META_KEY, {});
+        const summary = { priorityCounts: {high:0, medium:0, low:0}, tagCounts: new Map(), taggedDays: 0, projectCounts: new Map(), projectDays: 0 };
+        Object.keys(allMeta || {}).forEach((date)=>{
+            if(!String(date).startsWith(ym + "-")) return;
+            const meta = normalizeMeta(allMeta[date]);
+            if(meta.priority) summary.priorityCounts[meta.priority] += 1;
+            if(meta.tags.length){
+                summary.taggedDays += 1;
+                meta.tags.forEach((tag)=>{
+                    summary.tagCounts.set(tag, (summary.tagCounts.get(tag) || 0) + 1);
+                });
+            }
+            if(meta.project){
+                summary.projectDays += 1;
+                summary.projectCounts.set(meta.project, (summary.projectCounts.get(meta.project) || 0) + 1);
+            }
+        });
+        summary.topTags = Array.from(summary.tagCounts.entries())
+            .sort((a,b)=> (b[1]-a[1]) || a[0].localeCompare(b[0], 'zh-CN'))
+            .slice(0, 3);
+        summary.topProjects = Array.from(summary.projectCounts.entries())
+            .sort((a,b)=> (b[1]-a[1]) || a[0].localeCompare(b[0], 'zh-CN'))
+            .slice(0, 3);
+        return summary;
+    }
+    function computeMetaSummaryForYear(year){
+        const allMeta = loadJSON(META_KEY, {});
+        const prefix = String(year) + "-";
+        const summary = { priorityCounts: {high:0, medium:0, low:0}, tagCounts: new Map(), taggedDays: 0, projectCounts: new Map(), projectDays: 0 };
+        Object.keys(allMeta || {}).forEach((date)=>{
+            if(!String(date).startsWith(prefix)) return;
+            const meta = normalizeMeta(allMeta[date]);
+            if(meta.priority) summary.priorityCounts[meta.priority] += 1;
+            if(meta.tags.length){
+                summary.taggedDays += 1;
+                meta.tags.forEach((tag)=>{
+                    summary.tagCounts.set(tag, (summary.tagCounts.get(tag) || 0) + 1);
+                });
+            }
+            if(meta.project){
+                summary.projectDays += 1;
+                summary.projectCounts.set(meta.project, (summary.projectCounts.get(meta.project) || 0) + 1);
+            }
+        });
+        summary.topTags = Array.from(summary.tagCounts.entries())
+            .sort((a,b)=> (b[1]-a[1]) || a[0].localeCompare(b[0], 'zh-CN'))
+            .slice(0, 5);
+        summary.topProjects = Array.from(summary.projectCounts.entries())
+            .sort((a,b)=> (b[1]-a[1]) || a[0].localeCompare(b[0], 'zh-CN'))
+            .slice(0, 5);
+        return summary;
+    }
+    function renderYearMetaSummary(){
+        if(!yearMetaSummary) return;
+        const summary = computeMetaSummaryForYear(yearViewYear);
+        const priorityHtml = ['high', 'medium', 'low'].map((priority)=>{
+            const count = summary.priorityCounts[priority];
+            return `<span class="metaChip ${priority}">${priorityText(priority)} ${escapeHtml(String(count))} 天</span>`;
+        }).join('');
+        const tagsHtml = summary.topTags.length
+            ? summary.topTags.map(([tag, count])=> `<button type="button" class="metaChip ${metaViewFilter.tag === tag ? 'active' : ''}" data-tag="${escapeHtml(tag)}">#${escapeHtml(tag)} ${escapeHtml(String(count))} 天</button>`).join('')
+            : '<div class="metaEmpty">这一年还没有设置标签，可在月历页继续补充。</div>';
+        const projectsHtml = summary.topProjects.length
+            ? summary.topProjects.map(([project, count])=> `<button type="button" class="metaChip ${metaViewFilter.project === project ? 'active' : ''}" data-project="${escapeHtml(project)}">项目 ${escapeHtml(project)} ${escapeHtml(String(count))} 天</button>`).join('')
+            : '<div class="metaEmpty">这一年还没有项目记录，可在月历页继续补项目。</div>';
+        yearMetaSummary.innerHTML = `
+            <div class="metaSummaryTitle">标签 / 优先级 / 项目总览</div>
+            <div class="metaSummaryRow">${priorityHtml}</div>
+            <div class="metaSummaryRow">${tagsHtml}</div>
+            <div class="metaSummaryRow">${projectsHtml}</div>
+        `;
+    }
+    function getYearProjectOptions(year){
+        const summary = computeMetaSummaryForYear(year);
+        return Array.from(summary.projectCounts.keys()).sort((a,b)=> a.localeCompare(b, 'zh-CN'));
+    }
+    function refreshMetaProjectFilterOptions(){
+        if(!metaProjectFilterEl) return;
+        const selected = normalizeProject(String(metaProjectFilterEl.value || metaViewFilter.project || ''));
+        const projects = getYearProjectOptions(yearViewYear);
+        metaProjectFilterEl.innerHTML = '<option value="">全部项目</option>' + projects.map((project)=> `<option value="${escapeHtml(project)}">${escapeHtml(project)}</option>`).join('');
+        if(selected && projects.includes(selected)){
+            metaProjectFilterEl.value = selected;
+        }else{
+            metaProjectFilterEl.value = '';
+            if(metaViewFilter.project && !projects.includes(metaViewFilter.project)){
+                metaViewFilter.project = '';
+            }
+        }
+    }
+    function monthMatchesMetaFilter(ym){
+        const summary = computeMetaSummaryForMonth(ym);
+        if(metaViewFilter.tag && !summary.tagCounts.has(metaViewFilter.tag)) return false;
+        if(metaViewFilter.project && !summary.projectCounts.has(metaViewFilter.project)) return false;
+        return true;
+    }
+    function updateMetaFilterHint(){
+        if(!metaFilterHint) return;
+        const parts = [];
+        if(metaViewFilter.tag) parts.push(`#${escapeHtml(metaViewFilter.tag)}`);
+        if(metaViewFilter.project) parts.push(`项目 ${escapeHtml(metaViewFilter.project)}`);
+        metaFilterHint.innerHTML = parts.length
+            ? `当前联动：<span>${parts.join(' / ')}</span>，仅高亮命中的月份`
+            : '当前联动：全部月份';
+        if(clearMetaTagFilterBtn){
+            clearMetaTagFilterBtn.style.visibility = (metaViewFilter.tag || metaViewFilter.project) ? 'visible' : 'hidden';
+        }
+    }
+    function setMetaViewTag(tag){
+        const next = String(tag || '').trim();
+        metaViewFilter.tag = metaViewFilter.tag === next ? '' : next;
+        renderAll();
+    }
+    function setMetaViewProject(project){
+        const next = normalizeProject(project || '');
+        metaViewFilter.project = metaViewFilter.project === next ? '' : next;
+        if(metaProjectFilterEl) metaProjectFilterEl.value = metaViewFilter.project;
+        renderAll();
+    }
+    function buildMonthViewUrl(ym, extra = {}){
+        const params = new URLSearchParams();
+        params.set('mode', scheduleMode);
+        params.set('from', 'year_stats');
+        const queryDate = String(extra.date || '').trim();
+        const resolvedYm = queryDate ? String(queryDate).slice(0, 7) : ym;
+        params.set('ym', resolvedYm);
+        if(queryDate) params.set('date', queryDate);
+        const tag = String(extra.tag || metaViewFilter.tag || '').trim();
+        if(tag) params.set('tag', tag);
+        const priority = String(extra.priority || '').trim();
+        if(priority) params.set('priority', priority);
+        const project = normalizeProject(extra.project || metaViewFilter.project || '');
+        if(project) params.set('project', project);
+        return `index.html?${params.toString()}`;
+    }
+    function jumpToMonthView(ym, extra = {}){
+        if(!ym) return;
+        window.location.href = buildMonthViewUrl(ym, extra);
+    }
+    function computeMetaInsightsForYear(year){
+        const yearSummary = computeMetaSummaryForYear(year);
+        const monthly = [];
+        for(let m = 1; m <= 12; m++){
+            const ym = ymOf(year, m);
+            const summary = computeMetaSummaryForMonth(ym);
+            monthly.push({
+                month: m,
+                ym,
+                highCount: summary.priorityCounts.high,
+                taggedDays: summary.taggedDays,
+                topTag: summary.topTags[0] || null,
+                topProject: summary.topProjects[0] || null,
+                projectCounts: summary.projectCounts
+            });
+        }
+        const highPriorityMonths = monthly
+            .filter(item => item.highCount > 0)
+            .sort((a,b)=> (b.highCount - a.highCount) || (b.taggedDays - a.taggedDays) || (a.month - b.month))
+            .slice(0, 5);
+        const peakTaggedMonth = monthly.reduce((best, item)=>{
+            if(!best) return item;
+            if(item.taggedDays > best.taggedDays) return item;
+            if(item.taggedDays === best.taggedDays && item.month < best.month) return item;
+            return best;
+        }, null);
+        return {
+            topTags: yearSummary.topTags,
+            topProjects: yearSummary.topProjects,
+            highPriorityMonths,
+            monthly,
+            peakTaggedMonth
+        };
+    }
+    function computeProjectInsightDetail(year, project){
+        const targetProject = normalizeProject(project);
+        if(!targetProject) return null;
+        const allMeta = loadJSON(META_KEY, {});
+        const allData = loadJSON(DAY_KEY, {});
+        const allTasks = loadJSON(TASK_KEY, {});
+        const prefix = String(year) + '-';
+        const detailDates = [];
+        const detailTasks = [];
+        const detail = {
+            project: targetProject,
+            totalDays: 0,
+            taggedDays: 0,
+            priorityCounts: { high: 0, medium: 0, low: 0 },
+            tagCounts: new Map(),
+            monthCounts: new Map(),
+            taskMonthCounts: new Map(),
+            firstDate: '',
+            lastDate: '',
+            recentDates: [],
+            totalTasks: 0,
+            doneTasks: 0,
+            pendingTasks: 0,
+            taskDays: 0,
+            recentTasks: [],
+            pendingTaskList: [],
+            topTaskMonths: []
+        };
+        const buildPreview = (raw)=>{
+            const text = String(raw || '').replace(/\s+/g, ' ').trim();
+            return text ? text.slice(0, 54) : '';
+        };
+        Object.keys(allMeta || {}).sort().forEach((date)=>{
+            if(!String(date).startsWith(prefix)) return;
+            const meta = normalizeMeta(allMeta[date]);
+            if(meta.project !== targetProject) return;
+            detail.totalDays += 1;
+            const ym = String(date).slice(0, 7);
+            detail.monthCounts.set(ym, (detail.monthCounts.get(ym) || 0) + 1);
+            if(!detail.firstDate) detail.firstDate = date;
+            detail.lastDate = date;
+            if(meta.priority) detail.priorityCounts[meta.priority] += 1;
+            if(meta.tags.length){
+                detail.taggedDays += 1;
+                meta.tags.forEach((tag)=>{
+                    detail.tagCounts.set(tag, (detail.tagCounts.get(tag) || 0) + 1);
+                });
+            }
+            const tasks = normalizeTasks(allTasks[date]);
+            if(tasks.length){
+                detail.taskDays += 1;
+                detail.taskMonthCounts.set(ym, (detail.taskMonthCounts.get(ym) || 0) + tasks.length);
+                tasks.forEach((task, taskIndex)=>{
+                    detail.totalTasks += 1;
+                    if(task.done) detail.doneTasks += 1;
+                    else detail.pendingTasks += 1;
+                    detailTasks.push({
+                        date,
+                        ym,
+                        text: task.text,
+                        done: task.done,
+                        priority: meta.priority,
+                        tags: meta.tags.slice(0, 2),
+                        sortIndex: taskIndex
+                    });
+                });
+            }
+            detailDates.push({
+                date,
+                ym,
+                priority: meta.priority,
+                tags: meta.tags.slice(0, 3),
+                preview: buildPreview(allData[date])
+            });
+        });
+        detail.coveredMonths = detail.monthCounts.size;
+        detail.topTags = Array.from(detail.tagCounts.entries())
+            .sort((a,b)=> (b[1]-a[1]) || a[0].localeCompare(b[0], 'zh-CN'))
+            .slice(0, 6);
+        detail.topMonths = Array.from(detail.monthCounts.entries())
+            .sort((a,b)=> (b[1]-a[1]) || a[0].localeCompare(b[0], 'zh-CN'))
+            .slice(0, 4)
+            .map(([ym, count])=> ({ ym, month: Number(ym.slice(5, 7)), count }));
+        detail.recentDates = detailDates
+            .sort((a,b)=> String(b.date).localeCompare(String(a.date), 'zh-CN'))
+            .slice(0, 8);
+        detail.recentTasks = detailTasks
+            .sort((a,b)=> {
+                if(a.done !== b.done) return Number(a.done) - Number(b.done);
+                if(String(a.date) !== String(b.date)) return String(b.date).localeCompare(String(a.date), 'zh-CN');
+                return a.sortIndex - b.sortIndex;
+            })
+            .slice(0, 10);
+        detail.pendingTaskList = detailTasks
+            .filter((task)=> !task.done)
+            .sort((a,b)=> {
+                const priorityOrder = { high: 0, medium: 1, low: 2, '': 3 };
+                const pa = priorityOrder[a.priority || ''] ?? 3;
+                const pb = priorityOrder[b.priority || ''] ?? 3;
+                if(pa !== pb) return pa - pb;
+                if(String(a.date) !== String(b.date)) return String(b.date).localeCompare(String(a.date), 'zh-CN');
+                return a.sortIndex - b.sortIndex;
+            })
+            .slice(0, 8);
+        detail.topTaskMonths = Array.from(detail.taskMonthCounts.entries())
+            .sort((a,b)=> (b[1]-a[1]) || a[0].localeCompare(b[0], 'zh-CN'))
+            .slice(0, 4)
+            .map(([ym, count])=> ({ ym, month: Number(ym.slice(5, 7)), count }));
+        return detail;
+    }
+    function renderYearInsights(){
+        if(!metaInsights) return;
+        const insights = computeMetaInsightsForYear(yearViewYear);
+        const activeProject = metaViewFilter.project;
+        const activeProjectDetail = computeProjectInsightDetail(yearViewYear, activeProject);
+        const maxTaggedDays = Math.max(1, ...insights.monthly.map(item => item.taggedDays || 0));
+        const maxHighCount = Math.max(1, ...insights.monthly.map(item => item.highCount || 0));
+
+        const tagRankHtml = insights.topTags.length
+            ? `<div class="insightList">${insights.topTags.map(([tag, count], index)=> `
+                <div class="insightRow">
+                    <button type="button" class="metaChip ${metaViewFilter.tag === tag ? 'active' : ''}" data-tag="${escapeHtml(tag)}">#${index + 1} ${escapeHtml(tag)}</button>
+                    <div class="insightVal">${escapeHtml(String(count))} 天</div>
+                </div>
+            `).join('')}</div>`
+            : `<div class="metaEmpty">暂无标签排行，先去月历页给日程补上标签。</div>`;
+
+        const highMonthHtml = insights.highPriorityMonths.length
+            ? `<div class="trendList">${insights.highPriorityMonths.map(item=> `
+                <button type="button" class="trendRow" data-jump-ym="${escapeHtml(item.ym)}" data-priority="high">
+                    <div class="trendLabel">${item.month}月</div>
+                    <div class="trendTrack"><div class="trendFill high" style="width:${Math.round((item.highCount / maxHighCount) * 100)}%"></div></div>
+                    <div class="insightVal">${escapeHtml(String(item.highCount))} 天</div>
+                </button>
+            `).join('')}</div>`
+            : `<div class="metaEmpty">这一年还没有高优先级日期。</div>`;
+
+        const trendHtml = `<div class="trendList">${insights.monthly.map(item=> `
+            <button type="button" class="trendRow" data-jump-ym="${escapeHtml(item.ym)}" ${item.topTag ? `data-tag="${escapeHtml(item.topTag[0])}"` : ''}>
+                <div class="trendLabel">${item.month}月</div>
+                <div class="trendTrack"><div class="trendFill" style="width:${Math.round((item.taggedDays / maxTaggedDays) * 100)}%"></div></div>
+                <div class="insightVal">${escapeHtml(String(item.taggedDays))} 天</div>
+            </button>
+        `).join('')}</div>`;
+        const projectRankHtml = insights.topProjects.length
+            ? `<div class="insightList">${insights.topProjects.map(([project, count], index)=> {
+                const peakMonth = insights.monthly.reduce((best, item)=>{
+                    const current = item.projectCounts.get(project) || 0;
+                    if(!best || current > best.count || (current === best.count && current > 0 && item.month < best.month)){
+                        return { ym: item.ym, month: item.month, count: current };
+                    }
+                    return best;
+                }, null);
+                return `
+                <div class="insightRow">
+                    <button type="button" class="metaChip" data-jump-ym="${escapeHtml(peakMonth?.ym || ymOf(yearViewYear, 1))}" data-project="${escapeHtml(project)}">项目 #${index + 1} ${escapeHtml(project)}</button>
+                    <div class="insightVal">${escapeHtml(String(count))} 天${peakMonth?.count ? ` · 峰值 ${escapeHtml(String(peakMonth.month))}月` : ''}</div>
+                </div>
+            `;
+            }).join('')}</div>`
+            : `<div class="metaEmpty">暂无项目视角数据，先去月历页给日程补上项目。</div>`;
+        const projectTrendData = activeProject
+            ? insights.monthly.map((item)=> ({
+                ym: item.ym,
+                month: item.month,
+                count: item.projectCounts.get(activeProject) || 0
+            }))
+            : [];
+        const maxProjectCount = Math.max(1, ...projectTrendData.map(item => item.count || 0));
+        const activeProjectTotal = projectTrendData.reduce((sum, item)=> sum + item.count, 0);
+        const projectTrendHtml = activeProject
+            ? activeProjectTotal
+                ? `<div class="trendList">${projectTrendData.map((item)=> `
+                    <button type="button" class="trendRow" data-jump-ym="${escapeHtml(item.ym)}" data-project="${escapeHtml(activeProject)}">
+                        <div class="trendLabel">${item.month}月</div>
+                        <div class="trendTrack"><div class="trendFill" style="width:${Math.round((item.count / maxProjectCount) * 100)}%"></div></div>
+                        <div class="insightVal">${escapeHtml(String(item.count))} 天</div>
+                    </button>
+                `).join('')}</div>`
+                : `<div class="metaEmpty">当前筛选项目在这一年里还没有命中月份。</div>`
+            : projectRankHtml;
+        const projectDetailHtml = activeProject && activeProjectDetail && activeProjectDetail.totalDays
+            ? `
+                <div class="detailMetricGrid">
+                    <div class="detailMetricCard">
+                        <div class="detailMetricLabel">全年投入</div>
+                        <div class="detailMetricValue">${escapeHtml(String(activeProjectDetail.totalDays))} 天</div>
+                    </div>
+                    <div class="detailMetricCard">
+                        <div class="detailMetricLabel">覆盖月份</div>
+                        <div class="detailMetricValue">${escapeHtml(String(activeProjectDetail.coveredMonths))} 个</div>
+                    </div>
+                    <div class="detailMetricCard">
+                        <div class="detailMetricLabel">高优先级</div>
+                        <div class="detailMetricValue">${escapeHtml(String(activeProjectDetail.priorityCounts.high))} 天</div>
+                    </div>
+                    <div class="detailMetricCard">
+                        <div class="detailMetricLabel">带标签记录</div>
+                        <div class="detailMetricValue">${escapeHtml(String(activeProjectDetail.taggedDays))} 天</div>
+                    </div>
+                    <div class="detailMetricCard">
+                        <div class="detailMetricLabel">未完成待办</div>
+                        <div class="detailMetricValue">${escapeHtml(String(activeProjectDetail.pendingTasks))} 项</div>
+                    </div>
+                    <div class="detailMetricCard">
+                        <div class="detailMetricLabel">任务完成率</div>
+                        <div class="detailMetricValue">${escapeHtml(activeProjectDetail.totalTasks ? `${Math.round((activeProjectDetail.doneTasks / activeProjectDetail.totalTasks) * 100)}%` : '--')}</div>
+                    </div>
+                </div>
+                <div class="detailSection">
+                    <div class="detailSectionTitle">优先级结构</div>
+                    <div class="detailChipRow">
+                        <span class="metaChip high">高 ${escapeHtml(String(activeProjectDetail.priorityCounts.high))}</span>
+                        <span class="metaChip medium">中 ${escapeHtml(String(activeProjectDetail.priorityCounts.medium))}</span>
+                        <span class="metaChip low">低 ${escapeHtml(String(activeProjectDetail.priorityCounts.low))}</span>
+                    </div>
+                </div>
+                <div class="detailSection">
+                    <div class="detailSectionTitle">热门标签</div>
+                    <div class="detailChipRow">
+                        ${activeProjectDetail.topTags.length
+                            ? activeProjectDetail.topTags.map(([tag, count])=> `<button type="button" class="metaChip" data-jump-ym="${escapeHtml(activeProjectDetail.topMonths[0]?.ym || ymOf(yearViewYear, 1))}" data-project="${escapeHtml(activeProject)}" data-tag="${escapeHtml(tag)}">#${escapeHtml(tag)} ${escapeHtml(String(count))}</button>`).join('')
+                            : '<div class="metaEmpty">这个项目还没有标签记录，可以去月历页继续补标签。</div>'}
+                    </div>
+                </div>
+                <div class="detailSection">
+                    <div class="detailSectionTitle">重点月份</div>
+                    <div class="detailChipRow">
+                        ${activeProjectDetail.topMonths.length
+                            ? activeProjectDetail.topMonths.map((item)=> `<button type="button" class="metaChip" data-jump-ym="${escapeHtml(item.ym)}" data-project="${escapeHtml(activeProject)}">${escapeHtml(String(item.month))}月 ${escapeHtml(String(item.count))} 天</button>`).join('')
+                            : '<div class="metaEmpty">这个项目还没有形成稳定的月份分布。</div>'}
+                    </div>
+                </div>
+                <div class="detailSection">
+                    <div class="detailSectionTitle">项目待办总览</div>
+                    <div class="detailChipRow">
+                        <span class="metaChip">任务日 ${escapeHtml(String(activeProjectDetail.taskDays))} 天</span>
+                        <span class="metaChip">总任务 ${escapeHtml(String(activeProjectDetail.totalTasks))} 项</span>
+                        <span class="metaChip low">已完成 ${escapeHtml(String(activeProjectDetail.doneTasks))} 项</span>
+                        <span class="metaChip high">未完成 ${escapeHtml(String(activeProjectDetail.pendingTasks))} 项</span>
+                    </div>
+                </div>
+                <div class="detailSection">
+                    <div class="detailSectionTitle">待办压力月份</div>
+                    <div class="detailChipRow">
+                        ${activeProjectDetail.topTaskMonths.length
+                            ? activeProjectDetail.topTaskMonths.map((item)=> `<button type="button" class="metaChip" data-jump-ym="${escapeHtml(item.ym)}" data-project="${escapeHtml(activeProject)}">${escapeHtml(String(item.month))}月 ${escapeHtml(String(item.count))} 项</button>`).join('')
+                            : '<div class="metaEmpty">这个项目暂时还没有任务压力月份。</div>'}
+                    </div>
+                </div>
+                <div class="detailSection">
+                    <div class="detailSectionTitle">关联日期清单</div>
+                    <div class="detailDateList">
+                        ${activeProjectDetail.recentDates.length
+                            ? activeProjectDetail.recentDates.map((item)=> `
+                                <button type="button" class="detailDateBtn" data-jump-ym="${escapeHtml(item.ym)}" data-jump-date="${escapeHtml(item.date)}" data-project="${escapeHtml(activeProject)}" ${item.priority ? `data-priority="${escapeHtml(item.priority)}"` : ''}>
+                                    <div class="detailDateHead">
+                                        <div class="detailDateTitle">${escapeHtml(item.date)}</div>
+                                        <div class="detailDateMeta">
+                                            ${item.priority ? `<span class="metaChip ${item.priority}">${escapeHtml(priorityText(item.priority).replace('优先级', ''))}</span>` : ''}
+                                            ${item.tags.map((tag)=> `<span class="metaChip">#${escapeHtml(tag)}</span>`).join('')}
+                                        </div>
+                                    </div>
+                                    <div class="detailDatePreview">${escapeHtml(item.preview || '这一天暂未填写正文，可点击继续补充。')}</div>
+                                </button>
+                            `).join('')
+                            : '<div class="metaEmpty">这个项目还没有可展示的日期记录。</div>'}
+                    </div>
+                </div>
+                <div class="detailSection">
+                    <div class="detailSectionTitle">最近任务清单</div>
+                    <div class="detailTaskList">
+                        ${activeProjectDetail.recentTasks.length
+                            ? activeProjectDetail.recentTasks.map((item)=> `
+                                <div class="detailTaskItem ${item.done ? 'done' : ''}">
+                                    <div class="detailTaskMain">
+                                        <div class="detailTaskText">${escapeHtml(item.text)}</div>
+                                        <div class="detailTaskMeta">
+                                            <button type="button" class="metaChip" data-jump-ym="${escapeHtml(item.ym)}" data-jump-date="${escapeHtml(item.date)}" data-project="${escapeHtml(activeProject)}">${escapeHtml(item.date)}</button>
+                                            ${item.priority ? `<span class="metaChip ${item.priority}">${escapeHtml(priorityText(item.priority).replace('优先级', ''))}</span>` : ''}
+                                            ${item.tags.map((tag)=> `<span class="metaChip">#${escapeHtml(tag)}</span>`).join('')}
+                                        </div>
+                                    </div>
+                                    <span class="metaChip ${item.done ? 'low' : 'high'}">${item.done ? '已完成' : '未完成'}</span>
+                                </div>
+                            `).join('')
+                            : '<div class="metaEmpty">这个项目目前还没有关联待办。</div>'}
+                    </div>
+                </div>
+                <div class="detailSection">
+                    <div class="detailSectionTitle">未完成优先清单</div>
+                    <div class="detailTaskList">
+                        ${activeProjectDetail.pendingTaskList.length
+                            ? activeProjectDetail.pendingTaskList.map((item)=> `
+                                <div class="detailTaskItem">
+                                    <div class="detailTaskMain">
+                                        <div class="detailTaskText">${escapeHtml(item.text)}</div>
+                                        <div class="detailTaskMeta">
+                                            <button type="button" class="metaChip" data-jump-ym="${escapeHtml(item.ym)}" data-jump-date="${escapeHtml(item.date)}" data-project="${escapeHtml(activeProject)}">${escapeHtml(item.date)}</button>
+                                            ${item.priority ? `<span class="metaChip ${item.priority}">${escapeHtml(priorityText(item.priority).replace('优先级', ''))}</span>` : '<span class="metaChip">未设优先级</span>'}
+                                            ${item.tags.map((tag)=> `<span class="metaChip">#${escapeHtml(tag)}</span>`).join('')}
+                                        </div>
+                                    </div>
+                                    <span class="metaChip high">待处理</span>
+                                </div>
+                            `).join('')
+                            : '<div class="metaEmpty">这个项目当前没有未完成待办。</div>'}
+                    </div>
+                </div>
+                <div class="insightHint">起始记录：${escapeHtml(activeProjectDetail.firstDate || '--')}，最近记录：${escapeHtml(activeProjectDetail.lastDate || '--')}。</div>
+            `
+            : `<div class="metaEmpty">${activeProject ? '当前项目还没有足够的明细记录。' : '先在上方选择一个项目，这里会展示它的年度明细、优先级结构和重点月份。'}</div>`;
+
+        const peakText = insights.peakTaggedMonth && insights.peakTaggedMonth.taggedDays > 0
+            ? `${insights.peakTaggedMonth.month} 月最活跃，共 ${insights.peakTaggedMonth.taggedDays} 天带标签`
+            : '今年暂时还没有标签活跃记录';
+        const peakTagText = insights.peakTaggedMonth && insights.peakTaggedMonth.topTag
+            ? `，热门标签是 #${insights.peakTaggedMonth.topTag[0]}`
+            : '';
+
+        metaInsights.innerHTML = `
+            <section class="insightCard">
+                <div class="insightTitle">年度标签排行</div>
+                <div class="insightHint">直接看全年最常出现的标签，方便判断主题重心。</div>
+                ${tagRankHtml}
+            </section>
+            <section class="insightCard">
+                <div class="insightTitle">高优月份排行</div>
+                <div class="insightHint">按高优先级天数排序，快速找出全年最需要关注的月份；点击月份可进入月历。</div>
+                ${highMonthHtml}
+            </section>
+            <section class="insightCard">
+                <div class="insightTitle">标签活跃趋势</div>
+                <div class="insightHint">${escapeHtml(peakText + peakTagText)}，点击月份也可进入月历。</div>
+                ${trendHtml}
+            </section>
+            <section class="insightCard">
+                <div class="insightTitle">${activeProject ? `项目趋势 · ${escapeHtml(activeProject)}` : '年度项目排行'}</div>
+                <div class="insightHint">${activeProject ? `查看项目「${escapeHtml(activeProject)}」在全年 12 个月的分布，点击月份可跳到月历并保留项目条件。` : '看全年最常投入的项目；点击项目可直接带筛选跳到月历页。'}</div>
+                ${projectTrendHtml}
+            </section>
+            <section class="insightCard">
+                <div class="insightTitle">${activeProject ? `项目详情 · ${escapeHtml(activeProject)}` : '项目详情面板'}</div>
+                <div class="insightHint">${activeProject ? '这里展示当前项目在这一年的投入结构，方便继续往月历页追踪。' : '先选择一个项目后，这里会自动生成项目画像。'}</div>
+                ${projectDetailHtml}
+            </section>
+        `;
+    }
+
+    function computeStatsFromDayEntries(ym){
+        const allData = loadJSON(DAY_KEY, {});
+        const dates = Object.keys(allData).filter(d => d.startsWith(ym + "-"));
+        const map = new Map();
+
+        for(const date of dates){
+            const raw = String(allData[date] || "").replace(/\r\n/g,"\n").replace(/\r/g,"\n");
+            if(!raw.trim()) continue;
+
+            let m;
+            while((m = PAIR_RE.exec(raw)) !== null){
+                const key = String(m[2] || "").trim();
+                const num = parseInt(m[3], 10);
+                if(!key || !Number.isFinite(num)) continue;
+
+                const prev = map.get(key) || {sum:0, count:0};
+                prev.sum += num;
+                prev.count += 1;
+                map.set(key, prev);
+            }
+            PAIR_RE.lastIndex = 0;
+        }
+
+        const rows = [];
+        for(const [k, v] of map.entries()){
+            rows.push({
+                id: String(Date.now()) + "_" + Math.random().toString(16).slice(2),
+                key: k,
+                sum: v.sum,
+                count: v.count,
+                displayText: `${k}:${v.sum}（${v.count}次）`
+            });
+        }
+        rows.sort((a,b)=> (b.sum||0) - (a.sum||0));
+        return rows;
+    }
+
+    // 读取某年 12 个月的 statsRows
+    function loadYearStatsRows(year){
+        const byMonth = [];
+        for(let m=1; m<=12; m++){
+            const ym = ymOf(year, m);
+            let rows = loadJSON(STATS_PREFIX + ym, []);
+            if(!Array.isArray(rows)) rows = [];
+
+            // ✅ 优化2：如果该月没有统计数据，尝试从日程原始内容中实时计算
+            if(rows.length === 0){
+                rows = computeStatsFromDayEntries(ym);
+                // 自动写回 localStorage，方便后续使用
+                if(rows.length > 0){
+                    saveJSON(STATS_PREFIX + ym, rows);
+                }
+            }
+
+            byMonth.push({ ym, month: m, rows });
+        }
+        return byMonth;
+    }
+
+    // 年汇总：同名 key 合并全年 sum / count
+    function computeYearTotals(year){
+        const byMonth = loadYearStatsRows(year);
+        const map = new Map(); // key -> {key, sum, count}
+
+        byMonth.forEach(({rows})=>{
+            rows.forEach(r=>{
+                const k = String(r.key ?? "").trim();
+                if(!k) return;
+
+                const sum = Number(r.sum);
+                const count = Number(r.count);
+                const addSum = Number.isFinite(sum) ? sum : 0;
+                const addCount = Number.isFinite(count) ? count : 0;
+
+                if(!map.has(k)){
+                    map.set(k, { key: k, sum: addSum, count: addCount });
+                }else{
+                    const cur = map.get(k);
+                    cur.sum += addSum;
+                    cur.count += addCount;
+                }
+            });
+        });
+
+        const arr = Array.from(map.values());
+        arr.sort((a,b)=> (b.sum || 0) - (a.sum || 0));
+        return arr;
+    }
+
+    function clamp01(x){
+        if(!Number.isFinite(x)) return 0;
+        return Math.max(0, Math.min(1, x));
+    }
+    function fmtPercent(r){
+        if(!Number.isFinite(r)) return "--";
+        return `${Math.round(r * 100)}%`;
+    }
+    function isVisible(field, visibleMap){
+        if(!visibleMap) return true;
+        return visibleMap[field] === true;
+    }
+
+    function renderYearTotals(){
+        const totals = computeYearTotals(yearViewYear);
+        const targets = loadYearTargets(yearViewYear);
+        const visibleMap = loadYearVisibleMap(yearViewYear);
+        refreshMetaProjectFilterOptions();
+        renderYearMetaSummary();
+        renderYearInsights();
+        updateMetaFilterHint();
+
+        const visibleTotals = totals.filter(t => isVisible(t.key, visibleMap));
+        yearShowHint.textContent =
+            `${nowBJText()}，显示 ${visibleTotals.length}/${totals.length}`;
+
+        yearShowList.innerHTML = "";
+
+        if(!totals.length){
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent = "该年暂无统计数据（先在月日程里添加当月统计）";
+            yearShowList.appendChild(empty);
+            return;
+        }
+
+        if(!visibleTotals.length){
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent = "当前筛选下没有显示项（点击「编辑目标/筛选」勾选要展示的参数）";
+            yearShowList.appendChild(empty);
+            return;
+        }
+
+        visibleTotals.forEach(t=>{
+            const sum = Number.isFinite(t.sum) ? t.sum : 0;
+            const count = Number.isFinite(t.count) ? t.count : 0;
+            const field = t.key;
+
+            const rawTarget = targets[field];
+            const target = Number(rawTarget);
+            const hasTarget = Number.isFinite(target) && target > 0;
+
+            const rate = hasTarget ? (sum / target) : NaN;
+            const isOver = hasTarget && Number.isFinite(rate) && rate >= 1;
+            const rateClamped = hasTarget ? clamp01(rate) : 0;
+            const pctText = hasTarget ? fmtPercent(rate) : "--";
+
+            const item = document.createElement("div");
+            item.className = "showItem" + (hasTarget ? "" : " isNoTarget") + (isOver ? " isOver" : "");
+
+            const targetText = hasTarget ? String(target) : "未设目标";
+            const doneText = hasTarget ? pctText : "请设置目标";
+
+            item.innerHTML = `
+          <div class="keyLine">
+            <div class="showKey" title="${escapeHtml(field)}">${escapeHtml(field)}</div>
+
+            <span class="chip">目标 <strong>${escapeHtml(targetText)}</strong></span>
+
+            <span class="chip ${isOver ? "overTag" : ""}">
+              完成 <strong>${escapeHtml(doneText)}</strong>
+            </span>
+
+            ${isOver ? `<span class="chip overTag">标记 <strong>超额</strong></span>` : ``}
+          </div>
+
+          <div class="showMeta">
+            年总和：<strong style="color:${isOver ? "var(--green)" : "var(--accent)"}">${escapeHtml(String(sum))}</strong>
+            &nbsp;｜ 次数：${escapeHtml(String(count))}
+            ${hasTarget ? "" : `&nbsp;｜ <span style="color:rgba(209,36,47,.85);font-weight:1100;">未设目标</span>`}
+          </div>
+
+          <div class="track" title="${hasTarget ? `完成率：${pctText}` : "未设置目标"}">
+            <div class="fill" style="width:${Math.round(rateClamped*100)}%"></div>
+          </div>
+        `;
+
+            yearShowList.appendChild(item);
+        });
+    }
+
+    // 12 个月宫格：展示 month_storage_text_fix_year_v2_navfix.html 的统计内容
+    function renderYearGrid(){
+        yearTextEl.textContent = `${yearViewYear} 年（北京时间）`;
+
+        gridEl.innerHTML = "";
+        for(let m=1; m<=12; m++){
+            const ym = ymOf(yearViewYear, m);
+            let stats = loadJSON(STATS_PREFIX + ym, []);
+            if(!Array.isArray(stats)) stats = [];
+            if(stats.length === 0){
+                stats = computeStatsFromDayEntries(ym);
+                if(stats.length){
+                    saveJSON(STATS_PREFIX + ym, stats);
+                }
+            }
+            const metaSummary = computeMetaSummaryForMonth(ym);
+            const metaMatched = monthMatchesMetaFilter(ym);
+
+            const cell = document.createElement("div");
+            cell.className = "cell" + (metaViewFilter.tag ? (metaMatched ? " meta-matched" : " meta-filtered") : "");
+
+            const head = document.createElement("div");
+            head.className = "cellHead";
+
+            const title = document.createElement("button");
+            title.type = "button";
+            title.className = "cellTitle cellJump";
+            title.title = `进入 ${ym} 月历`;
+            title.addEventListener("click", (e)=>{
+                e.stopPropagation();
+                jumpToMonthView(ym);
+            });
+            
+            // 计算当月“上班”、“顺风”、“下班”的总和
+            let monthSum = 0;
+            if (stats && stats.length) {
+                stats.forEach(row => {
+                    const k = row.key ?? "";
+                    if (['上班', '顺风', '下班'].includes(k)) {
+                        monthSum += Number.isFinite(row.sum) ? row.sum : 0;
+                    }
+                });
+            }
+            
+            if (monthSum > 0) {
+                title.innerHTML = `${m}月（${ym}） <span style="color:var(--danger); margin-left: 4px;">(${monthSum})</span>`;
+            } else {
+                title.textContent = `${m}月（${ym}）`;
+            }
+
+            const headRight = document.createElement("div");
+            headRight.className = "cellHeadRight";
+
+            const tag = document.createElement("div");
+            tag.className = "tag";
+            tag.textContent = (stats && stats.length) ? `${stats.length} 条` : "空";
+
+            const jumpBtn = document.createElement("button");
+            jumpBtn.type = "button";
+            jumpBtn.className = "btn small";
+            jumpBtn.textContent = "月历";
+            jumpBtn.addEventListener("click", (e)=>{
+                e.stopPropagation();
+                jumpToMonthView(ym);
+            });
+
+            head.appendChild(title);
+            headRight.appendChild(tag);
+            headRight.appendChild(jumpBtn);
+            head.appendChild(headRight);
+            cell.appendChild(head);
+
+            const list = document.createElement("div");
+            list.className = "list";
+            list.dataset.ym = ym;
+            const monthMetaBits = [];
+            ['high', 'medium', 'low'].forEach((priority)=>{
+                const count = metaSummary.priorityCounts[priority];
+                if(count > 0){
+                    monthMetaBits.push(`<span class="metaChip ${priority}">${escapeHtml(priorityText(priority).replace('优先级',''))} ${escapeHtml(String(count))}</span>`);
+                }
+            });
+            if(metaSummary.topTags.length){
+                const [topTag, topCount] = metaSummary.topTags[0];
+                monthMetaBits.push(`<button type="button" class="metaChip ${metaViewFilter.tag === topTag ? 'active' : ''}" data-tag="${escapeHtml(topTag)}">热门 #${escapeHtml(topTag)} ${escapeHtml(String(topCount))}</button>`);
+            }
+            if(metaSummary.topProjects.length){
+                const [topProject, topProjectCount] = metaSummary.topProjects[0];
+                monthMetaBits.push(`<button type="button" class="metaChip" data-project="${escapeHtml(topProject)}">项目 ${escapeHtml(topProject)} ${escapeHtml(String(topProjectCount))}</button>`);
+            }
+            if(monthMetaBits.length){
+                const monthMeta = document.createElement("div");
+                monthMeta.className = "monthMeta";
+                monthMeta.innerHTML = monthMetaBits.join('');
+                cell.appendChild(monthMeta);
+            }
+
+            if(!stats || !stats.length){
+                const empty = document.createElement("div");
+                empty.className = "empty";
+                empty.textContent = "本月暂无统计数据";
+                list.appendChild(empty);
+            }else{
+                stats.forEach(row=>{
+                    const item = document.createElement("div");
+                    item.className = "item";
+
+                    const line1 = document.createElement("div");
+                    line1.className = "line1";
+                    line1.innerHTML = escapeHtml(row.displayText ?? `${row.key ?? ""}:${row.sum ?? 0}`);
+
+                    const line2 = document.createElement("div");
+                    line2.className = "line2";
+                    const k = row.key ?? "";
+                    const s = Number.isFinite(row.sum) ? row.sum : 0;
+                    const c = Number.isFinite(row.count) ? row.count : 0;
+                    line2.innerHTML = `字段：${escapeHtml(k)} ｜ 总和：${escapeHtml(String(s))} ｜ 次数：${escapeHtml(String(c))}`;
+
+                    item.appendChild(line1);
+                    item.appendChild(line2);
+                    list.appendChild(item);
+                });
+            }
+
+            cell.appendChild(list);
+            gridEl.appendChild(cell);
+        }
+
+        updateHint.textContent = `最后刷新：${nowBJText()}`;
+    }
+
+    function renderAll(){
+        // 记录每个月框格内部滚动位置，避免自动刷新导致“回弹到顶部”
+        const scrollMap = {};
+        document.querySelectorAll('.list[data-ym]').forEach(el=>{
+            scrollMap[el.dataset.ym] = el.scrollTop;
+        });
+
+        renderYearTotals();
+        renderYearGrid();
+
+        // 恢复滚动位置（等 DOM 完成）
+        requestAnimationFrame(()=>{
+            document.querySelectorAll('.list[data-ym]').forEach(el=>{
+                const v = scrollMap[el.dataset.ym];
+                if(Number.isFinite(v)) el.scrollTop = v;
+            });
+        });
+    }
+
+    // ===== 编辑目标/筛选 弹窗 =====
+    function openTargetsModal(){
+        const totals = computeYearTotals(yearViewYear);
+        const targets = loadYearTargets(yearViewYear);
+        const visibleMap = loadYearVisibleMap(yearViewYear);
+
+        mTitle.textContent = `编辑目标/筛选（${yearViewYear} 年）`;
+        targetList.innerHTML = "";
+
+        if(!totals.length){
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent = "该年暂无统计数据，无需设置。";
+            targetList.appendChild(empty);
+        }else{
+            totals.forEach(t=>{
+                const sum = Number.isFinite(t.sum) ? t.sum : 0;
+                const count = Number.isFinite(t.count) ? t.count : 0;
+                const key = t.key;
+
+                const curTarget = targets[key];
+                const targetNum = Number(curTarget);
+                const hasTarget = Number.isFinite(targetNum) && targetNum > 0;
+                const rate = hasTarget ? (sum / targetNum) : NaN;
+
+                const checked = visibleMap ? (visibleMap[key] === true) : true;
+
+                const row = document.createElement("div");
+                row.className = "row" + (checked ? "" : " isOff");
+                row.innerHTML = `
+            <div class="checkWrap">
+              <input type="checkbox" data-role="pick" data-key="${escapeHtml(key)}" ${checked ? "checked" : ""}/>
+            </div>
+
+            <div class="rLeft">
+              <div class="rKey" title="${escapeHtml(key)}">${escapeHtml(key)}</div>
+              <div class="rMeta">
+                <span class="mini">年总和：<strong style="color:var(--accent)">${escapeHtml(String(sum))}</strong></span>
+                <span class="mini">次数：${escapeHtml(String(count))}</span>
+                <span class="mini" data-role="rate">完成：${escapeHtml(hasTarget ? fmtPercent(rate) : "--")}</span>
+              </div>
+            </div>
+
+            <div class="rRight">
+              <input class="input" type="number" step="any" min="0"
+                     placeholder="目标值(>0)"
+                     value="${hasTarget ? escapeHtml(String(targetNum)) : ""}"
+                     data-role="target"
+                     data-key="${escapeHtml(key)}" />
+            </div>
+          `;
+
+                const pick = row.querySelector('input[data-role="pick"]');
+                const input = row.querySelector('input[data-role="target"]');
+                const rateEl = row.querySelector('[data-role="rate"]');
+
+                pick.addEventListener("change", ()=>{
+                    row.classList.toggle("isOff", !pick.checked);
+                });
+
+                input.addEventListener("input", ()=>{
+                    const v = Number(input.value);
+                    if(Number.isFinite(v) && v > 0){
+                        rateEl.textContent = `完成：${fmtPercent(sum / v)}`;
+                    }else{
+                        rateEl.textContent = `完成：--`;
+                    }
+                });
+
+                targetList.appendChild(row);
+            });
+        }
+
+        targetMask.style.display = "block";
+        targetMask.setAttribute("aria-hidden", "false");
+    }
+
+    function closeTargetsModal(){
+        targetMask.style.display = "none";
+        targetMask.setAttribute("aria-hidden", "true");
+    }
+
+    function setAllPick(checked){
+        const picks = Array.from(targetList.querySelectorAll('input[data-role="pick"]'));
+        picks.forEach(p=>{
+            p.checked = checked;
+            p.dispatchEvent(new Event("change"));
+        });
+    }
+
+    function saveTargetsFromModal(){
+        const rows = Array.from(targetList.querySelectorAll(".row"));
+        const newTargets = loadYearTargets(yearViewYear);
+        const newVisibleMap = {};
+
+        for(const row of rows){
+            const pick = row.querySelector('input[data-role="pick"]');
+            const input = row.querySelector('input[data-role="target"]');
+            if(!pick || !input) continue;
+
+            const key = input.getAttribute("data-key");
+            newVisibleMap[key] = !!pick.checked;
+
+            const raw = (input.value ?? "").trim();
+            if(raw === ""){
+                delete newTargets[key];
+                continue;
+            }
+            const v = Number(raw);
+            if(!(Number.isFinite(v) && v > 0)){
+                showToast(`【${key}】目标值必须是 > 0 的数字；留空表示不设置目标。`, 'error');
+                input.focus();
+                return;
+            }
+            newTargets[key] = v;
+        }
+
+        saveYearTargets(yearViewYear, newTargets);
+        saveJSON(visibleKeyOf(yearViewYear), newVisibleMap);
+
+        closeTargetsModal();
+        renderYearTotals();
+        showToast("已保存：目标值 + 筛选显示项，悬浮窗已更新。");
+    }
+
+    // ===== 进度条弹窗：展示全部参数（不受筛选影响）=====
+    function openProgressModal(){
+        const totals = computeYearTotals(yearViewYear);
+        const targets = loadYearTargets(yearViewYear);
+
+        pTitle.textContent = `进度条总览（${yearViewYear} 年）`;
+        progressList.innerHTML = "";
+
+        if(!totals.length){
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent = "该年暂无统计数据。";
+            progressList.appendChild(empty);
+        }else{
+            totals.forEach(t=>{
+                const key = t.key;
+                const sum = Number.isFinite(t.sum) ? t.sum : 0;
+                const rawTarget = targets[key];
+                const target = Number(rawTarget);
+                const hasTarget = Number.isFinite(target) && target > 0;
+
+                const rate = hasTarget ? (sum / target) : NaN;
+                const isOver = hasTarget && Number.isFinite(rate) && rate >= 1;
+                const pctText = hasTarget ? fmtPercent(rate) : "未设目标";
+                const w = hasTarget ? Math.round(clamp01(rate) * 100) : 0;
+
+                const row = document.createElement("div");
+                row.className = "pRow" + (hasTarget ? "" : " isNoTarget") + (isOver ? " isOver" : "");
+                row.innerHTML = `
+            <div class="pTop">
+              <div class="pName" title="${escapeHtml(key)}">${escapeHtml(key)}</div>
+              <div class="pInfo">
+                <span class="mini">年总和：<strong style="color:${isOver ? "var(--green)" : "var(--accent)"}">${escapeHtml(String(sum))}</strong></span>
+                <span class="mini">目标：${hasTarget ? escapeHtml(String(target)) : "—"}</span>
+                <span class="mini">${isOver ? "超额：" : "完成："} ${escapeHtml(pctText)}</span>
+              </div>
+            </div>
+            <div class="pBar" title="${hasTarget ? `完成率：${pctText}` : "未设目标"}">
+              <div class="pBarFill" style="width:${w}%"></div>
+            </div>
+          `;
+                progressList.appendChild(row);
+            });
+        }
+
+        progressMask.style.display = "block";
+        progressMask.setAttribute("aria-hidden", "false");
+    }
+
+    function closeProgressModal(){
+        progressMask.style.display = "none";
+        progressMask.setAttribute("aria-hidden", "true");
+    }
+
+    // ====== 其它行为 ======
+    function targetsKeyOf(year){ return YEAR_TARGET_PREFIX + year; }
+    function visibleKeyOf(year){ return YEAR_VISIBLE_PREFIX + year; }
+
+    // 实时更新：storage 事件 + 轮询
+    function shouldRefreshByStorageKey(key){
+        return typeof key === "string" &&
+            (key.startsWith(STATS_PREFIX) || key.startsWith(YEAR_TARGET_PREFIX) || key.startsWith(YEAR_VISIBLE_PREFIX) || key === DAY_KEY || key === META_KEY);
+    }
+    window.addEventListener("storage", (e)=>{
+        if(shouldRefreshByStorageKey(e.key)){
+            renderAll();
+        }
+    });
+
+    
+    // ===== 防抖：用户在月份列表里滚动时，暂停自动刷新，避免滚动被“拉回顶部” =====
+    let lastUserScrollAt = 0;
+    function markUserScroll(){
+        lastUserScrollAt = Date.now();
+    }
+    // 捕获滚轮/触摸滚动
+    gridEl.addEventListener('wheel', (e)=>{
+        if(e.target && e.target.closest && e.target.closest('.list')) markUserScroll();
+    }, {passive:true});
+    gridEl.addEventListener('touchmove', (e)=>{
+        if(e.target && e.target.closest && e.target.closest('.list')) markUserScroll();
+    }, {passive:true});
+
+    let pollTimer = null;
+    function startPolling(){
+        if(pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(()=>{
+            if(Date.now() - lastUserScrollAt < 1600) return;
+            renderAll();
+        }, 1200);
+    }
+
+    // ====== 事件绑定 ======
+    document.getElementById("prevYear").addEventListener("click", async ()=>{
+        yearViewYear -= 1;
+        await ensureAutoLoadYearPlanForYear(yearViewYear);
+        renderAll();
+        window.scrollTo({top:0, behavior:"smooth"});
+    });
+    document.getElementById("nextYear").addEventListener("click", async ()=>{
+        yearViewYear += 1;
+        await ensureAutoLoadYearPlanForYear(yearViewYear);
+        renderAll();
+        window.scrollTo({top:0, behavior:"smooth"});
+    });
+    document.getElementById("refreshNow").addEventListener("click", renderAll);
+    clearMetaTagFilterBtn.addEventListener("click", ()=>{
+        metaViewFilter.tag = "";
+        metaViewFilter.project = "";
+        if(metaProjectFilterEl) metaProjectFilterEl.value = "";
+        renderAll();
+    });
+    metaProjectFilterEl?.addEventListener("change", ()=>{
+        metaViewFilter.project = normalizeProject(metaProjectFilterEl.value || '');
+        renderAll();
+    });
+    metaInsights.addEventListener("click", (e)=>{
+        const jumpDateEl = e.target.closest("[data-jump-date]");
+        if(jumpDateEl){
+            jumpToMonthView(jumpDateEl.getAttribute("data-jump-ym") || String(jumpDateEl.getAttribute("data-jump-date") || '').slice(0, 7), {
+                date: jumpDateEl.getAttribute("data-jump-date") || "",
+                tag: jumpDateEl.getAttribute("data-tag") || "",
+                priority: jumpDateEl.getAttribute("data-priority") || "",
+                project: jumpDateEl.getAttribute("data-project") || ""
+            });
+            return;
+        }
+        const jumpEl = e.target.closest("[data-jump-ym]");
+        if(jumpEl){
+            jumpToMonthView(jumpEl.getAttribute("data-jump-ym") || "", {
+                date: jumpEl.getAttribute("data-date") || "",
+                tag: jumpEl.getAttribute("data-tag") || "",
+                priority: jumpEl.getAttribute("data-priority") || "",
+                project: jumpEl.getAttribute("data-project") || ""
+            });
+            return;
+        }
+        const btn = e.target.closest("[data-tag]");
+        if(!btn) return;
+        setMetaViewTag(btn.getAttribute("data-tag") || "");
+    });
+    yearMetaSummary.addEventListener("click", (e)=>{
+        const projectBtn = e.target.closest("[data-project]");
+        if(projectBtn){
+            setMetaViewProject(projectBtn.getAttribute("data-project") || "");
+            return;
+        }
+        const btn = e.target.closest("[data-tag]");
+        if(!btn) return;
+        setMetaViewTag(btn.getAttribute("data-tag") || "");
+    });
+    gridEl.addEventListener("click", (e)=>{
+        const projectBtn = e.target.closest("[data-project]");
+        if(projectBtn){
+            const cell = e.target.closest(".cell");
+            const ym = cell?.querySelector?.(".list")?.dataset?.ym || ymOf(yearViewYear, 1);
+            jumpToMonthView(ym, { project: projectBtn.getAttribute("data-project") || "" });
+            return;
+        }
+        const btn = e.target.closest("[data-tag]");
+        if(!btn) return;
+        setMetaViewTag(btn.getAttribute("data-tag") || "");
+    });
+
+    // 年计划导入/导出
+    exportYearPlanBtn.addEventListener("click", exportYearPlan);
+    importYearPlanBtn.addEventListener("click", ()=> importYearPlanFile.click());
+    importYearPlanFile.addEventListener("change", ()=>{
+        const f = importYearPlanFile.files && importYearPlanFile.files[0];
+        if(!f) return;
+        handleYearPlanFile(f);
+        importYearPlanFile.value = "";
+    });
+
+    recalcYearBtn.addEventListener("click", ()=>{
+        renderYearTotals();
+        showToast(`已完成：${yearViewYear} 年统计汇总已刷新。`);
+    });
+
+    openTargetsBtn.addEventListener("click", openTargetsModal);
+    closeTargetsBtn.addEventListener("click", closeTargetsModal);
+    saveTargetsBtn.addEventListener("click", saveTargetsFromModal);
+
+    selectAllBtn.addEventListener("click", ()=> setAllPick(true));
+    selectNoneBtn.addEventListener("click", ()=> setAllPick(false));
+
+    fillZeroBtn.addEventListener("click", ()=>{
+        const inputs = Array.from(targetList.querySelectorAll('input[data-role="target"]'));
+        inputs.forEach(i => i.value = "");
+        inputs.forEach(i => i.dispatchEvent(new Event("input")));
+    });
+
+    clearTargetsBtn.addEventListener("click", ()=>{
+        showConfirm('清空目标', `确认清空 ${yearViewYear} 年全部目标值？（不会影响原始统计数据）`, () => {
+            clearYearTargets(yearViewYear);
+            renderYearTotals();
+            showToast("已清空本年所有目标。");
+        });
+    });
+
+    // 进度条弹窗
+    openProgressBtn.addEventListener("click", openProgressModal);
+    closeProgressBtn.addEventListener("click", closeProgressModal);
+
+    // 点击遮罩关闭
+    targetMask.addEventListener("click", (e)=>{ if(e.target === targetMask) closeTargetsModal(); });
+    progressMask.addEventListener("click", (e)=>{ if(e.target === progressMask) closeProgressModal(); });
+
+    // ESC 关闭
+    window.addEventListener("keydown", (e)=>{
+        if(e.key === "Escape"){
+            if(targetMask.style.display === "block") closeTargetsModal();
+            if(progressMask.style.display === "block") closeProgressModal();
+        }
+    });
+
+    // 初始化（规则参考 index.html：首次进入/刷新读取；页面切换不反复覆盖）
+    (async function init(){
+        await ensureAutoLoadYearPlanForYear(yearViewYear);
+        renderAll();
+        startPolling();
+    })();
+</script>
+
+<script src="../utils.js"></script>
+<script src="/nav-auth.js?v=1781600000000"></script>
+</body>
+</html>
+
+
+

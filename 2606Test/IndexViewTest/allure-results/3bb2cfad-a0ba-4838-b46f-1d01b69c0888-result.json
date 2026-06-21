@@ -1,0 +1,70 @@
+{
+  "uuid": "3bb2cfad-a0ba-4838-b46f-1d01b69c0888",
+  "historyId": "f1a597723b6932b8222532dd17e8dfc5",
+  "testCaseId": "d634ce7649e56e6c324bcbfff9eb1f08",
+  "name": "zrh_footer_config 设置写入-读取-校验",
+  "fullName": "IndexView.API-Settings.admin.zrh_footer_config 设置写入-读取-校验",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "write=200; read=200",
+    "trace": "Target: POST/GET /api/settings/zrh_footer_config\nExpected: write 200 and read back changed value\nActual: write=200; read=200"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Settings"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST/GET /api/settings/zrh_footer_config"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "3bb2cfad-a0ba-4838-b46f-1d01b69c0888-details",
+      "source": "3bb2cfad-a0ba-4838-b46f-1d01b69c0888-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284181260,
+  "stop": 1781284181260
+}

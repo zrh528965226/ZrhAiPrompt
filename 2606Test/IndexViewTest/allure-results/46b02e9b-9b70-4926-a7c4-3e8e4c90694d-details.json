@@ -1,0 +1,30 @@
+{
+  "suite": "Auth",
+  "account": "普通用户",
+  "role": "user",
+  "target": "POST /api/login",
+  "expected": "200 + token + user",
+  "actual": "200; keys=success,message,token,user; body={\"success\":true,\"message\":\"登录成功\",\"token\":\"4b50c848f928f41140878976cdc62a71ba566d3642c8e1e3d5dc6b9aadc39976\",\"user\":{\"id\":\"17795859945790.5921934210406514\",\"user",
+  "message": "",
+  "data": {
+    "user": {
+      "id": "17795859945790.5921934210406514",
+      "username": "zrh006",
+      "role": "user",
+      "permissions": [
+        "nav_home",
+        "index.html",
+        "nav_view",
+        "IndexView.html",
+        "nav_media",
+        "ZmtView.html",
+        "nav_content",
+        "blog.html",
+        "News.html",
+        "content_edit_mode",
+        "edit_card",
+        "edit_index"
+      ]
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "uuid": "df1ece2d-6c99-4713-a73f-2b3bd49a7047",
+  "historyId": "c1ecbe530869cf80a552a409d255a77a",
+  "testCaseId": "9589d75dd0c974f4098c95d25344f655",
+  "name": "今日上新 时间标签筛选不报错",
+  "fullName": "IndexView.API-Read.admin.今日上新 时间标签筛选不报错",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; count=0",
+    "trace": "Target: GET /api/prompts?tag=今日上新\nExpected: 200 + data array\nActual: 200; count=0"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Read"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompts?tag=今日上新"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "df1ece2d-6c99-4713-a73f-2b3bd49a7047-details",
+      "source": "df1ece2d-6c99-4713-a73f-2b3bd49a7047-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284180998,
+  "stop": 1781284180998
+}

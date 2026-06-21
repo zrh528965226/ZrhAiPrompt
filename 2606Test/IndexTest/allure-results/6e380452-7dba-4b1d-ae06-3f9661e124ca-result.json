@@ -1,0 +1,70 @@
+{
+  "uuid": "6e380452-7dba-4b1d-ae06-3f9661e124ca",
+  "historyId": "d64b7209655fb6d02a0a182a38539555",
+  "testCaseId": "0a274f3f2ddfd437aabbc1c0b0f7d44a",
+  "name": "移动端 390x844 无横向溢出",
+  "fullName": "Index.UI.user.移动端 390x844 无横向溢出",
+  "status": "failed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "overflow=true; scrollWidth=965; innerWidth=390",
+    "trace": "Target: 390x844\nExpected: no horizontal overflow\nActual: overflow=true; scrollWidth=965; innerWidth=390"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "UI"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "blocker"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "390x844"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "6e380452-7dba-4b1d-ae06-3f9661e124ca-details",
+      "source": "6e380452-7dba-4b1d-ae06-3f9661e124ca-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276507307,
+  "stop": 1781276507307
+}

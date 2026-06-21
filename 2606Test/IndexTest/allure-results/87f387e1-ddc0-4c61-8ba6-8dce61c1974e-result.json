@@ -1,0 +1,70 @@
+{
+  "uuid": "87f387e1-ddc0-4c61-8ba6-8dce61c1974e",
+  "historyId": "572e37f523f0e0971a74ff3ac631547a",
+  "testCaseId": "5e708fbcc4c88c5f7daf734c3ce459c7",
+  "name": "删除标签缺少 tag 返回 400",
+  "fullName": "Index.API-Negative.admin.删除标签缺少 tag 返回 400",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "400; keys=error; body={\"error\":\"Missing tag\"}",
+    "trace": "Target: POST /api/prompts/delete-custom-tag\nExpected: 400\nActual: 400; keys=error; body={\"error\":\"Missing tag\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Negative"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/prompts/delete-custom-tag"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "87f387e1-ddc0-4c61-8ba6-8dce61c1974e-details",
+      "source": "87f387e1-ddc0-4c61-8ba6-8dce61c1974e-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276508023,
+  "stop": 1781276508023
+}

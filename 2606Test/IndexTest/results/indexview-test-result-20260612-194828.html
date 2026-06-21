@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IndexView 测试结果</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Arial,sans-serif;margin:0;background:#f6f7fb;color:#1f2937}
+header{padding:24px 28px;background:#111827;color:#fff}
+h1{margin:0 0 8px;font-size:24px}
+.meta{color:#cbd5e1;font-size:13px;line-height:1.7}
+.wrap{padding:22px 28px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.card strong{display:block;font-size:22px;margin-top:4px}
+.pass strong{color:#059669}.fail strong{color:#dc2626}.skip strong{color:#6b7280}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}
+th,td{padding:10px 9px;border-bottom:1px solid #eef2f7;text-align:left;vertical-align:top;font-size:13px}
+th{background:#f9fafb;color:#475569;font-weight:700;position:sticky;top:0}
+tr.fail{background:#fff7f7}tr.skip{background:#fafafa}
+.badge{display:inline-flex;min-width:52px;justify-content:center;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:700}
+.badge.pass{background:#dcfce7;color:#047857}.badge.fail{background:#fee2e2;color:#b91c1c}.badge.skip{background:#e5e7eb;color:#4b5563}
+pre{white-space:pre-wrap;word-break:break-word;background:#111827;color:#e5e7eb;padding:10px;border-radius:6px;max-height:360px;overflow:auto}
+a{color:#2563eb}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:16px}table{display:block;overflow:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>IndexView.html 测试结果</h1>
+  <div class="meta">
+    运行时间：2026-06-12T11:48:28.000Z<br>
+    测试目标：http://127.0.0.1:3000/IndexView.html<br>
+    测试账号：普通账号:zrh006 / 管理员账号:zrh<br>
+    JSON 原始结果：<a href="./indexview-test-result-20260612-194828.json">indexview-test-result-20260612-194828.json</a>
+  </div>
+</header>
+<main class="wrap">
+  <section class="cards">
+    <div class="card"><span>总用例</span><strong>26</strong></div>
+    <div class="card pass"><span>通过</span><strong>23</strong></div>
+    <div class="card fail"><span>失败</span><strong>0</strong></div>
+    <div class="card skip"><span>跳过</span><strong>3</strong></div>
+  </section>
+  <table>
+    <thead><tr><th>#</th><th>分类</th><th>账号</th><th>结果</th><th>测试项</th><th>目标</th><th>期望</th><th>实际</th><th>备注/数据</th></tr></thead>
+    <tbody><tr class="pass">
+      <td>1</td>
+      <td>Static</td>
+      <td></td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>IndexView.html inline scripts compile</td>
+      <td>frontend/IndexView.html</td>
+      <td>All inline scripts compile</td>
+      <td>3 scripts OK</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>2</td>
+      <td>Static</td>
+      <td></td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>node --check frontend/content-page-services.js</td>
+      <td>frontend/content-page-services.js</td>
+      <td>Syntax OK</td>
+      <td>Syntax OK</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>3</td>
+      <td>Static</td>
+      <td></td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>node --check frontend/content-recycle-modal-shared.js</td>
+      <td>frontend/content-recycle-modal-shared.js</td>
+      <td>Syntax OK</td>
+      <td>Syntax OK</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>4</td>
+      <td>Static</td>
+      <td></td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>node --check frontend/nav-auth.js</td>
+      <td>frontend/nav-auth.js</td>
+      <td>Syntax OK</td>
+      <td>Syntax OK</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>5</td>
+      <td>Static</td>
+      <td></td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>node --check frontend/utils.js</td>
+      <td>frontend/utils.js</td>
+      <td>Syntax OK</td>
+      <td>Syntax OK</td>
+      <td></td>
+    </tr>
+<tr class="skip">
+      <td>6</td>
+      <td>Static</td>
+      <td></td>
+      <td><span class="badge skip">SKIP</span></td>
+      <td>UTF-8 UI text check</td>
+      <td>npm.cmd run check:encoding</td>
+      <td>Passed</td>
+      <td>spawnSync npm.cmd EINVAL</td>
+      <td>Current shell blocked child-process execution. Run npm.cmd run check:encoding manually if needed.</td>
+    </tr>
+<tr class="pass">
+      <td>7</td>
+      <td>API</td>
+      <td>普通账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>POST /api/login</td>
+      <td>POST /api/login</td>
+      <td>200 with token/user</td>
+      <td>200; keys=success,message,token,user</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;17795859945790.5921934210406514&quot;,
+    &quot;username&quot;: &quot;zrh006&quot;,
+    &quot;role&quot;: &quot;user&quot;,
+    &quot;permissions&quot;: [
+      &quot;nav_home&quot;,
+      &quot;index.html&quot;,
+      &quot;nav_view&quot;,
+      &quot;IndexView.html&quot;,
+      &quot;nav_media&quot;,
+      &quot;ZmtView.html&quot;,
+      &quot;nav_content&quot;,
+      &quot;blog.html&quot;,
+      &quot;News.html&quot;,
+      &quot;content_edit_mode&quot;,
+      &quot;edit_card&quot;,
+      &quot;edit_index&quot;
+    ]
+  },
+  &quot;account&quot;: &quot;普通账号&quot;
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>8</td>
+      <td>API</td>
+      <td>普通账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/prompts list page</td>
+      <td>GET /api/prompts?page=1&amp;limit=5&amp;tag=30日更新&amp;search=&amp;sort=index_desc</td>
+      <td>200 with data array and total</td>
+      <td>200; count=5; total=103</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;total&quot;: 103,
+  &quot;page&quot;: 1,
+  &quot;totalPages&quot;: 21
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>9</td>
+      <td>API</td>
+      <td>普通账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/prompt/:index detail</td>
+      <td>GET /api/prompt/1292</td>
+      <td>200 with card detail fields</td>
+      <td>200; index=1292; title=海报牛肉串</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;index&quot;: 1292,
+  &quot;title&quot;: &quot;海报牛肉串&quot;,
+  &quot;tags&quot;: []
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>10</td>
+      <td>API</td>
+      <td>普通账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/settings/global_tag_overlay</td>
+      <td>GET /api/settings/global_tag_overlay</td>
+      <td>200 JSON response</td>
+      <td>200; keys=bgColor,bgOpacity,bgImage,fontColor,fontOpacity,fontSize,letterSpacing,showText</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;label&quot;: &quot;global tag overlay&quot;
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>11</td>
+      <td>API</td>
+      <td>普通账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/settings/zrh_custom_tags</td>
+      <td>GET /api/settings/zrh_custom_tags</td>
+      <td>200 JSON response</td>
+      <td>200; keys=value</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;label&quot;: &quot;custom tags&quot;
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>12</td>
+      <td>API</td>
+      <td>普通账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/settings/zrh_fav_tags</td>
+      <td>GET /api/settings/zrh_fav_tags</td>
+      <td>200 JSON response</td>
+      <td>200; keys=value</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;label&quot;: &quot;favorite tags&quot;
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>13</td>
+      <td>API</td>
+      <td>普通账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/settings/zrh_footer_config</td>
+      <td>GET /api/settings/zrh_footer_config</td>
+      <td>200 JSON response</td>
+      <td>200; keys=brand,columns</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;label&quot;: &quot;footer config&quot;
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>14</td>
+      <td>API</td>
+      <td>普通账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/recycle-bin/prompts</td>
+      <td>GET /api/recycle-bin/prompts</td>
+      <td>200 with array</td>
+      <td>200; count=269</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>15</td>
+      <td>API</td>
+      <td>普通账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/prompts without token</td>
+      <td>GET /api/prompts?page=1&amp;limit=1</td>
+      <td>401 unauthorized</td>
+      <td>401; {&quot;success&quot;:false,&quot;message&quot;:&quot;未授权访问: 缺少 Token&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="skip">
+      <td>16</td>
+      <td>UI</td>
+      <td>普通账号</td>
+      <td><span class="badge skip">SKIP</span></td>
+      <td>Browser UI tests</td>
+      <td></td>
+      <td>Playwright browser is installed</td>
+      <td>browserType.launch: Executable doesn&#039;t exist at C:\Users\rihang\AppData\Local\ms-playwright\chromium_headless_shell-1223\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ &lt;3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝</td>
+      <td>Install once with: npx playwright install chromium</td>
+    </tr>
+<tr class="pass">
+      <td>17</td>
+      <td>API</td>
+      <td>管理员账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>POST /api/login</td>
+      <td>POST /api/login</td>
+      <td>200 with token/user</td>
+      <td>200; keys=success,message,token,user</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;17769066416370.3222374753946976&quot;,
+    &quot;username&quot;: &quot;zrh&quot;,
+    &quot;role&quot;: &quot;admin&quot;,
+    &quot;permissions&quot;: [
+      &quot;nav_home&quot;,
+      &quot;nav_view&quot;,
+      &quot;nav_media&quot;,
+      &quot;nav_manage&quot;,
+      &quot;nav_aiapi&quot;,
+      &quot;nav_tools&quot;,
+      &quot;nav_content&quot;,
+      &quot;nav_schedule&quot;,
+      &quot;index.html&quot;,
+      &quot;dashboard.html&quot;,
+      &quot;account.html&quot;,
+      &quot;publish.html&quot;,
+      &quot;logs.html&quot;,
+      &quot;users.html&quot;,
+      &quot;config_ai&quot;,
+      &quot;config_models&quot;,
+      &quot;config_global&quot;,
+      &quot;IndexView.html&quot;,
+      &quot;ZmtView.html&quot;,
+      &quot;ViewMD.html&quot;,
+      &quot;blog.html&quot;,
+      &quot;News.html&quot;,
+      &quot;content_edit_mode&quot;,
+      &quot;Ai.html&quot;,
+      &quot;AiDrawing.html&quot;,
+      &quot;AiTest.html&quot;,
+      &quot;Aiimg.html&quot;,
+      &quot;ImgAll.html&quot;,
+      &quot;ImgCopy.html&quot;,
+      &quot;AllApi.html&quot;,
+      &quot;260508BaiBan/index.html&quot;,
+      &quot;260508BaiBan/storage.html&quot;,
+      &quot;richen/schedule.html&quot;,
+      &quot;richen/index.html&quot;,
+      &quot;richen/year.html&quot;,
+      &quot;richen/year_stats.html&quot;,
+      &quot;richen/year_fields.html&quot;,
+      &quot;whiteboard.html&quot;,
+      &quot;view_prompt&quot;,
+      &quot;view_details&quot;,
+      &quot;show_orig&quot;,
+      &quot;show_original&quot;,
+      &quot;edit_index&quot;,
+      &quot;edit_card&quot;,
+      &quot;add_card&quot;,
+      &quot;delete_card&quot;,
+      &quot;create_tag&quot;,
+      &quot;config_overlay&quot;,
+      &quot;view_overlay&quot;,
+      &quot;view_recycle&quot;,
+      &quot;view_filter&quot;
+    ]
+  },
+  &quot;account&quot;: &quot;管理员账号&quot;
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>18</td>
+      <td>API</td>
+      <td>管理员账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/prompts list page</td>
+      <td>GET /api/prompts?page=1&amp;limit=5&amp;tag=30日更新&amp;search=&amp;sort=index_desc</td>
+      <td>200 with data array and total</td>
+      <td>200; count=5; total=103</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;total&quot;: 103,
+  &quot;page&quot;: 1,
+  &quot;totalPages&quot;: 21
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>19</td>
+      <td>API</td>
+      <td>管理员账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/prompt/:index detail</td>
+      <td>GET /api/prompt/1292</td>
+      <td>200 with card detail fields</td>
+      <td>200; index=1292; title=海报牛肉串</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;index&quot;: 1292,
+  &quot;title&quot;: &quot;海报牛肉串&quot;,
+  &quot;tags&quot;: []
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>20</td>
+      <td>API</td>
+      <td>管理员账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/settings/global_tag_overlay</td>
+      <td>GET /api/settings/global_tag_overlay</td>
+      <td>200 JSON response</td>
+      <td>200; keys=bgColor,bgOpacity,bgImage,fontColor,fontOpacity,fontSize,letterSpacing,showText</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;label&quot;: &quot;global tag overlay&quot;
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>21</td>
+      <td>API</td>
+      <td>管理员账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/settings/zrh_custom_tags</td>
+      <td>GET /api/settings/zrh_custom_tags</td>
+      <td>200 JSON response</td>
+      <td>200; keys=value</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;label&quot;: &quot;custom tags&quot;
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>22</td>
+      <td>API</td>
+      <td>管理员账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/settings/zrh_fav_tags</td>
+      <td>GET /api/settings/zrh_fav_tags</td>
+      <td>200 JSON response</td>
+      <td>200; keys=value</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;label&quot;: &quot;favorite tags&quot;
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>23</td>
+      <td>API</td>
+      <td>管理员账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/settings/zrh_footer_config</td>
+      <td>GET /api/settings/zrh_footer_config</td>
+      <td>200 JSON response</td>
+      <td>200; keys=brand,columns</td>
+      <td><details><summary>查看数据</summary><pre>{
+  &quot;label&quot;: &quot;footer config&quot;
+}</pre></details></td>
+    </tr>
+<tr class="pass">
+      <td>24</td>
+      <td>API</td>
+      <td>管理员账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/recycle-bin/prompts</td>
+      <td>GET /api/recycle-bin/prompts</td>
+      <td>200 with array</td>
+      <td>200; count=269</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>25</td>
+      <td>API</td>
+      <td>管理员账号</td>
+      <td><span class="badge pass">PASS</span></td>
+      <td>GET /api/prompts without token</td>
+      <td>GET /api/prompts?page=1&amp;limit=1</td>
+      <td>401 unauthorized</td>
+      <td>401; {&quot;success&quot;:false,&quot;message&quot;:&quot;未授权访问: 缺少 Token&quot;}</td>
+      <td></td>
+    </tr>
+<tr class="skip">
+      <td>26</td>
+      <td>UI</td>
+      <td>管理员账号</td>
+      <td><span class="badge skip">SKIP</span></td>
+      <td>Browser UI tests</td>
+      <td></td>
+      <td>Playwright browser is installed</td>
+      <td>browserType.launch: Executable doesn&#039;t exist at C:\Users\rihang\AppData\Local\ms-playwright\chromium_headless_shell-1223\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ &lt;3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝</td>
+      <td>Install once with: npx playwright install chromium</td>
+    </tr></tbody>
+  </table>
+</main>
+</body>
+</html>

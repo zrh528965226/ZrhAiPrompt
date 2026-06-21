@@ -1,0 +1,70 @@
+{
+  "uuid": "4200ec2c-30fe-4ebe-b672-2754f30d2ba2",
+  "historyId": "1ad1623fa245c4e40b23120f961ca1ff",
+  "testCaseId": "5be33af97c6468648c49b67c274fbbb3",
+  "name": "删除上传测试图片",
+  "fullName": "Index.Cleanup.admin.删除上传测试图片",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=success,message; body={\"success\":true,\"message\":\"Image deleted successfully\"}",
+    "trace": "Target: POST /api/delete-image\nExpected: 200\nActual: 200; keys=success,message; body={\"success\":true,\"message\":\"Image deleted successfully\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Cleanup"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/delete-image"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "4200ec2c-30fe-4ebe-b672-2754f30d2ba2-details",
+      "source": "4200ec2c-30fe-4ebe-b672-2754f30d2ba2-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276508191,
+  "stop": 1781276508191
+}

@@ -1,0 +1,91 @@
+{
+  "suite": "UI",
+  "account": "管理员",
+  "role": "admin",
+  "target": "390x844",
+  "expected": "no horizontal overflow",
+  "actual": "overflow=false; scrollWidth=390; innerWidth=390",
+  "message": "",
+  "data": {
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "bodyScrollWidth": 390,
+    "horizontalOverflow": false,
+    "cardCount": 40,
+    "columns": 1,
+    "overflowCandidates": [
+      {
+        "tag": "div",
+        "id": "",
+        "className": "dropdown",
+        "x": 385,
+        "width": 40,
+        "right": 425,
+        "text": "日程 ▼"
+      },
+      {
+        "tag": "button",
+        "id": "",
+        "className": "nb",
+        "x": 385,
+        "width": 40,
+        "right": 425,
+        "text": "日程 ▼"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "className": "dropdown",
+        "x": 435,
+        "width": 46,
+        "right": 481,
+        "text": "zrh ▼"
+      },
+      {
+        "tag": "button",
+        "id": "usernameDisplay",
+        "className": "nb",
+        "x": 435,
+        "width": 46,
+        "right": 481,
+        "text": "zrh ▼"
+      },
+      {
+        "tag": "button",
+        "id": "darkToggle",
+        "className": "dark-toggle",
+        "x": 372,
+        "width": 37,
+        "right": 409,
+        "text": "🌙"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "className": "sb",
+        "x": 415,
+        "width": 118,
+        "right": 533,
+        "text": "🔍"
+      },
+      {
+        "tag": "input",
+        "id": "si",
+        "className": "si",
+        "x": 415,
+        "width": 118,
+        "right": 533,
+        "text": ""
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "className": "sic",
+        "x": 505,
+        "width": 18,
+        "right": 523,
+        "text": "🔍"
+      }
+    ]
+  }
+}

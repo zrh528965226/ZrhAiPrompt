@@ -1,0 +1,10 @@
+{
+  "suite": "API-Tags",
+  "account": "管理员",
+  "role": "admin",
+  "target": "POST /api/prompts/delete-custom-tag",
+  "expected": "200 + prompt customTags no longer contains tag",
+  "actual": "delete=200; deleted=true",
+  "message": "",
+  "data": null
+}

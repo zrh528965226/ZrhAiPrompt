@@ -1,0 +1,27 @@
+{
+  "name": "260315htmlprompt",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "check:encoding": "node scripts/check-utf8-ui-text.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:api": "node --test \"UITest/api/*.test.js\"",
+    "test:e2e": "playwright test -c UITest/e2e/playwright.config.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "multer": "^2.1.1",
+    "sharp": "^0.34.5",
+    "sqlite3": "^6.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "allure-commandline": "^2.42.1"
+  }
+}

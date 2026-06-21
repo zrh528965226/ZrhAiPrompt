@@ -1,0 +1,70 @@
+{
+  "uuid": "4da22bab-0b6a-43d4-83be-3324a8357ea9",
+  "historyId": "dc1f67aa71b99681818ec72db104ba04",
+  "testCaseId": "3cad9409be336205db782e0d114681b9",
+  "name": "桌面端 1440x900 无横向溢出",
+  "fullName": "IndexView.UI.admin.桌面端 1440x900 无横向溢出",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "overflow=false; scrollWidth=1440; cards=40",
+    "trace": "Target: 1440x900\nExpected: no horizontal overflow\nActual: overflow=false; scrollWidth=1440; cards=40"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "UI"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "1440x900"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "4da22bab-0b6a-43d4-83be-3324a8357ea9-details",
+      "source": "4da22bab-0b6a-43d4-83be-3324a8357ea9-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284195478,
+  "stop": 1781284195478
+}

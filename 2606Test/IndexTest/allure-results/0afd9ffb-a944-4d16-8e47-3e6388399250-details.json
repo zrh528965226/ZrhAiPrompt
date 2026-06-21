@@ -1,0 +1,10 @@
+{
+  "suite": "Cleanup",
+  "account": "管理员",
+  "role": "admin",
+  "target": "DELETE /api/recycle-bin/prompts/900539746",
+  "expected": "200 or already gone",
+  "actual": "200; keys=success,message; body={\"success\":true,\"message\":\"Deleted permanently.\"}",
+  "message": "",
+  "data": null
+}

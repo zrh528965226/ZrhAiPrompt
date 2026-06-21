@@ -1,0 +1,70 @@
+{
+  "uuid": "65637f7f-9cfa-4a4b-90ac-bca52f52640b",
+  "historyId": "e6b6048b0019207feb568286c5784f54",
+  "testCaseId": "eeecae2cee0ef834cb86f69da3d64ffc",
+  "name": "具备编辑权限账号保存空卡片返回 400",
+  "fullName": "Index.API-Negative.user.具备编辑权限账号保存空卡片返回 400",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "400; keys=error; body={\"error\":\"Invalid item\"}",
+    "trace": "Target: POST /api/prompt\nExpected: 400\nActual: 400; keys=error; body={\"error\":\"Invalid item\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Negative"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/prompt"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "65637f7f-9cfa-4a4b-90ac-bca52f52640b-details",
+      "source": "65637f7f-9cfa-4a4b-90ac-bca52f52640b-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487862,
+  "stop": 1781276487862
+}

@@ -1,0 +1,70 @@
+{
+  "uuid": "ed6ae37a-35f4-4612-adca-1c54f01bfdb2",
+  "historyId": "442382f2d21600d0e238af6951bb2928",
+  "testCaseId": "9b984c606d8954ee25bc1325bcc752ad",
+  "name": "浏览器 console 无硬错误",
+  "fullName": "Index.UI.admin.浏览器 console 无硬错误",
+  "status": "failed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "1 errors; 2 warnings/errors",
+    "trace": "Target: console\nExpected: 0 console errors\nActual: 1 errors; 2 warnings/errors"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "UI"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "blocker"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "console"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "ed6ae37a-35f4-4612-adca-1c54f01bfdb2-details",
+      "source": "ed6ae37a-35f4-4612-adca-1c54f01bfdb2-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276525308,
+  "stop": 1781276525308
+}

@@ -1,0 +1,10 @@
+{
+  "suite": "UI",
+  "account": "普通用户",
+  "role": "user",
+  "target": "console",
+  "expected": "0 console errors",
+  "actual": "0 errors; 0 warnings/errors",
+  "message": "",
+  "data": []
+}

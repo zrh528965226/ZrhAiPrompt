@@ -1,0 +1,70 @@
+{
+  "uuid": "6fd3cdc2-830e-4879-b7f6-10e42a06f437",
+  "historyId": "39f1c1377cd67ef8c75878c320a95792",
+  "testCaseId": "f5045dabc37db05a047767e87d8fcdc0",
+  "name": "读取设置 global_visible_pages",
+  "fullName": "Index.API-Settings.admin.读取设置 global_visible_pages",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=0,1,2,3,4,5,6,7; body=[\"index.html\",\"IndexView.html\",\"timeline.html\",\"ZmtView.html\",\"blog.html\",\"News.html\",\"ContentPopup/BasePop.html\",\"ContentPopup/Compare.html\",\"ContentPopup/Head",
+    "trace": "Target: GET /api/settings/global_visible_pages\nExpected: 200 JSON\nActual: 200; keys=0,1,2,3,4,5,6,7; body=[\"index.html\",\"IndexView.html\",\"timeline.html\",\"ZmtView.html\",\"blog.html\",\"News.html\",\"ContentPopup/BasePop.html\",\"ContentPopup/Compare.html\",\"ContentPopup/Head"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Settings"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/settings/global_visible_pages"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "6fd3cdc2-830e-4879-b7f6-10e42a06f437-details",
+      "source": "6fd3cdc2-830e-4879-b7f6-10e42a06f437-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276507623,
+  "stop": 1781276507623
+}

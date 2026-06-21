@@ -1,0 +1,29 @@
+{
+  "suite": "API-Read",
+  "account": "普通用户",
+  "role": "user",
+  "target": "GET /api/prompts?page=1&limit=3&fields=list",
+  "expected": "200 + list fields, no prompt_en",
+  "actual": "200; keys=index,title,imgAlt,imgs,imgSrc,tags,emojiTags,showP,showXHS,showCheck,createdAt,updatedAt,customTags,tagBgColor,tagBgOpacity",
+  "message": "",
+  "data": {
+    "index": 1292,
+    "title": "海报牛肉串",
+    "imgAlt": "海报牛肉串",
+    "imgs": [
+      "img/index/2026/6月/新卡片_1_1780543027180.png",
+      "img/index/2026/6月/新卡片_2_1780543027180.png"
+    ],
+    "imgSrc": "img/index/2026/6月/新卡片_1_1780543027180.png",
+    "tags": [],
+    "emojiTags": [],
+    "showP": false,
+    "showXHS": false,
+    "showCheck": false,
+    "createdAt": 1780543031198,
+    "updatedAt": 1780543031198,
+    "customTags": [],
+    "tagBgColor": "#90ee90",
+    "tagBgOpacity": 0.5
+  }
+}

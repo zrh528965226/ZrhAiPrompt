@@ -1,0 +1,10 @@
+{
+  "suite": "Static",
+  "account": "",
+  "role": "",
+  "target": "npm.cmd run check:encoding",
+  "expected": "Passed",
+  "actual": "spawnSync npm.cmd EINVAL",
+  "message": "当前 Node 子进程无法启动 npm.cmd，可在 cmd 中单独运行 npm.cmd run check:encoding 复核。",
+  "data": null
+}

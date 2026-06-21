@@ -1,0 +1,10 @@
+{
+  "suite": "UI",
+  "account": "管理员",
+  "role": "admin",
+  "target": "#si",
+  "expected": "search action completes without crash",
+  "actual": "cards=1; first=1288 | View Details | KFC海报 | 1周前 | 📋 | 🔍",
+  "message": "",
+  "data": null
+}

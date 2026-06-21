@@ -1,0 +1,70 @@
+{
+  "uuid": "6b065f8d-b34f-4485-aa9f-15ffe5f8533f",
+  "historyId": "7271334f818ebd6d5d8f491b795205a2",
+  "testCaseId": "3a0e38dcfd4604a6964058d979613a40",
+  "name": "移入回收站后详情不可读",
+  "fullName": "Index.API-Recycle.admin.移入回收站后详情不可读",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "404; keys=error; body={\"error\":\"Prompt not found\"}",
+    "trace": "Target: GET /api/prompt/900539746\nExpected: 404\nActual: 404; keys=error; body={\"error\":\"Prompt not found\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Recycle"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompt/900539746"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "6b065f8d-b34f-4485-aa9f-15ffe5f8533f-details",
+      "source": "6b065f8d-b34f-4485-aa9f-15ffe5f8533f-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276508437,
+  "stop": 1781276508437
+}

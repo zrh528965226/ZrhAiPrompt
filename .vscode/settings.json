@@ -1,0 +1,6 @@
+{
+  "_comment": "本项目为原生 JS（多文件共享 window 全局：imgcopy/*.js 等），关闭隐式 TS 类型检查，避免编辑器把跨文件全局误报为红点（Cannot find name / implicitly any / possibly null 等）。不影响运行。",
+  "js/ts.implicitProjectConfig.checkJs": false,
+  "javascript.implicitProjectConfig.checkJs": false,
+  "javascript.validate.enable": true
+}

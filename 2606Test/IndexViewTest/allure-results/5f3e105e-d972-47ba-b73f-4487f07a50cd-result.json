@@ -1,0 +1,70 @@
+{
+  "uuid": "5f3e105e-d972-47ba-b73f-4487f07a50cd",
+  "historyId": "5ae397354caa2dda8620b4d017f49d70",
+  "testCaseId": "4e4955e850ddbfc248c49d1ed341e66f",
+  "name": "无效 token 访问 prompts 被拒绝",
+  "fullName": "IndexView.Security.user.无效 token 访问 prompts 被拒绝",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "401; keys=success,message; body={\"success\":false,\"message\":\"无效的用户 Token\"}",
+    "trace": "Target: GET /api/prompts?page=1&limit=1\nExpected: 401\nActual: 401; keys=success,message; body={\"success\":false,\"message\":\"无效的用户 Token\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Security"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "critical"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompts?page=1&limit=1"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "5f3e105e-d972-47ba-b73f-4487f07a50cd-details",
+      "source": "5f3e105e-d972-47ba-b73f-4487f07a50cd-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284162037,
+  "stop": 1781284162037
+}

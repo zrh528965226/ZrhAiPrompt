@@ -1,0 +1,70 @@
+{
+  "uuid": "95023c78-82f8-4c3d-9f77-6d59e9fe161e",
+  "historyId": "442382f2d21600d0e238af6951bb2928",
+  "testCaseId": "9b984c606d8954ee25bc1325bcc752ad",
+  "name": "浏览器 console 无硬错误",
+  "fullName": "IndexView.UI.admin.浏览器 console 无硬错误",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "0 errors; 0 warnings/errors",
+    "trace": "Target: console\nExpected: 0 console errors\nActual: 0 errors; 0 warnings/errors"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "UI"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "console"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "95023c78-82f8-4c3d-9f77-6d59e9fe161e-details",
+      "source": "95023c78-82f8-4c3d-9f77-6d59e9fe161e-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284198714,
+  "stop": 1781284198714
+}

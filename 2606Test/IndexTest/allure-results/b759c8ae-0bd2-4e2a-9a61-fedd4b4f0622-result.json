@@ -1,0 +1,70 @@
+{
+  "uuid": "b759c8ae-0bd2-4e2a-9a61-fedd4b4f0622",
+  "historyId": "674ff654eee83a97b4e950394d0d6004",
+  "testCaseId": "d1fb9099a72eb75af0c5a5fbb6daf53b",
+  "name": "frontend/nav-auth.js 语法检查",
+  "fullName": "Index.Static.system.frontend/nav-auth.js 语法检查",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "Syntax OK",
+    "trace": "Target: frontend/nav-auth.js\nExpected: Syntax OK\nActual: Syntax OK"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Static"
+    },
+    {
+      "name": "subSuite",
+      "value": "System"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "system"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "system"
+    },
+    {
+      "name": "role",
+      "value": "system"
+    },
+    {
+      "name": "target",
+      "value": "frontend/nav-auth.js"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "b759c8ae-0bd2-4e2a-9a61-fedd4b4f0622-details",
+      "source": "b759c8ae-0bd2-4e2a-9a61-fedd4b4f0622-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487482,
+  "stop": 1781276487482
+}

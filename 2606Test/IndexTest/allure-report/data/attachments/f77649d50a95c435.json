@@ -1,0 +1,10 @@
+{
+  "suite": "UI",
+  "account": "普通用户",
+  "role": "user",
+  "target": "#si",
+  "expected": "search action completes without crash",
+  "actual": "cards=1; first=1288 | 2026.6.4 | 🔒 无权限查看 | KFC海报",
+  "message": "",
+  "data": null
+}

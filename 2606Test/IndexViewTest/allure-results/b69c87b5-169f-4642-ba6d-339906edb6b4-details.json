@@ -1,0 +1,10 @@
+{
+  "suite": "Cleanup",
+  "account": "普通用户",
+  "role": "user",
+  "target": "POST /api/settings/zrh_custom_tags",
+  "expected": "200 restore original value",
+  "actual": "200; keys=success; body={\"success\":true}",
+  "message": "",
+  "data": null
+}

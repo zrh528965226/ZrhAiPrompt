@@ -1,0 +1,70 @@
+{
+  "uuid": "1c722213-6cff-4ab0-a2a2-5bf9f6b95db4",
+  "historyId": "a44f4dcb23f1a8c181590f3c640d475a",
+  "testCaseId": "d87e2cbb8faf2eca2e72bf78aa787ee6",
+  "name": "frontend/content-page-services.js 语法检查",
+  "fullName": "Index.Static.system.frontend/content-page-services.js 语法检查",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "Syntax OK",
+    "trace": "Target: frontend/content-page-services.js\nExpected: Syntax OK\nActual: Syntax OK"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Static"
+    },
+    {
+      "name": "subSuite",
+      "value": "System"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "system"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "system"
+    },
+    {
+      "name": "role",
+      "value": "system"
+    },
+    {
+      "name": "target",
+      "value": "frontend/content-page-services.js"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "1c722213-6cff-4ab0-a2a2-5bf9f6b95db4-details",
+      "source": "1c722213-6cff-4ab0-a2a2-5bf9f6b95db4-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487477,
+  "stop": 1781276487477
+}

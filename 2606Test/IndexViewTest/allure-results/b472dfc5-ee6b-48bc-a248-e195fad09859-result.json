@@ -1,0 +1,70 @@
+{
+  "uuid": "b472dfc5-ee6b-48bc-a248-e195fad09859",
+  "historyId": "00bddee1cecbb05bec5f20ebe3287ba9",
+  "testCaseId": "99bd86324f104957305402a9559a2470",
+  "name": "管理员创建单条卡片",
+  "fullName": "IndexView.API-Write.admin.管理员创建单条卡片",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=success,message; body={\"success\":true,\"message\":\"Prompt saved successfully.\"}",
+    "trace": "Target: POST /api/prompt\nExpected: 200\nActual: 200; keys=success,message; body={\"success\":true,\"message\":\"Prompt saved successfully.\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Write"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/prompt"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "b472dfc5-ee6b-48bc-a248-e195fad09859-details",
+      "source": "b472dfc5-ee6b-48bc-a248-e195fad09859-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284181586,
+  "stop": 1781284181586
+}

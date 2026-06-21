@@ -1,0 +1,10 @@
+{
+  "suite": "API-Settings",
+  "account": "管理员",
+  "role": "admin",
+  "target": "GET /api/settings/global_tag_overlay",
+  "expected": "200 JSON",
+  "actual": "200; keys=bgColor,bgOpacity,bgImage,fontColor,fontOpacity,fontSize,letterSpacing,showText; body={\"bgColor\":\"#ff80ff\",\"bgOpacity\":\"0.15\",\"bgImage\":\"\",\"fontColor\":\"#ffffff\",\"fontOpacity\":1,\"fontSize\":\"23\",\"letterSpacing\":\"5\",\"showText\":true}",
+  "message": "",
+  "data": null
+}

@@ -1,0 +1,70 @@
+{
+  "uuid": "a4bfe6d5-8d1c-47f5-b799-c59bd0b51684",
+  "historyId": "a43781b56a6845412d20e806af822892",
+  "testCaseId": "ec770333b322954587ed9781278aafb0",
+  "name": "分页第一页返回结构正确",
+  "fullName": "Index.API-Read.admin.分页第一页返回结构正确",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; count=5; page=1; total=1020; totalPages=204",
+    "trace": "Target: GET /api/prompts?page=1&limit=5&sort=index_desc\nExpected: 200 + data/page/total/totalPages\nActual: 200; count=5; page=1; total=1020; totalPages=204"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Read"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompts?page=1&limit=5&sort=index_desc"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "a4bfe6d5-8d1c-47f5-b799-c59bd0b51684-details",
+      "source": "a4bfe6d5-8d1c-47f5-b799-c59bd0b51684-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276507507,
+  "stop": 1781276507507
+}

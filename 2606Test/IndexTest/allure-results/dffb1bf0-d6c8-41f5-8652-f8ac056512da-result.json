@@ -1,0 +1,70 @@
+{
+  "uuid": "dffb1bf0-d6c8-41f5-8652-f8ac056512da",
+  "historyId": "0680bff55772596abb60215b8ffcfc4c",
+  "testCaseId": "4f9eff0a9c840ddf2d463aaf29e615c5",
+  "name": "index.html 内联脚本语法检查",
+  "fullName": "Index.Static.system.index.html 内联脚本语法检查",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "3 scripts OK",
+    "trace": "Target: frontend/index.html\nExpected: 所有内联 script 可编译\nActual: 3 scripts OK"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Static"
+    },
+    {
+      "name": "subSuite",
+      "value": "System"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "system"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "system"
+    },
+    {
+      "name": "role",
+      "value": "system"
+    },
+    {
+      "name": "target",
+      "value": "frontend/index.html"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "dffb1bf0-d6c8-41f5-8652-f8ac056512da-details",
+      "source": "dffb1bf0-d6c8-41f5-8652-f8ac056512da-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487474,
+  "stop": 1781276487474
+}

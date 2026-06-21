@@ -1,0 +1,70 @@
+{
+  "uuid": "7d3403b6-4188-4f7d-ad49-1d6c1badd53a",
+  "historyId": "43aa00f64cd1d98065ca15bf576a052a",
+  "testCaseId": "40a397bfcd6d63deccac7e87d0a53f7a",
+  "name": "frontend/content-recycle-modal-shared.js 语法检查",
+  "fullName": "Index.Static.system.frontend/content-recycle-modal-shared.js 语法检查",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "Syntax OK",
+    "trace": "Target: frontend/content-recycle-modal-shared.js\nExpected: Syntax OK\nActual: Syntax OK"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "Static"
+    },
+    {
+      "name": "subSuite",
+      "value": "System"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "system"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "system"
+    },
+    {
+      "name": "role",
+      "value": "system"
+    },
+    {
+      "name": "target",
+      "value": "frontend/content-recycle-modal-shared.js"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "7d3403b6-4188-4f7d-ad49-1d6c1badd53a-details",
+      "source": "7d3403b6-4188-4f7d-ad49-1d6c1badd53a-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487480,
+  "stop": 1781276487480
+}

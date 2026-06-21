@@ -1,0 +1,70 @@
+{
+  "uuid": "bb5d7f3d-896d-42d9-873d-60379be76442",
+  "historyId": "c5b49258b514c1779927d972ecf8650f",
+  "testCaseId": "d3dc78f0df1cc8c120260698089ed113",
+  "name": "读取设置 nw_cfg3",
+  "fullName": "Index.API-Settings.user.读取设置 nw_cfg3",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=deepseek,minimax,selectedModel,cardTypes,cardCategories,relations,aiStyles,accountFlows; body={\"deepseek\":{\"key\":\"\",\"url\":\"https://api.deepseek.com\",\"model\":\"deepseek-chat\"},\"minimax\":{\"key\":\"\",\"group\":\"2036015227660673311\",\"model\":\"MiniMax-M2.7\",\"region",
+    "trace": "Target: GET /api/settings/nw_cfg3\nExpected: 200 JSON\nActual: 200; keys=deepseek,minimax,selectedModel,cardTypes,cardCategories,relations,aiStyles,accountFlows; body={\"deepseek\":{\"key\":\"\",\"url\":\"https://api.deepseek.com\",\"model\":\"deepseek-chat\"},\"minimax\":{\"key\":\"\",\"group\":\"2036015227660673311\",\"model\":\"MiniMax-M2.7\",\"region"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Settings"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/settings/nw_cfg3"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "bb5d7f3d-896d-42d9-873d-60379be76442-details",
+      "source": "bb5d7f3d-896d-42d9-873d-60379be76442-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487814,
+  "stop": 1781276487814
+}

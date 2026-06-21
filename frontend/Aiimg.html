@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图片生成 · 全模型 API 测试</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --accent: #111827;
+    --or: #f59e0b;
+    --t1: #1D1D1F;
+    --t2: #434345;
+    --t3: #86868B;
+    --bd: #e2e8f0;
+    --tg: #f1f5f9;
+    --s1: #ffffff;
+    --s2: #f1f5f9;
+    --red:#ef4444;--green:#22c55e;
+    --r:12px;
+    --font:'DM Sans',-apple-system,sans-serif;
+    --mono:'JetBrains Mono',monospace;
+  }
+  body{font-family:var(--font);background:var(--bg);color:var(--t1);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px}
+  .app{width:100%;max-width:540px;display:flex;flex-direction:column;gap:16px;margin-top: 40px;}
+
+  .hd{text-align:center;padding:4px 0 8px;border-bottom:1px solid var(--bd)}
+  .hd h1{font-size:1.35rem;font-weight:700;letter-spacing:-.03em}
+  .hd h1 span{color:var(--or)}
+  .hd p{font-size:.75rem;color:var(--t3);margin-top:2px}
+
+  .card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:14px}
+  .card-t{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t3);display:flex;align-items:center;gap:8px}
+  .card-t::after{content:'';flex:1;height:1px;background:var(--bd)}
+
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--t3)}
+  input,textarea,select{width:100%;background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;color:var(--t1);font-size:13.5px;font-family:var(--font);outline:none;transition:border-color .2s,box-shadow .2s}
+  input:focus,textarea:focus,select:focus{border-color:var(--or);box-shadow:0 0 0 3px var(--amber-dim)}
+  textarea{min-height:80px;resize:vertical;line-height:1.5}
+  select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8'%3E%3Cpath d='M6 8.5L1 3.5h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+  select option{background:var(--s2);color:var(--t1)}
+
+  .row{display:flex;gap:10px}.row>.field{flex:1}
+  .key-row{display:flex;gap:8px;align-items:flex-end}
+  .key-row .field{flex:1}
+  .ibtn{flex-shrink:0;height:38px;width:38px;background:var(--s2);border:1px solid var(--bd);border-radius:8px;color:var(--t3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .15s}
+  .ibtn:hover{color:var(--t1);border-color:var(--t3)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip-label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--t3);margin-bottom:2px;width:100%}
+
+  .model-desc{font-size:12px;color:var(--t3);line-height:1.5;padding:4px 0}
+
+  .ref-area{border:1.5px dashed var(--bd);border-radius:8px;padding:14px;text-align:center;cursor:pointer;transition:all .25s;position:relative;min-height:56px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--t3);font-size:12px}
+  .ref-area:hover{border-color:var(--or);color:var(--t2)}
+  .ref-area.has-img{border-style:solid;border-color:var(--or);padding:6px}
+  .ref-area.has-img img{max-height:90px;max-width:100%;border-radius:6px;object-fit:contain}
+  .ref-area .clear{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--red);border:none;color:#fff;font-size:11px;cursor:pointer;display:none;align-items:center;justify-content:center}
+  .ref-area.has-img .clear{display:flex}
+  .ref-area.has-img .ph{display:none}
+
+  .btn{width:100%;padding:14px;background:var(--or);border:none;border-radius:10px;color:#fff;font-size:15px;font-weight:700;font-family:var(--font);cursor:pointer;transition:all .25s;box-shadow:0 6px 20px rgba(245,158,11,.2);letter-spacing:-.01em}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(245,158,11,.3);background:#d97706;}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+
+  .status{display:none;background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:14px 18px}
+  .status.active{display:block}
+  .status-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .status-text{font-size:12px;font-weight:600;color:var(--t2)}
+  .status-pct{font-size:12px;font-weight:700;color:var(--or);font-family:var(--mono)}
+  .bar-t{width:100%;height:5px;background:var(--s2);border-radius:3px;overflow:hidden}
+  .bar-f{height:100%;width:0%;background:var(--or);border-radius:3px;transition:width .4s ease}
+
+  .result{display:none;background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden}
+  .result.active{display:block}
+  .result img{width:100%;display:block;cursor:pointer;border-radius:var(--r) var(--r) 0 0}
+  .result-bar{padding:10px 14px;display:flex;gap:8px}
+  .result-bar a,.result-bar button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);color:var(--t1);font-size:12px;font-weight:600;cursor:pointer;text-align:center;text-decoration:none;font-family:var(--font);transition:background .2s}
+  .result-bar a:hover,.result-bar button:hover{background:var(--bd)}
+
+  .log{display:none;background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;max-height:200px;overflow-y:auto;font-family:var(--mono);font-size:11px;line-height:1.7;color:var(--t3)}
+  .log.active{display:block}
+  .log::-webkit-scrollbar{width:4px}.log::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+  .log .ok{color:var(--green)}.log .err{color:var(--red)}.log .warn{color:var(--or)}
+
+  #dynParams{display:flex;flex-direction:column;gap:12px}
+
+  /* Navigation Bar Styles */
+  .hd-nav {
+    position:fixed;
+    top:0;
+    z-index:100;
+    background:rgba(255,255,255,.85);
+    backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(24px);
+    border-bottom:1px solid rgba(226,232,240,.6);
+    height:62px;
+    padding:0 24px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    left:0;
+    right:0;
+  }
+  .hd-nav .logo {
+    font-size:1.25rem;
+    font-weight:800;
+    color:var(--t1);
+    cursor:pointer;
+    user-select:none;
+    flex-shrink:0;
+  }
+  .hd-nav .logo em {
+    color: var(--or);
+    font-style: normal;
+  }
+  .nav-area {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-shrink:0;
+  }
+  .nb {
+    padding:5px 14px;
+    border-radius:8px;
+    font-size:.78rem;
+    font-weight:600;
+    cursor:pointer;
+    border:none;
+    font-family:inherit;
+    transition:all .2s;
+    background:0 0;
+    color:var(--t2);
+  }
+  .nb:hover {
+    background: var(--tg);
+    color: var(--t1);
+  }
+  .nb.a {
+    background: var(--accent);
+    color: #fff;
+  }
+  .nb.a:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+  .dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: var(--card);
+    min-width: 100px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+    z-index: 200;
+    border-radius: 8px;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 0;
+    border: 1px solid var(--bd);
+  }
+  .dropdown:hover .dropdown-content {
+    display: block;
+  }
+  .nb-drop {
+    display: block;
+    width: 100%;
+    text-align: center;
+    background: none;
+    border: none;
+    color: var(--t2);
+    padding: 8px 16px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-family: inherit;
+  }
+  .nb-drop:hover {
+    background-color: var(--tg);
+    color: var(--t1);
+  }
+  .logout {
+    margin-left: 16px;
+    color: var(--red);
+  }
+  .logout:hover {
+    background: #fef2f2;
+    color: #dc2626;
+  }
+  
+  body {
+    padding-top: 62px;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding-left: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+  .left-panel {
+    width: 220px;
+    background: var(--card);
+    border-right: 1px solid var(--bd);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    height: calc(100vh - 62px);
+    flex-shrink: 0;
+  }
+  .main-panel {
+    flex: 1;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    height: calc(100vh - 62px);
+    background: var(--bg);
+  }
+  .app { display: none; } /* hide old app container if needed, or we just remove it */
+  /* 3D & Gallery Styles */
+  .view-switcher {
+    position: absolute; top: 20px; right: 20px;
+    display: flex; gap: 4px; background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(10px); border-radius: 10px; padding: 4px;
+    border: 1px solid var(--bd); z-index: 100;
+  }
+  .view-btn {
+    padding: 6px 12px; border: none; background: transparent;
+    border-radius: 6px; font-size: 12px; font-weight: 600;
+    color: var(--t3); cursor: pointer; transition: all 0.2s;
+    font-family: inherit;
+  }
+  .view-btn.active { background: #fff; color: var(--or); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+
+  .result-card {
+    background: #fff; border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--bd); box-shadow: var(--sh);
+    transition: all 0.3s;
+  }
+  .result-card:hover { transform: translateY(-5px); box-shadow: var(--shh); }
+  .result-img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; cursor: pointer; }
+  .result-info { padding: 12px; }
+  .result-prompt { font-size: 13px; color: var(--t1); font-weight: 500; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .result-time { font-size: 11px; color: var(--t3); }
+  .card-hover-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(241, 245, 249, 0.85); backdrop-filter: blur(4px);
+    color: var(--t1); font-size: 12px; padding: 8px;
+    transform: translateY(100%); transition: transform 0.3s;
+    white-space: pre-wrap; word-break: break-all;
+    max-height: 80%; overflow-y: auto;
+  }
+  .result-card:hover .card-hover-overlay { transform: translateY(0); }
+  /* Context Menu */
+  .context-menu {
+    position: fixed; background: #fff; border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15); padding: 8px 0;
+    min-width: 140px; z-index: 9999; display: none;
+    border: 1px solid var(--bd);
+  }
+  .context-menu.active { display: block; }
+  .context-menu-item {
+    padding: 10px 16px; font-size: 13px; color: var(--t1);
+    cursor: pointer; transition: background 0.2s; font-family: inherit;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .context-menu-item:hover { background: var(--tg); }
+  .context-menu-item.danger { color: var(--red); }
+  .context-menu-item.danger:hover { background: #fef2f2; }
+</style>
+</head>
+<body>
+
+<div class="hd-nav">
+  <div class="logo" onclick="location.href='index.html'">ZrhAi<em>Prompts</em></div>
+  <div class="nav-area" id="commonNavArea" data-prefix="">
+        <!-- Common navigation will be injected here by nav-auth.js -->
+    </div>
+
+  <div style="font-size: 13px; color: var(--t2); font-weight: 600; margin-left: auto; position: absolute; left: 50%; transform: translateX(-50%);"> </div>
+</div>
+
+<div class="left-panel">
+  <div class="card" style="flex-shrink: 0; padding: 14px; margin-bottom: 0; display: none;">
+    <div class="card-t">连接配置</div>
+    <div class="key-row">
+      <div class="field"><label>API Key</label><input type="password" id="apiKey" placeholder="sk-..." /></div>
+      <button class="ibtn" id="toggleKey" title="显示/隐藏">👁</button>
+    </div>
+    <div class="field">
+      <label>API 地址 (跨域请用本地代理)</label>
+      <input type="text" id="baseUrl" value="http://localhost:9800" placeholder="http://localhost:9800" />
+    </div>
+  </div>
+
+  <div class="card" style="flex-shrink: 0; padding: 14px; margin-bottom: 0;">
+    <div class="card-t">生成设置</div>
+    <div class="field">
+      <label>模型选择</label>
+      <select id="model">
+        <!-- Models will be injected here dynamically -->
+      </select>
+    </div>
+    <div class="model-desc" id="modelDesc"></div>
+
+    <div class="field" style="margin-top: 8px;">
+      <label>生成数量</label>
+      <input type="number" id="numImagesInput" min="1" max="4" value="1" style="width: 100%;">
+    </div>
+
+    <div class="field" style="margin-top: 8px;">
+      <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; text-transform: none; font-weight: 500;">
+        <input type="checkbox" id="silentModeCheck" style="width: 16px; height: 16px; margin: 0;">
+        静默生成 (后台运行)
+      </label>
+    </div>
+  </div>
+
+  <div class="card" style="padding: 14px; margin-bottom: 0;">
+    <div class="field" style="margin-bottom: 16px;">
+      <label style="font-size: 14px;">提示词 Prompt</label>
+      <textarea id="prompt" placeholder="描述你想要生成的画面..." style="height: 120px; font-size: 15px;">一只穿着太空服的柴犬站在月球表面，背景是蓝色地球，超写实风格</textarea>
+    </div>
+    <div class="field" style="margin-bottom: 24px;">
+      <label style="font-size: 14px;">参考图 (可选)</label>
+      <div class="ref-area" id="refArea" style="min-height: 100px;">
+        <span class="ph" style="font-size: 14px;">📎 点击上传参考图</span>
+        <img id="refPreview" style="max-height: 160px;" /><button class="clear" id="refClear">✕</button>
+      </div>
+      <input type="file" id="refFile" accept="image/*" style="display:none" />
+    </div>
+
+    <div id="dynParams" style="margin-bottom: 24px; display: flex; flex-direction: column; gap: 16px;"></div>
+
+    <button class="btn" id="genBtn" style="padding: 16px; font-size: 16px;">⚡ 发送请求</button>
+  </div>
+</div>
+
+<div class="status" id="statusBar" style="position: absolute; top: 80px; right: 20px; z-index: 100; width: 300px; background: rgba(30, 41, 59, 0.9); backdrop-filter: blur(10px); box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
+  <div class="status-row"><span class="status-text" id="statusText">准备中...</span><span class="status-pct" id="statusPct">0%</span></div>
+  <div class="bar-t"><div class="bar-f" id="barFill"></div></div>
+</div>
+
+<div class="main-panel" style="padding: 0; overflow: hidden; background: var(--bg); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+  <div class="result" id="resultBox" style="background: transparent; border: none; overflow: visible; display: block; height: 100%; width: 100%;">
+    <!-- 3D & 2D views -->
+    <div class="view-switcher" style="position: absolute; top: 20px; right: 20px; display: flex; gap: 4px; background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); border-radius: 10px; padding: 4px; border: 1px solid var(--bd); z-index: 100;">
+      <button class="view-btn active" data-view="3d">3D 视图</button>
+      <button class="view-btn" data-view="2d">画廊列表</button>
+      <button class="view-btn" id="clearGalleryBtn" style="color: var(--red); border-color: rgba(239, 68, 68, 0.2);" title="清空所有历史记录">清空画廊</button>
+    </div>
+
+    <div id="view-3d" style="position: absolute; inset: 0; z-index: 1;">
+      <canvas id="three-canvas" style="width: 100%; height: 100%; cursor: grab; display: block;"></canvas>
+    </div>
+
+    <div id="view-2d" style="position: absolute; inset: 0; z-index: 2; display: none; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; overflow-y: auto; padding: 80px 40px 40px; background: var(--bg); align-content: start;"></div>
+  </div>
+
+  <div class="log" id="log" style="position: absolute; bottom: 20px; left: 20px; max-width: 400px; z-index: 100;"></div>
+</div>
+
+<!-- Modal for popup result viewing -->
+<div id="overlayContainer" style="position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 2000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+  <div id="resultPreview" style="background: var(--card); border-radius: 16px; padding: 16px; max-width: 90vw; max-height: 90vh; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);">
+    <img id="previewImg" style="max-width: 100%; max-height: calc(90vh - 80px); object-fit: contain; border-radius: 8px;" />
+    <div style="display: flex; gap: 12px; justify-content: flex-end;">
+      <a id="downloadLink" download="ai-image.png" style="padding: 10px 20px; border-radius: 8px; background: var(--or); color: #fff; text-decoration: none; font-weight: bold; cursor: pointer;">下载图片</a>
+      <button onclick="document.getElementById('overlayContainer').style.display='none'" style="padding: 10px 20px; border-radius: 8px; border: 1px solid var(--bd); background: var(--s2); color: var(--t1); cursor: pointer; font-weight: bold;">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Context Menu -->
+<div class="context-menu" id="contextMenu" style="position: fixed; background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); padding: 8px 0; min-width: 140px; z-index: 9999; display: none; border: 1px solid var(--bd);">
+  <div class="context-menu-item" id="cmPushHome" style="padding: 10px 16px; font-size: 13px; color: var(--or); cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: bold;">推到首页</div>
+  <div style="height: 1px; background: var(--bd); margin: 4px 0;"></div>
+  <div class="context-menu-item" id="cmDownload" style="padding: 10px 16px; font-size: 13px; color: #1D1D1F; cursor: pointer; display: flex; align-items: center; gap: 8px;">下载图片</div>
+  <div class="context-menu-item" id="cmCopy" style="padding: 10px 16px; font-size: 13px; color: #1D1D1F; cursor: pointer; display: flex; align-items: center; gap: 8px;">复制图片</div>
+  <div class="context-menu-item" id="cmCopyPrompt" style="padding: 10px 16px; font-size: 13px; color: #1D1D1F; cursor: pointer; display: flex; align-items: center; gap: 8px;">复制提示词</div>
+  <div style="height: 1px; background: var(--bd); margin: 4px 0;"></div>
+  <div class="context-menu-item danger" id="cmDelete" style="padding: 10px 16px; font-size: 13px; color: #ef4444; cursor: pointer; display: flex; align-items: center; gap: 8px;">删除记录</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="assets/js/model-adapters.js"></script>
+<script>
+const STORAGE_KEY = 'zrh_ai_drawings_v2';
+let drawings = [];
+let currentTargetIndex = -1;
+
+// 3D Engine Setup
+let scene, camera, renderer, controls;
+let cardObjects = [];
+let raycaster = new THREE.Raycaster();
+let mouse = new THREE.Vector2();
+let hoveredMesh = null;
+
+function init3D() {
+  const container = document.getElementById('view-3d');
+  scene = new THREE.Scene();
+  
+  camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+  camera.position.set(0, 0, 8);
+
+  renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('three-canvas'), antialias: true, alpha: true });
+  renderer.setSize(container.clientWidth, container.clientHeight);
+
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  
+  scene.add(new THREE.AmbientLight(0xffffff, 1));
+
+  window.addEventListener('resize', () => {
+    if (container.clientWidth === 0) return;
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+  
+  const threeCanvas = document.getElementById('three-canvas');
+  threeCanvas.addEventListener('mousemove', (event) => {
+    if (document.getElementById('view-3d').style.display === 'none') return;
+    
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(mouse, camera);
+    const intersects = raycaster.intersectObjects(cardObjects);
+
+    if (intersects.length > 0) {
+      const object = intersects[0].object;
+      if (hoveredMesh !== object) {
+          hoveredMesh = object;
+          threeCanvas.style.cursor = 'pointer';
+      }
+    } else {
+      if (hoveredMesh) {
+        hoveredMesh = null;
+        threeCanvas.style.cursor = 'grab';
+      }
+    }
+  });
+
+  threeCanvas.addEventListener('contextmenu', (event) => {
+    if (document.getElementById('view-3d').style.display === 'none') return;
+    event.preventDefault();
+    
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(mouse, camera);
+    const intersects = raycaster.intersectObjects(cardObjects);
+
+    if (intersects.length > 0) {
+      showContextMenu(event, intersects[0].object.userData.index);
+    }
+  });
+}
+
+function update3D() {
+  cardObjects.forEach(obj => {
+    scene.remove(obj);
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) {
+      if (obj.material.map) obj.material.map.dispose();
+      obj.material.dispose();
+    }
+  });
+  cardObjects = [];
+  const token = localStorage.getItem('auth_token') || '';
+  const loader = new THREE.TextureLoader();
+  loader.setCrossOrigin('anonymous');
+  
+  const validDrawings = drawings;
+  
+  validDrawings.slice(0, 10).forEach((d, i) => {
+    const originalIndex = drawings.indexOf(d);
+    const urlWithToken = d.url.startsWith('http') ? d.url : `${d.url}${d.url.includes('?') ? '&' : '?'}token=${token}`;
+    
+    // Encode URI components for filenames with spaces/chinese.
+    let encodedUrl = urlWithToken;
+    try {
+        const urlObj = new URL(urlWithToken, window.location.origin);
+        const parts = urlObj.pathname.split('/');
+        const encodedParts = parts.map(p => encodeURIComponent(p));
+        urlObj.pathname = encodedParts.join('/');
+        encodedUrl = urlObj.toString();
+    } catch(e) {}
+
+    loader.load(encodedUrl, (texture) => {
+      const aspect = texture.image ? (texture.image.width / texture.image.height) : 1;
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(2 * aspect, 2),
+        new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide })
+      );
+      const angle = (i / Math.min(validDrawings.length, 10)) * Math.PI * 2;
+      mesh.position.set(Math.cos(angle) * 4, 0, Math.sin(angle) * 4);
+      mesh.lookAt(0, 0, 0);
+      mesh.userData = { index: originalIndex, prompt: d.prompt, url: d.url };
+      scene.add(mesh);
+      cardObjects.push(mesh);
+    }, undefined, (err) => {
+      console.error('Error loading texture for 3D view:', err, urlWithToken);
+    });
+  });
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+// Gallery 2D Render
+function renderGallery() {
+  const grid = document.getElementById('view-2d');
+  const token = localStorage.getItem('auth_token') || '';
+  const validDrawings = drawings;
+  
+  grid.innerHTML = validDrawings.map((d, i) => {
+    const originalIndex = drawings.indexOf(d);
+    const safePrompt = (d.prompt || '').replace(/'/g, "\\'").replace(/"/g, "&quot;").replace(/\n/g, " ");
+    const urlWithToken = d.url.startsWith('http') ? d.url : `${d.url}${d.url.includes('?') ? '&' : '?'}token=${token}`;
+    return `
+    <div class="result-card" data-index="${originalIndex}">
+      <div style="position: relative; overflow: hidden;">
+        <img src="${urlWithToken}" class="result-img" onclick="showResult(['${urlWithToken}'])" oncontextmenu="showContextMenu(event, ${originalIndex})">
+        <div class="card-hover-overlay">${d.prompt}</div>
+      </div>
+      <div class="result-info">
+        <div class="result-prompt">${d.prompt}</div>
+        <div class="result-time">${new Date(d.time).toLocaleString()}</div>
+      </div>
+    </div>
+  `}).join('');
+}
+
+function showContextMenu(e, index) {
+  e.preventDefault();
+  e.stopPropagation();
+  currentTargetIndex = index;
+  const menu = document.getElementById('contextMenu');
+  menu.style.display = 'block';
+  
+  let x = e.clientX;
+  let y = e.clientY;
+  
+  if (x + menu.offsetWidth > window.innerWidth) x = window.innerWidth - menu.offsetWidth - 10;
+  if (y + menu.offsetHeight > window.innerHeight) y = window.innerHeight - menu.offsetHeight - 10;
+  
+  menu.style.left = x + 'px';
+  menu.style.top = y + 'px';
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.context-menu')) {
+    document.getElementById('contextMenu').style.display = 'none';
+  }
+});
+
+document.getElementById('cmPushHome').addEventListener('click', () => {
+  if (currentTargetIndex === -1) return;
+  const item = drawings[currentTargetIndex];
+  
+  const imgUrl = item.url;
+  const prompt = item.prompt;
+  
+  const targetUrl = `../index.html?action=new_card&img=${encodeURIComponent(imgUrl)}&prompt=${encodeURIComponent(prompt)}`;
+  window.open(targetUrl, '_blank');
+  
+  document.getElementById('contextMenu').style.display = 'none';
+});
+
+document.getElementById('cmDownload').addEventListener('click', async () => {
+  if (currentTargetIndex === -1) return;
+  const url = drawings[currentTargetIndex].url;
+  try {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    const blobUrl = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = blobUrl;
+    a.download = `ai_drawing_${Date.now()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(blobUrl);
+  } catch(e) { console.error('下载失败', e); }
+  document.getElementById('contextMenu').style.display = 'none';
+});
+
+document.getElementById('cmCopy').addEventListener('click', async () => {
+  if (currentTargetIndex === -1) return;
+  try {
+    const url = drawings[currentTargetIndex].url;
+    const response = await fetch(url);
+    const blob = await response.blob();
+    await navigator.clipboard.write([new ClipboardItem({[blob.type]: blob})]);
+  } catch (err) { console.error('复制失败', err); }
+  document.getElementById('contextMenu').style.display = 'none';
+});
+
+document.getElementById('cmCopyPrompt').addEventListener('click', async () => {
+  if (currentTargetIndex === -1) return;
+  try {
+    const prompt = drawings[currentTargetIndex].prompt;
+    await navigator.clipboard.writeText(prompt);
+  } catch (err) {}
+  document.getElementById('contextMenu').style.display = 'none';
+});
+
+document.getElementById('cmDelete').addEventListener('click', () => {
+  if (currentTargetIndex === -1) return;
+  document.getElementById('contextMenu').style.display = 'none';
+  showConfirm('删除图片', '确定要删除这张图片吗？', async () => {
+    const item = drawings[currentTargetIndex];
+    const token = localStorage.getItem('auth_token') || '';
+    
+    try {
+      if (item.id) {
+        await fetch(`/api/ai-drawings/${item.id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+      }
+      
+      await fetch('/api/delete-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ url: item.url })
+      });
+    } catch(e) { console.error(e); }
+
+    drawings.splice(currentTargetIndex, 1);
+    renderGallery();
+    update3D();
+  });
+});
+
+document.getElementById('clearGalleryBtn').addEventListener('click', () => {
+  showConfirm('清空画廊', '确定要清空画廊的所有记录吗？建议逐个删除。', () => {
+    drawings = [];
+    renderGallery();
+    update3D();
+  });
+});
+
+// View Switcher
+document.querySelectorAll('.view-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (btn.id === 'clearGalleryBtn') return;
+    
+    // Remove active class from all view-btns
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    
+    // Add active class to clicked button
+    btn.classList.add('active');
+
+    const view = btn.dataset.view;
+    if (view === '3d') {
+      document.getElementById('view-3d').style.display = 'block';
+      document.getElementById('view-2d').style.display = 'none';
+      if(camera && renderer) {
+        const container = document.getElementById('view-3d');
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      }
+    } else {
+      document.getElementById('view-3d').style.display = 'none';
+      document.getElementById('view-2d').style.display = 'grid';
+      renderGallery();
+    }
+  });
+});
+
+async function loadImagesFromServer() {
+  try {
+    const token = localStorage.getItem('auth_token') || '';
+    if (!token) return;
+    const res = await fetch('/api/ai-drawings?type=AiDrawing', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      drawings = data.items || [];
+      renderGallery();
+      update3D();
+    }
+  } catch (e) {
+    console.error("Failed to load images from server", e);
+  }
+}
+
+// 获取全局配置
+async function loadGlobalConfig() {
+  try {
+    init3D();
+    await loadImagesFromServer();
+    renderGallery();
+    animate();
+    
+    let aiConfig = null;
+    try {
+        const token = localStorage.getItem('auth_token') || '';
+        const res = await fetch('/api/settings/ai_config', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+            let data = await res.json();
+            if (data) {
+                if (data.value && typeof data.value === 'string') {
+                    try { aiConfig = JSON.parse(data.value); } catch(e) {}
+                } else {
+                    aiConfig = data;
+                }
+            }
+        }
+    } catch(e) {
+        console.warn('Failed to load from new settings API', e);
+    }
+    
+    if (aiConfig) {
+        let key = '';
+        let url = '';
+        
+        // Try nested structure first (admin.html style)
+        if (aiConfig.gpt2) {
+            key = aiConfig.gpt2.key || '';
+            url = aiConfig.gpt2.url || '';
+        }
+        if (aiConfig.aiDrawing && !key) {
+            key = aiConfig.aiDrawing.key || '';
+            url = aiConfig.aiDrawing.url || '';
+        }
+        
+        // Read from users.html structure (flat) if available
+        if (!key) key = aiConfig.ai6800Key || aiConfig.deepseekKey;
+        if (!url) url = aiConfig.ai6800BaseUrl;
+        
+        if (key) document.getElementById('apiKey').value = key;
+        if (url) document.getElementById('baseUrl').value = url;
+    }
+    
+  } catch(e) {
+    console.error('Failed to load global config', e);
+  }
+}
+window.addEventListener('DOMContentLoaded', async () => {
+    await loadGlobalModels();
+    await loadGlobalConfig();
+});
+
+const getBase = () => $('baseUrl').value.trim().replace(/\/+$/, '') || 'http://localhost:9800';
+const $ = id => document.getElementById(id);
+let refBase64 = null;
+
+// ══════════════════════════════════════════
+//  MODEL REGISTRY (Loaded from DB)
+// ══════════════════════════════════════════
+let MODELS = {};
+
+const FALLBACK_IMAGE_MODELS = [
+    { id: 'gpt-image-2', name: 'GPT Image 2', provider: 'gpt2', type: 'image', params: [{ id:'size', label:'尺寸', options: [{v:'auto',t:'auto (推荐)'},{v:'1024x1024',t:'1024×1024'},{v:'1024x1536',t:'1024×1536 竖版'},{v:'1536x1024',t:'1536×1024 横版'}], default:'1024x1536' },{ id:'quality', label:'质量', options: [{v:'auto',t:'auto'},{v:'high',t:'high'}], default:'high' }] },
+    { id: 'mj_imagine', name: 'Midjourney', provider: 'gpt2', type: 'image', params: [{ id:'botType', label:'模式', options: [{v:'MID_JOURNEY',t:'Midjourney'},{v:'NIJI_JOURNEY',t:'Niji'}], default:'MID_JOURNEY' },{ id:'aspectRatio', label:'比例', options: [{v:'1:1',t:'1:1'},{v:'16:9',t:'16:9'},{v:'9:16',t:'9:16'}], default:'16:9' }] },
+    { id: 'kling-v3-omni', name: '可灵 V3-Omni', provider: 'aiDrawing', type: 'image', params: [{ id:'aspect_ratio', label:'比例', options: [{v:'1:1',t:'1:1'},{v:'16:9',t:'16:9'},{v:'9:16',t:'9:16'}], default:'3:4' },{ id:'resolution', label:'分辨率', options: [{v:'1k',t:'1K'},{v:'2k',t:'2K'}], default:'2k' }] },
+    { id: 'gemini-3-pro-image-preview', name: 'Nano Banana Pro', provider: 'gpt2', type: 'image', params: [{ id:'aspectRatio', label:'比例', options: [{v:'1:1',t:'1:1'},{v:'16:9',t:'16:9'},{v:'9:16',t:'9:16'}], default:'16:9' },{ id:'imageSize', label:'分辨率', options: [{v:'1K',t:'1K'},{v:'2K',t:'2K'}], default:'2K' }] }
+];
+
+async function loadGlobalModels() {
+    try {
+        const token = localStorage.getItem('auth_token') || '';
+        const resImage = await fetch('/api/settings/global_image_models', { headers: { 'Authorization': `Bearer ${token}` } });
+        const imgData = await resImage.json();
+        
+        if (imgData && Array.isArray(imgData) && imgData.length > 0) {
+            // Convert array format to the MODELS object format expected by Aiimg.html
+            MODELS = {};
+            imgData.forEach(m => {
+                MODELS[m.id] = {
+                    name: m.name,
+                    desc: m.provider + ' 提供',
+                    params: (m.params || []).map(p => ({
+                        id: p.id,
+                        label: p.label,
+                        type: 'select',
+                        options: p.options || [],
+                        default: p.default || (p.options && p.options[0] ? p.options[0].v : '')
+                    })),
+                    buildBody: function(prompt, params, refB64) {
+                        if (typeof ModelAdapter !== 'undefined') {
+                            return ModelAdapter.buildImageRequest(this.id, prompt, params, refB64);
+                        }
+                        return { model: this.id, prompt, params };
+                    }.bind(m),
+                    parseCreate: function(data) {
+                        if (typeof ModelAdapter !== 'undefined') {
+                            return ModelAdapter.parseImageResponse(data);
+                        }
+                        return {};
+                    }
+                };
+            });
+            initModelSelect();
+            return;
+        }
+    } catch(e) {
+        console.error('Failed to load global image models', e);
+    }
+
+    // Fallback
+    MODELS = {};
+    FALLBACK_IMAGE_MODELS.forEach(m => {
+        MODELS[m.id] = {
+            name: m.name,
+            desc: m.provider + ' 提供',
+            params: (m.params || []).map(p => ({
+                id: p.id,
+                label: p.label,
+                type: 'select',
+                options: p.options || [],
+                default: p.default || (p.options && p.options[0] ? p.options[0].v : '')
+            })),
+            buildBody: function(prompt, params, refB64) {
+                if (typeof ModelAdapter !== 'undefined') {
+                    return ModelAdapter.buildImageRequest(this.id, prompt, params, refB64);
+                }
+                return { model: this.id, prompt, params };
+            }.bind(m),
+            parseCreate: function(data) {
+                if (typeof ModelAdapter !== 'undefined') {
+                    return ModelAdapter.parseImageResponse(data);
+                }
+                return {};
+            }
+        };
+    });
+    initModelSelect();
+}
+
+function initModelSelect() {
+    const select = document.getElementById('model');
+    if (!select) return;
+    
+    // Group models by provider
+    const groups = {};
+    Object.keys(MODELS).forEach(id => {
+        const m = MODELS[id];
+        const providerName = m.desc.replace(' 提供', '');
+        if (!groups[providerName]) groups[providerName] = [];
+        groups[providerName].push({ id, name: m.name });
+    });
+    
+    select.innerHTML = '';
+    Object.keys(groups).forEach(provider => {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = `── ${provider} ──`;
+        groups[provider].forEach(m => {
+            const option = document.createElement('option');
+            option.value = m.id;
+            option.textContent = `${m.name}`;
+            optgroup.appendChild(option);
+        });
+        select.appendChild(optgroup);
+    });
+    
+    renderParams();
+}
+
+// ══════════════════════════════════════════
+//  UI
+// ══════════════════════════════════════════
+function log(msg, cls='') {
+  const el = $('log'); el.classList.add('active');
+  el.innerHTML += `<div${cls?` class="${cls}"`:``}>[${new Date().toLocaleTimeString()}] ${msg}</div>`;
+  el.scrollTop = el.scrollHeight;
+}
+function setStatus(text, pct) {
+  $('statusBar').classList.add('active');
+  $('statusText').textContent = text;
+  $('statusPct').textContent = pct+'%';
+  $('barFill').style.width = pct+'%';
+}
+function hideStatus() { $('statusBar').classList.remove('active'); }
+
+// Key toggle
+$('toggleKey').addEventListener('click', () => { const i=$('apiKey'); i.type = i.type==='password'?'text':'password'; });
+
+// Ref image
+$('refArea').addEventListener('click', () => $('refFile').click());
+$('refFile').addEventListener('change', () => {
+  const f=$('refFile').files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{refBase64=e.target.result;$('refPreview').src=refBase64;$('refArea').classList.add('has-img');};
+  r.readAsDataURL(f);
+});
+$('refClear').addEventListener('click', e=>{e.stopPropagation();refBase64=null;$('refArea').classList.remove('has-img');$('refFile').value='';});
+
+// Dynamic params per model
+function renderParams() {
+  const m = MODELS[$('model').value];
+  if (!m) return;
+  $('modelDesc').textContent = m.desc;
+  const c = $('dynParams');
+  c.innerHTML = '';
+  if (!m.params || !m.params.length) return;
+
+  // Arrange in rows of 2
+  for (let i=0; i<m.params.length; i+=2) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    for (let j=i; j<Math.min(i+2,m.params.length); j++) {
+      const p = m.params[j];
+      const d = document.createElement('div');
+      d.className = 'field';
+      d.innerHTML = `<label>${p.label}</label><select id="p_${p.id}">${p.options.map(o=>`<option value="${o.v}"${o.v===p.default?' selected':''}>${o.t}</option>`).join('')}</select>`;
+      row.appendChild(d);
+    }
+    c.appendChild(row);
+  }
+}
+$('model').addEventListener('change', renderParams);
+
+// Collect params
+function getParams() {
+  const m = MODELS[$('model').value];
+  const out = {};
+  if (m.params) m.params.forEach(p => { const el = $('p_'+p.id); if (el) out[p.id] = el.value; });
+  return out;
+}
+
+// 保存图片到本地的逻辑
+async function saveImageToServer(imageUrl, prompt, index = 0) {
+  try {
+    const modelName = $('model').value.replace(/[^a-zA-Z0-9]/g, '');
+    let safePrompt = (prompt || '').replace(/[\/\\:*?"<>|\n\r\s]/g, '').trim().substring(0, 10);
+    if (!safePrompt) safePrompt = 'drawing';
+    
+    const timeStr = Date.now();
+    const filename = `${modelName}+${safePrompt}+${timeStr}${index > 0 ? '_' + index : ''}.png`;
+
+    try {
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+      
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          try {
+            const token = localStorage.getItem('auth_token') || '';
+            const res = await fetch('/api/save-ai-image', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+              body: JSON.stringify({ base64: reader.result, filename, folder: 'AiIMG' })
+            });
+            const data = await res.json();
+            resolve(data.success ? data.path : imageUrl);
+          } catch (e) {
+            resolve(imageUrl); // fallback
+          }
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    } catch (fetchErr) {
+      // CORS or fetch error, let backend download it directly
+      const token = localStorage.getItem('auth_token') || '';
+      const res = await fetch('/api/save-ai-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ imageUrl: imageUrl, filename, folder: 'AiIMG' })
+      });
+      const data = await res.json();
+      return data.success ? data.path : imageUrl;
+    }
+  } catch (e) {
+    console.error('Failed to save image to server', e);
+    return imageUrl;
+  }
+}
+
+// 显示多张结果
+// Save to server
+async function saveImageToServer(imageUrl, prompt, index = 0) {
+  try {
+    const token = localStorage.getItem('auth_token') || '';
+    const res = await fetch('/api/save-ai-image', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ imageUrl: imageUrl, prompt: prompt })
+    });
+    const data = await res.json();
+    return data.success ? data.path : imageUrl;
+  } catch (e) {
+    console.error('Failed to save image', e);
+    return imageUrl;
+  }
+}
+
+function showResult(urls) {
+  const overlay = $('overlayContainer');
+  overlay.style.display = 'flex';
+  
+  // Just show the first one in the popup for simplicity, or we could handle multiple
+  const url = urls[0] || urls;
+  $('previewImg').src = url;
+  
+  const dl = $('downloadLink');
+  dl.href = 'javascript:void(0)';
+  dl.onclick = async () => {
+    try {
+      const r = await fetch(url);
+      const b = await r.blob();
+      const u = URL.createObjectURL(b);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = u;
+      a.download = `ai_${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(u);
+    } catch(e) { log('下载失败: '+e.message,'err'); }
+  };
+}
+
+// ══════════════════════════════════════════
+//  GENERATE
+// ══════════════════════════════════════════
+$('genBtn').addEventListener('click', async () => {
+  const key = $('apiKey').value.trim();
+  const prompt = $('prompt').value.trim();
+  const modelId = $('model').value;
+  const m = MODELS[modelId];
+  const numImages = parseInt($('numImagesInput').value, 10) || 1;
+  const isSilent = $('silentModeCheck').checked;
+  
+  if (!key) return log('请输入 API Key','err');
+  if (!prompt) return log('请输入提示词','err');
+
+  const btn = $('genBtn');
+  btn.disabled = true; btn.textContent = '请求中...';
+  if (!isSilent) {
+    $('log').innerHTML = ''; $('log').classList.add('active');
+    $('resultBox').classList.remove('active');
+  }
+
+  const params = getParams();
+  const body = m.buildBody(prompt, params, refBase64);
+  // Inject n dynamically if not already injected
+  if (body.n !== undefined) body.n = numImages;
+  else if (body.parameters && body.parameters.n !== undefined) body.parameters.n = numImages;
+
+  const endpoint = `${getBase()}/v1/media/generate`;
+  if (!isSilent) {
+    log(`POST ${endpoint}`);
+    log(`model=${modelId}, params=${JSON.stringify(params)}`);
+    setStatus('正在提交任务...', 5);
+  }
+
+  try {
+    const res = await fetch(endpoint, {
+      method:'POST',
+      headers:{ 'Authorization':`Bearer ${key}`, 'Content-Type':'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!isSilent) {
+      log(`HTTP ${res.status}`, res.ok?'ok':'err');
+      log(`响应: ${JSON.stringify(data).substring(0,400)}`);
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${JSON.stringify(data)}`);
+
+    const parsed = m.parseCreate(data);
+
+    // 通用兜底: 从各种可能的嵌套位置提取 task_id
+    if (!parsed.url && !parsed.base64 && !parsed.taskId) {
+      const tid = data.task_id || data.data?.task_id || data.result || data.output?.task_id;
+      if (tid) parsed.taskId = tid;
+    }
+
+    let finalUrls = [];
+
+    // Case A: Direct URL
+    if (parsed.url) {
+      if (!isSilent) {
+        log('✅ 同步返回图片 URL','ok');
+        setStatus('生成完成！正在保存...', 90);
+      }
+      finalUrls = [parsed.url];
+    }
+    // Case B: Direct Base64
+    else if (parsed.base64) {
+      if (!isSilent) {
+        log('✅ 同步返回 Base64 数据','ok');
+        setStatus('生成完成！正在保存...', 90);
+      }
+      finalUrls = [`data:${parsed.mime};base64,${parsed.base64}`];
+    }
+    // Case C: Polling Task ID
+    else if (parsed.taskId) {
+      if (!isSilent) {
+        log(`⏳ 进入轮询模式, TaskID: ${parsed.taskId}`,'warn');
+        setStatus('任务排队中...', 15);
+      }
+      const urls = await pollTask(parsed.taskId, key, isSilent);
+      finalUrls = urls;
+    }
+    else {
+      throw new Error('未返回图片结果或任务 ID');
+    }
+    
+    if (finalUrls && finalUrls.length > 0) {
+      if (!isSilent) setStatus('正在保存至本地服务器...', 95);
+      
+      let savedUrls = [];
+      for (let j = 0; j < finalUrls.length; j++) {
+        const savedUrl = await saveImageToServer(finalUrls[j], prompt, j);
+        savedUrls.push(savedUrl);
+      }
+      
+      // Update AiDrawing gallery if needed
+      try {
+        const token = localStorage.getItem('auth_token') || '';
+        const newItems = savedUrls.map(url => ({ url, prompt: prompt, time: Date.now() }));
+        
+        const saveRes = await fetch('/api/ai-drawings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ type: 'AiDrawing', items: newItems })
+        });
+        
+        if (saveRes.ok) {
+          const saveData = await saveRes.json();
+          // 更新当前页面的 drawings (因为 Aiimg 和 AiDrawing 共享同一个画廊数据)
+          drawings = [...saveData.items, ...drawings];
+          renderGallery();
+          update3D();
+        }
+      } catch (e) { console.error('Failed to sync to AiDrawing gallery', e); }
+
+      if (!isSilent) {
+        log('✅ 任务处理完毕，已保存至服务器','ok');
+        setStatus('全部完成！', 100);
+        showResult(savedUrls);
+        setTimeout(hideStatus, 3000);
+      }
+    }
+
+  } catch(e) {
+    if (!isSilent) {
+      log(`❌ 错误: ${e.message}`,'err');
+      setStatus('发生错误', 0);
+    }
+    console.error(e);
+  } finally {
+    btn.disabled = false; btn.textContent = '⚡ 发送请求';
+  }
+});
+
+// Polling loop
+function pollTask(taskId, key, isSilent) {
+  return new Promise((resolve, reject) => {
+    let attempts = 0;
+    const t = setInterval(async () => {
+      attempts++;
+      if (attempts > 120) { clearInterval(t); return reject(new Error('轮询超时 (120次)')); }
+      try {
+        const res = await fetch(`${getBase()}/v1/media/status?task_id=${taskId}`, {
+          headers: { 'Authorization': `Bearer ${key}` }
+        });
+        const data = await res.json();
+        
+        if (!isSilent) {
+          if (data.progress) setStatus(data.status || '处理中...', parseInt(data.progress.replace('%',''))||0);
+          log(`[${attempts}] 轮询: ${data.state || data.status || 'unknown'}`);
+        }
+
+        if (data.is_final === true || data.status === 'success' || data.status === 'succeeded' || data.state === 'success' || data.state === 'succeeded') {
+          clearInterval(t);
+          let urls = [];
+          if (data.result_url) urls = [data.result_url];
+          else if (data.data && data.data[0] && data.data[0].url) urls = data.data.map(i => i.url);
+          else if (data.url) urls = [data.url];
+          else if (data.images && data.images[0] && data.images[0].url) urls = data.images.map(img => img.url);
+          
+          if (urls.length > 0) resolve(urls);
+          else reject(new Error(data.error || data.status || '生成失败'));
+        } else if (data.state === 'failed' || data.status === 'failed') {
+          clearInterval(t);
+          reject(new Error(data.error || '任务失败'));
+        }
+      } catch(e) {
+        if (!isSilent) log(`轮询异常: ${e.message}`,'warn');
+      }
+    }, 3000);
+  });
+}
+</script>
+<script src="utils.js"></script>
+<script src="/nav-auth.js?v=1781600000000"></script>
+</body>
+</html>

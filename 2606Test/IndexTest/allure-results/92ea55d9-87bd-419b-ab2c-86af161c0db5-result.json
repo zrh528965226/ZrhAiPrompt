@@ -1,0 +1,70 @@
+{
+  "uuid": "92ea55d9-87bd-419b-ab2c-86af161c0db5",
+  "historyId": "ab6b57765e08441e164690ce21083d31",
+  "testCaseId": "f96cf6a75563c69d61f362606713fe84",
+  "name": "回收站卡片可恢复",
+  "fullName": "Index.API-Recycle.admin.回收站卡片可恢复",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "restore=200; detail=200",
+    "trace": "Target: POST /api/recycle-bin/prompts/900539746/restore\nExpected: 200 and detail readable\nActual: restore=200; detail=200"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Recycle"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/recycle-bin/prompts/900539746/restore"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "92ea55d9-87bd-419b-ab2c-86af161c0db5-details",
+      "source": "92ea55d9-87bd-419b-ab2c-86af161c0db5-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276508465,
+  "stop": 1781276508465
+}

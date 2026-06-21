@@ -1,0 +1,10 @@
+{
+  "suite": "API-Write",
+  "account": "管理员",
+  "role": "admin",
+  "target": "GET /api/prompt/900539746",
+  "expected": "200 + created title",
+  "actual": "200; title=__index_api_test_1781276487459_title_900539746",
+  "message": "",
+  "data": null
+}

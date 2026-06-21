@@ -1,0 +1,19 @@
+{
+  "suite": "UI",
+  "account": "普通用户",
+  "role": "user",
+  "target": "console",
+  "expected": "0 console errors",
+  "actual": "1 errors; 2 warnings/errors",
+  "message": "",
+  "data": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "type": "warning",
+      "text": "加载全局页面入口配置失败，已使用本地缓存继续渲染导航 Error: HTTP 401\n    at fetchGlobalVisiblePages (http://127.0.0.1:3000/nav-auth.js?v=1778754931804:181:15)"
+    }
+  ]
+}

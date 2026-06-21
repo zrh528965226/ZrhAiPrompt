@@ -1,0 +1,448 @@
+{
+  "summary": {
+    "runAt": "2026-06-12T11:48:28.000Z",
+    "baseUrl": "http://127.0.0.1:3000",
+    "pagePath": "/IndexView.html",
+    "accounts": [
+      {
+        "label": "普通账号",
+        "username": "zrh006"
+      },
+      {
+        "label": "管理员账号",
+        "username": "zrh"
+      }
+    ],
+    "total": 26,
+    "pass": 23,
+    "fail": 0,
+    "skip": 3
+  },
+  "results": [
+    {
+      "suite": "Static",
+      "account": "",
+      "name": "IndexView.html inline scripts compile",
+      "passed": true,
+      "status": "PASS",
+      "target": "frontend/IndexView.html",
+      "expected": "All inline scripts compile",
+      "actual": "3 scripts OK",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Static",
+      "account": "",
+      "name": "node --check frontend/content-page-services.js",
+      "passed": true,
+      "status": "PASS",
+      "target": "frontend/content-page-services.js",
+      "expected": "Syntax OK",
+      "actual": "Syntax OK",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Static",
+      "account": "",
+      "name": "node --check frontend/content-recycle-modal-shared.js",
+      "passed": true,
+      "status": "PASS",
+      "target": "frontend/content-recycle-modal-shared.js",
+      "expected": "Syntax OK",
+      "actual": "Syntax OK",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Static",
+      "account": "",
+      "name": "node --check frontend/nav-auth.js",
+      "passed": true,
+      "status": "PASS",
+      "target": "frontend/nav-auth.js",
+      "expected": "Syntax OK",
+      "actual": "Syntax OK",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Static",
+      "account": "",
+      "name": "node --check frontend/utils.js",
+      "passed": true,
+      "status": "PASS",
+      "target": "frontend/utils.js",
+      "expected": "Syntax OK",
+      "actual": "Syntax OK",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "Static",
+      "account": "",
+      "name": "UTF-8 UI text check",
+      "passed": null,
+      "status": "SKIP",
+      "target": "npm.cmd run check:encoding",
+      "expected": "Passed",
+      "actual": "spawnSync npm.cmd EINVAL",
+      "message": "Current shell blocked child-process execution. Run npm.cmd run check:encoding manually if needed.",
+      "data": null
+    },
+    {
+      "suite": "API",
+      "account": "普通账号",
+      "name": "POST /api/login",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/login",
+      "expected": "200 with token/user",
+      "actual": "200; keys=success,message,token,user",
+      "message": "",
+      "data": {
+        "user": {
+          "id": "17795859945790.5921934210406514",
+          "username": "zrh006",
+          "role": "user",
+          "permissions": [
+            "nav_home",
+            "index.html",
+            "nav_view",
+            "IndexView.html",
+            "nav_media",
+            "ZmtView.html",
+            "nav_content",
+            "blog.html",
+            "News.html",
+            "content_edit_mode",
+            "edit_card",
+            "edit_index"
+          ]
+        },
+        "account": "普通账号"
+      }
+    },
+    {
+      "suite": "API",
+      "account": "普通账号",
+      "name": "GET /api/prompts list page",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?page=1&limit=5&tag=30日更新&search=&sort=index_desc",
+      "expected": "200 with data array and total",
+      "actual": "200; count=5; total=103",
+      "message": "",
+      "data": {
+        "total": 103,
+        "page": 1,
+        "totalPages": 21
+      }
+    },
+    {
+      "suite": "API",
+      "account": "普通账号",
+      "name": "GET /api/prompt/:index detail",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompt/1292",
+      "expected": "200 with card detail fields",
+      "actual": "200; index=1292; title=海报牛肉串",
+      "message": "",
+      "data": {
+        "index": 1292,
+        "title": "海报牛肉串",
+        "tags": []
+      }
+    },
+    {
+      "suite": "API",
+      "account": "普通账号",
+      "name": "GET /api/settings/global_tag_overlay",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/global_tag_overlay",
+      "expected": "200 JSON response",
+      "actual": "200; keys=bgColor,bgOpacity,bgImage,fontColor,fontOpacity,fontSize,letterSpacing,showText",
+      "message": "",
+      "data": {
+        "label": "global tag overlay"
+      }
+    },
+    {
+      "suite": "API",
+      "account": "普通账号",
+      "name": "GET /api/settings/zrh_custom_tags",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/zrh_custom_tags",
+      "expected": "200 JSON response",
+      "actual": "200; keys=value",
+      "message": "",
+      "data": {
+        "label": "custom tags"
+      }
+    },
+    {
+      "suite": "API",
+      "account": "普通账号",
+      "name": "GET /api/settings/zrh_fav_tags",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/zrh_fav_tags",
+      "expected": "200 JSON response",
+      "actual": "200; keys=value",
+      "message": "",
+      "data": {
+        "label": "favorite tags"
+      }
+    },
+    {
+      "suite": "API",
+      "account": "普通账号",
+      "name": "GET /api/settings/zrh_footer_config",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/zrh_footer_config",
+      "expected": "200 JSON response",
+      "actual": "200; keys=brand,columns",
+      "message": "",
+      "data": {
+        "label": "footer config"
+      }
+    },
+    {
+      "suite": "API",
+      "account": "普通账号",
+      "name": "GET /api/recycle-bin/prompts",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/recycle-bin/prompts",
+      "expected": "200 with array",
+      "actual": "200; count=269",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API",
+      "account": "普通账号",
+      "name": "GET /api/prompts without token",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?page=1&limit=1",
+      "expected": "401 unauthorized",
+      "actual": "401; {\"success\":false,\"message\":\"未授权访问: 缺少 Token\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "UI",
+      "account": "普通账号",
+      "name": "Browser UI tests",
+      "passed": null,
+      "status": "SKIP",
+      "target": "",
+      "expected": "Playwright browser is installed",
+      "actual": "browserType.launch: Executable doesn't exist at C:\\Users\\rihang\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1223\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝",
+      "message": "Install once with: npx playwright install chromium",
+      "data": null
+    },
+    {
+      "suite": "API",
+      "account": "管理员账号",
+      "name": "POST /api/login",
+      "passed": true,
+      "status": "PASS",
+      "target": "POST /api/login",
+      "expected": "200 with token/user",
+      "actual": "200; keys=success,message,token,user",
+      "message": "",
+      "data": {
+        "user": {
+          "id": "17769066416370.3222374753946976",
+          "username": "zrh",
+          "role": "admin",
+          "permissions": [
+            "nav_home",
+            "nav_view",
+            "nav_media",
+            "nav_manage",
+            "nav_aiapi",
+            "nav_tools",
+            "nav_content",
+            "nav_schedule",
+            "index.html",
+            "dashboard.html",
+            "account.html",
+            "publish.html",
+            "logs.html",
+            "users.html",
+            "config_ai",
+            "config_models",
+            "config_global",
+            "IndexView.html",
+            "ZmtView.html",
+            "ViewMD.html",
+            "blog.html",
+            "News.html",
+            "content_edit_mode",
+            "Ai.html",
+            "AiDrawing.html",
+            "AiTest.html",
+            "Aiimg.html",
+            "ImgAll.html",
+            "ImgCopy.html",
+            "AllApi.html",
+            "260508BaiBan/index.html",
+            "260508BaiBan/storage.html",
+            "richen/schedule.html",
+            "richen/index.html",
+            "richen/year.html",
+            "richen/year_stats.html",
+            "richen/year_fields.html",
+            "whiteboard.html",
+            "view_prompt",
+            "view_details",
+            "show_orig",
+            "show_original",
+            "edit_index",
+            "edit_card",
+            "add_card",
+            "delete_card",
+            "create_tag",
+            "config_overlay",
+            "view_overlay",
+            "view_recycle",
+            "view_filter"
+          ]
+        },
+        "account": "管理员账号"
+      }
+    },
+    {
+      "suite": "API",
+      "account": "管理员账号",
+      "name": "GET /api/prompts list page",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?page=1&limit=5&tag=30日更新&search=&sort=index_desc",
+      "expected": "200 with data array and total",
+      "actual": "200; count=5; total=103",
+      "message": "",
+      "data": {
+        "total": 103,
+        "page": 1,
+        "totalPages": 21
+      }
+    },
+    {
+      "suite": "API",
+      "account": "管理员账号",
+      "name": "GET /api/prompt/:index detail",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompt/1292",
+      "expected": "200 with card detail fields",
+      "actual": "200; index=1292; title=海报牛肉串",
+      "message": "",
+      "data": {
+        "index": 1292,
+        "title": "海报牛肉串",
+        "tags": []
+      }
+    },
+    {
+      "suite": "API",
+      "account": "管理员账号",
+      "name": "GET /api/settings/global_tag_overlay",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/global_tag_overlay",
+      "expected": "200 JSON response",
+      "actual": "200; keys=bgColor,bgOpacity,bgImage,fontColor,fontOpacity,fontSize,letterSpacing,showText",
+      "message": "",
+      "data": {
+        "label": "global tag overlay"
+      }
+    },
+    {
+      "suite": "API",
+      "account": "管理员账号",
+      "name": "GET /api/settings/zrh_custom_tags",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/zrh_custom_tags",
+      "expected": "200 JSON response",
+      "actual": "200; keys=value",
+      "message": "",
+      "data": {
+        "label": "custom tags"
+      }
+    },
+    {
+      "suite": "API",
+      "account": "管理员账号",
+      "name": "GET /api/settings/zrh_fav_tags",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/zrh_fav_tags",
+      "expected": "200 JSON response",
+      "actual": "200; keys=value",
+      "message": "",
+      "data": {
+        "label": "favorite tags"
+      }
+    },
+    {
+      "suite": "API",
+      "account": "管理员账号",
+      "name": "GET /api/settings/zrh_footer_config",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/settings/zrh_footer_config",
+      "expected": "200 JSON response",
+      "actual": "200; keys=brand,columns",
+      "message": "",
+      "data": {
+        "label": "footer config"
+      }
+    },
+    {
+      "suite": "API",
+      "account": "管理员账号",
+      "name": "GET /api/recycle-bin/prompts",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/recycle-bin/prompts",
+      "expected": "200 with array",
+      "actual": "200; count=269",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "API",
+      "account": "管理员账号",
+      "name": "GET /api/prompts without token",
+      "passed": true,
+      "status": "PASS",
+      "target": "GET /api/prompts?page=1&limit=1",
+      "expected": "401 unauthorized",
+      "actual": "401; {\"success\":false,\"message\":\"未授权访问: 缺少 Token\"}",
+      "message": "",
+      "data": null
+    },
+    {
+      "suite": "UI",
+      "account": "管理员账号",
+      "name": "Browser UI tests",
+      "passed": null,
+      "status": "SKIP",
+      "target": "",
+      "expected": "Playwright browser is installed",
+      "actual": "browserType.launch: Executable doesn't exist at C:\\Users\\rihang\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1223\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝",
+      "message": "Install once with: npx playwright install chromium",
+      "data": null
+    }
+  ]
+}

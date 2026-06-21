@@ -1,0 +1,70 @@
+{
+  "uuid": "240c3a94-9d60-4b75-8f5a-f0e8e10aa13c",
+  "historyId": "e9ddfa4817161f57fa627addfa473add",
+  "testCaseId": "3cad9409be336205db782e0d114681b9",
+  "name": "桌面端 1440x900 无横向溢出",
+  "fullName": "Index.UI.user.桌面端 1440x900 无横向溢出",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "overflow=false; scrollWidth=1440; cards=40",
+    "trace": "Target: 1440x900\nExpected: no horizontal overflow\nActual: overflow=false; scrollWidth=1440; cards=40"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "UI"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "1440x900"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "240c3a94-9d60-4b75-8f5a-f0e8e10aa13c-details",
+      "source": "240c3a94-9d60-4b75-8f5a-f0e8e10aa13c-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276503954,
+  "stop": 1781276503954
+}

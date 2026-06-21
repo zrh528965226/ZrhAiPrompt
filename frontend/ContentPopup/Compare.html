@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compare</title>
+<link rel="stylesheet" href="../assets/css/ui-system.css?v=20260606a">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--line-strong:#cbd5e1;--accent:#111827;--brand:#f59e0b;--brand-dark:#b45309;--ok:#dcfce7;--ok-text:#166534;--warn:#fff7ed;--warn-text:#9a3412;--diff:#fee2e2;--diff-text:#991b1b;--glass:rgba(255,255,255,.82)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:"Plus Jakarta Sans","Noto Sans SC",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:auto}
+button,input,textarea{font:inherit}
+button{letter-spacing:0}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes rowIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+
+.popup-page{min-height:100vh;display:flex;flex-direction:column;gap:16px;padding:18px;background:linear-gradient(135deg,#f8fafc 0%,#eef2f7 48%,#f7f8fb 100%)}
+.task-bar{display:flex;flex-direction:column;gap:12px;padding:14px 16px;background:var(--glass);border:1px solid rgba(255,255,255,.9);border-radius:18px;box-shadow:0 8px 28px rgba(15,23,42,.06);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);position:relative;z-index:20;overflow:visible}
+.task-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.task-title{display:flex;align-items:flex-start;gap:10px;min-width:0;flex-wrap:wrap;flex:1 1 420px}
+.title{font-size:1.1rem;font-weight:950;background:linear-gradient(135deg,#047857,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.badge-list{display:flex;align-items:center;gap:6px;flex:1 1 280px;flex-wrap:wrap;overflow:visible;max-width:none;padding:4px 0 6px;white-space:normal;scrollbar-width:none;-ms-overflow-style:none}
+.badge-list::-webkit-scrollbar{display:none;width:0;height:0}
+.badge{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:linear-gradient(135deg,#fff7ed,#fef3c7);border:1px solid #fed7aa;color:#9a3412;font-size:.72rem;font-weight:850;flex-shrink:0;cursor:pointer;transition:all .2s;gap:4px}
+.badge:hover{box-shadow:0 2px 8px rgba(245,158,11,.15);transform:translateY(-1px)}
+.badge input[type=checkbox]{accent-color:var(--brand)}
+.metrics{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.metric-pill,.risk-pill,.status-chip{display:inline-flex;align-items:center;height:27px;padding:0 10px;border-radius:999px;border:1px solid rgba(226,232,240,.9);background:#fff;color:var(--muted);font-size:.72rem;font-weight:900;white-space:nowrap}
+.risk-pill.low,.status-chip.is-saved{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.risk-pill.medium,.status-chip.is-dirty{background:#fff7ed;color:#b45309;border-color:#fed7aa}
+.risk-pill.high,.status-chip.is-error{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.status-chip.is-saving{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.task-groups{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(260px,.55fr);gap:10px;align-items:start}
+.control-group{min-width:0;display:flex;flex-direction:column;gap:7px;padding:9px;border:1px solid rgba(226,232,240,.78);border-radius:14px;background:rgba(255,255,255,.72)}
+.control-title{font-size:.68rem;font-weight:950;color:#94a3b8;letter-spacing:.04em}
+.control-body{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.advanced-rules{display:none;align-items:center;gap:7px;flex-wrap:wrap;padding-top:7px;border-top:1px solid rgba(226,232,240,.62)}
+.advanced-rules.open{display:flex}
+.filter-toggle{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted);font-size:.72rem;font-weight:850;cursor:pointer;white-space:nowrap}
+.filter-toggle input{accent-color:#10b981}
+.btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:10px;padding:8px 13px;font-size:.8rem;font-weight:850;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn:hover{border-color:var(--line-strong);background:#fff7ed;color:var(--brand-dark);transform:translateY(-1px);box-shadow:0 4px 12px rgba(245,158,11,.12)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.primary{background:linear-gradient(135deg,#111827,#374151);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(17,24,39,.18)}
+.btn.primary:hover{background:linear-gradient(135deg,#0f172a,#1f2937);color:#fff;box-shadow:0 12px 24px rgba(17,24,39,.24)}
+.btn.mini{height:26px;padding:0 9px;font-size:.7rem;border-radius:8px}
+.more-wrap{position:relative;display:inline-flex}
+.more-wrap.open{z-index:40}
+.more-menu{position:fixed;right:auto;top:auto;width:220px;max-height:min(420px,calc(100vh - 24px));overflow:auto;padding:7px;border:1px solid rgba(226,232,240,.9);border-radius:14px;background:rgba(255,255,255,.98);box-shadow:0 18px 42px rgba(15,23,42,.18);display:none;z-index:9999}
+.more-wrap.open .more-menu{display:flex;flex-direction:column;gap:5px;animation:fadeUp .18s ease both}
+.more-menu .btn{width:100%;justify-content:flex-start;text-align:left;background:transparent;border-color:transparent;box-shadow:none}
+.more-menu .btn:hover{background:#f8fafc;border-color:transparent;transform:none}
+
+.layout{display:flex;flex-direction:column;gap:16px;position:relative;z-index:1}
+.editor-zone{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.editor-panel{background:var(--card);border:1px solid rgba(226,232,240,.76);border-radius:18px;box-shadow:0 8px 30px rgba(15,23,42,.05);display:flex;flex-direction:column;min-height:0;overflow:hidden;animation:fadeUp .4s ease both}
+.editor-panel:first-child .panel-head{background:#fffbeb;border-bottom:1px solid rgba(253,224,71,.24)}
+.editor-panel:last-child .panel-head{background:#eff6ff;border-bottom:1px solid rgba(147,197,253,.24)}
+.panel-head{padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel-head h2{font-size:.88rem;margin:0;font-weight:950;letter-spacing:0}
+.editor-panel:first-child .panel-head h2{color:#92400e}
+.editor-panel:last-child .panel-head h2{color:#1e40af}
+.panel-meta{font-size:.7rem;color:var(--muted);font-weight:850;white-space:nowrap}
+.panel-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.field{display:flex;flex-direction:column;gap:5px;min-height:0}
+.field label{font-size:.7rem;font-weight:850;color:var(--muted);letter-spacing:.04em}
+.field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.input{width:100%;border:1px solid var(--line);border-radius:10px;background:rgba(248,250,252,.72);color:var(--text);outline:none;padding:9px 12px;font-size:.84rem;transition:all .2s}
+.input:focus{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(245,158,11,.1);background:#fff}
+.editor-wrap{display:grid;grid-template-columns:42px minmax(0,1fr);border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;min-height:440px;flex:1}
+.line-gutter{background:#f8fafc;border-right:1px solid var(--line);color:#94a3b8;font-size:.75rem;font-weight:850;line-height:1.65;padding:10px 0;text-align:right;overflow:hidden;user-select:none}
+.line-gutter div{height:1.65em;padding-right:9px}
+.textarea{width:100%;height:100%;min-height:440px;border:none;background:rgba(248,250,252,.24);color:var(--text);outline:none;padding:10px 12px;font-size:.84rem;line-height:1.65;resize:none;overflow:auto}
+.textarea:focus{background:#fff}
+
+.review-panel{overflow:hidden;background:var(--card);border:1px solid rgba(226,232,240,.76);border-radius:18px;box-shadow:0 8px 30px rgba(15,23,42,.05);animation:fadeUp .5s ease both;min-height:min(960px,calc(100vh - 36px))}
+.review-head{padding:13px 16px;background:linear-gradient(135deg,#f8fafc,#eef2f7);border-bottom:1px solid rgba(226,232,240,.7);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.review-title{display:flex;align-items:center;gap:9px;font-size:.82rem;font-weight:950;color:var(--muted)}
+.review-title::before{content:'';width:8px;height:8px;border-radius:99px;background:#10b981}
+.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.7rem;font-weight:850}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:8px;height:8px;border-radius:99px;display:inline-block}.legend .same-dot{background:#16a34a}.legend .similar-dot{background:#f59e0b}.legend .diff-dot{background:#dc2626}.legend .handled-dot{background:#94a3b8}
+.review-body{padding:10px 14px 14px;display:flex;flex-direction:column;gap:8px;min-height:calc(100vh - 120px);overflow:auto}
+.review-row{display:grid;grid-template-columns:54px minmax(0,1fr) minmax(0,1fr) 126px;gap:8px;align-items:stretch;border-radius:12px;animation:rowIn .3s ease both;transition:background .15s,box-shadow .2s,opacity .2s}
+.review-row:hover{background:rgba(241,245,249,.6)}
+.review-row.is-current{box-shadow:0 0 0 3px rgba(245,158,11,.22);background:#fffbeb}
+.review-row.is-handled{opacity:.56}
+.row-index{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:9px;background:#f8fafc;color:#94a3b8;font-size:.7rem;font-weight:950;min-height:42px;gap:2px}
+.row-kind{height:17px;display:inline-flex;align-items:center;border-radius:999px;padding:0 6px;font-size:.56rem;font-weight:950}
+.review-row.same .row-kind{background:#dcfce7;color:#166534}
+.review-row.similar .row-kind{background:#ffedd5;color:#9a3412}
+.review-row.diff .row-kind{background:#fee2e2;color:#991b1b}
+.row-text{border-radius:9px;padding:8px 10px;font-size:.8rem;line-height:1.65;white-space:pre-wrap;word-break:break-word;transition:all .2s;min-height:42px}
+.review-row.same .row-text{background:linear-gradient(135deg,#dcfce7,#d1fae5);color:var(--ok-text)}
+.review-row.similar .row-text{background:linear-gradient(135deg,#fff7ed,#ffedd5);color:var(--warn-text)}
+.review-row.diff .row-text{background:linear-gradient(135deg,#fee2e2,#fecaca);color:var(--diff-text)}
+.row-actions{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+.rewrite-hint{display:inline-flex;align-items:center;margin-top:6px;height:22px;padding:0 8px;border-radius:999px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:.68rem;font-weight:900}
+.handled-toggle{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:.7rem;font-weight:850;cursor:pointer}
+.handled-toggle input{accent-color:#10b981}
+.history-panel{display:none;margin-top:2px;padding:10px;border:1px solid rgba(226,232,240,.86);border-radius:14px;background:rgba(255,255,255,.82)}
+.history-panel.open{display:block}
+.history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:var(--muted);font-size:.72rem;font-weight:950}
+.history-list{display:flex;flex-direction:column;gap:6px;max-height:150px;overflow:auto}
+.history-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 8px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.history-item-title{min-width:0;color:var(--text);font-size:.74rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-item-meta{margin-top:2px;color:#94a3b8;font-size:.68rem;font-weight:800}
+.history-empty{color:#94a3b8;font-size:.78rem;font-weight:850;text-align:center;padding:10px 0}
+.match-mark{background:#fde68a;color:#713f12;border-radius:4px;padding:0 2px;font-weight:900;box-shadow:0 0 0 1px rgba(245,158,11,.18)}
+.empty-state{color:#94a3b8;font-size:.84rem;text-align:center;padding:24px 0;font-weight:850}
+
+@media(max-width:1080px){.task-groups{grid-template-columns:1fr}.badge-list{max-width:100%}.editor-zone{grid-template-columns:1fr}.review-row{grid-template-columns:44px minmax(0,1fr);}.row-text.right-text{grid-column:2}.row-actions{grid-column:2;justify-content:flex-start}.review-panel{min-height:auto}.review-body{min-height:calc(100vh - 140px)}}
+@media(max-width:720px){.field-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="popup-page">
+  <header class="task-bar">
+    <div class="task-top">
+      <div class="task-title">
+        <div class="title">Compare</div>
+        <div class="badge-list" id="badgeList"></div>
+      </div>
+      <div class="metrics">
+        <span class="metric-pill" id="summary">等待比对</span>
+        <span class="metric-pill" id="similarityPill">相似度 0%</span>
+        <span class="risk-pill low" id="riskPill">重复风险：低</span>
+        <span class="metric-pill" id="lineStats">重复 0 行 / 差异 0 行</span>
+        <span class="status-chip is-saved" id="saveStatus">已保存</span>
+      </div>
+    </div>
+    <div class="task-groups">
+      <section class="control-group">
+        <div class="control-title">比对设置</div>
+        <div class="control-body">
+          <label class="filter-toggle"><input type="checkbox" id="ignoreSpaceToggle" onchange="compareText()" checked>忽略空格</label>
+          <label class="filter-toggle"><input type="checkbox" id="ignorePunctuationToggle" onchange="compareText()">忽略标点</label>
+          <button class="btn mini" type="button" onclick="toggleAdvancedRules()">高级规则</button>
+        </div>
+        <div class="advanced-rules" id="advancedRules">
+          <label class="filter-toggle"><input type="checkbox" id="ignoreNumberToggle" onchange="compareText()">忽略数字</label>
+          <label class="filter-toggle"><input type="checkbox" id="ignoreCaseToggle" onchange="compareText()" checked>忽略英文大小写</label>
+          <label class="filter-toggle"><input type="checkbox" id="ignoreLinkToggle" onchange="compareText()">忽略链接</label>
+          <label class="filter-toggle"><input type="checkbox" id="ignoreEmptyToggle" onchange="compareText()">忽略空行</label>
+          <label class="filter-toggle"><input type="checkbox" id="ignoreTitleToggle" onchange="compareText()">忽略标题行</label>
+        </div>
+      </section>
+      <section class="control-group">
+        <div class="control-title">检查视图</div>
+        <div class="control-body">
+          <label class="filter-toggle"><input type="checkbox" id="sameOnlyToggle" onchange="setCompareLineFilter('same')">只看重复行</label>
+          <label class="filter-toggle"><input type="checkbox" id="diffOnlyToggle" onchange="setCompareLineFilter('diff')">只看差异行</label>
+          <button class="btn" type="button" id="prevDuplicateBtn" onclick="jumpDuplicate(-1)" disabled>上一处重复</button>
+          <button class="btn" type="button" id="nextDuplicateBtn" onclick="jumpDuplicate(1)" disabled>下一处重复</button>
+        </div>
+      </section>
+      <section class="control-group">
+        <div class="control-title">操作</div>
+        <div class="control-body">
+          <button class="btn" type="button" onclick="saveToBlog('draft')" id="saveBtn">保存草稿</button>
+          <button class="btn primary" type="button" onclick="compareText()">比对</button>
+          <div class="more-wrap" id="moreActions">
+            <button class="btn" type="button" onclick="toggleMoreActions(event)">更多</button>
+            <div class="more-menu">
+              <button class="btn" type="button" onclick="copyRightText()">复制右侧</button>
+              <button class="btn" type="button" onclick="saveToBlog('publish')" id="publishBtn">保存并发布</button>
+              <button class="btn" type="button" onclick="saveToBlog('continue')" id="continueBtn">保存并继续新建</button>
+              <button class="btn" type="button" onclick="saveVersion('手动版本')">保存版本</button>
+              <button class="btn" type="button" onclick="toggleHistoryPanel()">历史版本</button>
+              <button class="btn" type="button" onclick="copyCompareReport()">复制报告</button>
+              <button class="btn" type="button" onclick="exportCompareReport('markdown')">导出 Markdown</button>
+              <button class="btn" type="button" onclick="exportCompareReport('text')">导出纯文本</button>
+            </div>
+          </div>
+        </div>
+        <div class="history-panel" id="historyPanel">
+          <div class="history-head"><span>历史版本</span><button class="btn mini" type="button" onclick="clearHistory()">清空</button></div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <section class="layout">
+    <div class="editor-zone">
+      <section class="editor-panel">
+        <div class="panel-head"><h2>左侧原文</h2><div style="display:flex;align-items:center;gap:8px"><span class="panel-meta" id="leftMeta">0 字 / 0 行 / 选中 0 字</span><button class="btn mini" type="button" onclick="clearEditor('left')">清空</button></div></div>
+        <div class="panel-body">
+          <div class="field-row">
+            <div class="field"><label>标题</label><input id="leftTitle" class="input" placeholder="原文标题"></div>
+            <div class="field"><label>链接</label><input id="leftLink" class="input" placeholder="原文链接"></div>
+          </div>
+          <div class="field" style="flex:1"><label>文本</label><div class="editor-wrap"><div class="line-gutter" id="leftGutter"></div><textarea id="leftText" class="textarea" placeholder="粘贴原文"></textarea></div></div>
+        </div>
+      </section>
+      <section class="editor-panel">
+        <div class="panel-head"><h2>右侧二创</h2><div style="display:flex;align-items:center;gap:8px"><span class="panel-meta" id="rightMeta">0 字 / 0 行 / 选中 0 字</span><button class="btn mini" type="button" onclick="clearEditor('right')">清空</button></div></div>
+        <div class="panel-body">
+          <div class="field-row">
+            <div class="field"><label>标题</label><input id="rightTitle" class="input" placeholder="二创标题"></div>
+            <div class="field"><label>链接</label><input id="rightLink" class="input" placeholder="二创链接"></div>
+          </div>
+          <div class="field" style="flex:1"><label>文本</label><div class="editor-wrap"><div class="line-gutter" id="rightGutter"></div><textarea id="rightText" class="textarea" placeholder="粘贴二创文案"></textarea></div></div>
+        </div>
+      </section>
+    </div>
+    <section class="review-panel" id="result"></section>
+  </section>
+</main>
+<script>
+var sharedBadges = [];
+var selectedBadges = [];
+var compareRows = [];
+var duplicateRowIndexes = [];
+var activeDuplicateIndex = -1;
+var handledRows = new Set();
+var syncingScroll = false;
+var pasteVersionFlags = { left: false, right: false };
+const COMPARE_HISTORY_KEY = 'zrh_compare_history_versions';
+
+function esc(value){return String(value||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function escapeRegExp(value){return String(value).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function getAuthToken(){try{return localStorage.getItem('auth_token')||parent?.localStorage?.getItem('auth_token')||'';}catch(e){return localStorage.getItem('auth_token')||'';}}
+function loadLocalBadges(){try{const data=JSON.parse(localStorage.getItem('zrh_news_badges')||'[]');return Array.isArray(data)?data:[];}catch(e){return [];}}
+
+async function fetchSharedBadges(){
+  try{
+    const res = await fetch('/api/settings/zrh_news_badges',{headers:{Authorization:'Bearer '+getAuthToken()}});
+    if(res.ok){
+      const data = await res.json();
+      if(Array.isArray(data) && data.length){sharedBadges=data;localStorage.setItem('zrh_news_badges',JSON.stringify(sharedBadges));}
+      else{sharedBadges=loadLocalBadges();}
+    }else{sharedBadges=loadLocalBadges();}
+  }catch(e){sharedBadges=loadLocalBadges();}
+  renderBadges();
+}
+
+function renderBadges(){
+  document.getElementById('badgeList').innerHTML = sharedBadges.length
+    ? sharedBadges.map(b=>`<label class="badge"><input type="checkbox" class="badge-cb" value="${esc(b)}" ${selectedBadges.includes(b)?'checked':''}>${esc(b)}</label>`).join('')
+    : '<span style="color:#94a3b8;font-size:.8rem;font-weight:850;">暂无角标</span>';
+}
+
+function setSaveStatus(text,type){
+  const el=document.getElementById('saveStatus');
+  if(!el)return;
+  el.textContent=text;
+  el.className='status-chip '+(type?`is-${type}`:'');
+}
+function markDirty(){setSaveStatus('未保存','dirty');}
+function toggleAdvancedRules(){
+  document.getElementById('advancedRules')?.classList.toggle('open');
+}
+function toggleMoreActions(event){
+  event?.stopPropagation();
+  const wrap=document.getElementById('moreActions');
+  const menu=wrap?.querySelector('.more-menu');
+  if(!wrap||!menu)return;
+  const willOpen=!wrap.classList.contains('open');
+  wrap.classList.toggle('open',willOpen);
+  if(!willOpen)return;
+  const rect=event?.currentTarget?.getBoundingClientRect?.() || wrap.getBoundingClientRect();
+  const menuWidth=220;
+  const left=Math.min(Math.max(12,rect.right-menuWidth),window.innerWidth-menuWidth-12);
+  const menuHeight=Math.min(menu.scrollHeight||360,420,window.innerHeight-24);
+  const shouldOpenUp=rect.bottom+8+menuHeight>window.innerHeight && rect.top>menuHeight+12;
+  const top=shouldOpenUp?Math.max(12,rect.top-menuHeight-8):Math.min(rect.bottom+8,window.innerHeight-menuHeight-12);
+  menu.style.left=`${left}px`;
+  menu.style.top=`${top}px`;
+}
+function closeMoreActions(){
+  document.getElementById('moreActions')?.classList.remove('open');
+}
+function clearEditor(side){
+  const ids=side==='left'?['leftTitle','leftLink','leftText']:['rightTitle','rightLink','rightText'];
+  ids.forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  markDirty();
+  compareText();
+}
+function getSelectionLength(id){const el=document.getElementById(id);return el?Math.abs(el.selectionEnd-el.selectionStart):0;}
+function countLines(text){return text ? String(text).split(/\r?\n/).length : 0;}
+function renderGutter(id,text){const lines=Math.max(1,countLines(text));document.getElementById(id).innerHTML=Array.from({length:lines},(_,i)=>`<div>${i+1}</div>`).join('');}
+
+function updateTextMeta(){
+  const left=document.getElementById('leftText').value;
+  const right=document.getElementById('rightText').value;
+  document.getElementById('leftMeta').textContent=`${left.length} 字 / ${countLines(left)} 行 / 选中 ${getSelectionLength('leftText')} 字`;
+  document.getElementById('rightMeta').textContent=`${right.length} 字 / ${countLines(right)} 行 / 选中 ${getSelectionLength('rightText')} 字`;
+  renderGutter('leftGutter',left);
+  renderGutter('rightGutter',right);
+}
+
+function syncEditorScroll(sourceId,targetId,sourceGutterId,targetGutterId){
+  if(syncingScroll)return;
+  syncingScroll=true;
+  const source=document.getElementById(sourceId);
+  const target=document.getElementById(targetId);
+  const sourceGutter=document.getElementById(sourceGutterId);
+  const targetGutter=document.getElementById(targetGutterId);
+  if(source&&target)target.scrollTop=source.scrollTop;
+  if(sourceGutter)sourceGutter.scrollTop=source.scrollTop;
+  if(targetGutter)targetGutter.scrollTop=source.scrollTop;
+  setTimeout(()=>{syncingScroll=false;},0);
+}
+
+function getRules(){
+  return {
+    ignoreSpace: document.getElementById('ignoreSpaceToggle')?.checked,
+    ignorePunctuation: document.getElementById('ignorePunctuationToggle')?.checked,
+    ignoreNumber: document.getElementById('ignoreNumberToggle')?.checked,
+    ignoreCase: document.getElementById('ignoreCaseToggle')?.checked,
+    ignoreLink: document.getElementById('ignoreLinkToggle')?.checked,
+    ignoreEmpty: document.getElementById('ignoreEmptyToggle')?.checked,
+    ignoreTitle: document.getElementById('ignoreTitleToggle')?.checked
+  };
+}
+
+function normalizeLine(line,rules=getRules()){
+  let value=String(line||'');
+  if(rules.ignoreLink)value=value.replace(/https?:\/\/\S+|www\.\S+/gi,'');
+  if(rules.ignoreNumber)value=value.replace(/\d+/g,'');
+  if(rules.ignorePunctuation)value=value.replace(/[.,!?;:'"()[\]{}，。！？；：“”‘’（）【】、]/g,'');
+  if(rules.ignoreCase)value=value.toLowerCase();
+  if(rules.ignoreSpace)value=value.replace(/\s+/g,'');
+  else value=value.replace(/\s+/g,' ').trim();
+  return value.trim();
+}
+
+function extractCandidatePhrases(text,rules){
+  const source=String(text||'');
+  const candidates=[];
+  const chineseBlocks=source.match(/[\u4e00-\u9fff]{2,}/g)||[];
+  chineseBlocks.forEach(block=>{
+    const limit=Math.min(8,block.length);
+    for(let len=limit;len>=2;len--){
+      for(let i=0;i<=block.length-len;i++)candidates.push(block.slice(i,i+len));
+    }
+  });
+  const words=source.match(/[A-Za-z0-9]{4,}/g)||[];
+  words.forEach(word=>candidates.push(word));
+  const seen=new Set();
+  return candidates.filter(item=>{
+    const key=normalizeLine(item,rules);
+    if(key.length<2 || seen.has(key))return false;
+    seen.add(key);
+    return true;
+  }).sort((a,b)=>normalizeLine(b,rules).length-normalizeLine(a,rules).length).slice(0,18);
+}
+
+function collectSharedPhrases(left,right,rules){
+  const normalizedRight=normalizeLine(right,rules);
+  const normalizedLeft=normalizeLine(left,rules);
+  const pool=[...extractCandidatePhrases(left,rules),...extractCandidatePhrases(right,rules)];
+  const selected=[];
+  const seen=new Set();
+  pool.forEach(phrase=>{
+    const key=normalizeLine(phrase,rules);
+    if(key.length<2 || seen.has(key))return;
+    if(normalizedLeft.includes(key) && normalizedRight.includes(key)){
+      selected.push(phrase);
+      seen.add(key);
+    }
+  });
+  return selected.slice(0,10);
+}
+
+function highlightText(text,phrases,rules){
+  const source=String(text||'');
+  if(!source || !phrases.length)return esc(source)||' ';
+  const marks=[];
+  phrases.forEach(phrase=>{
+    const raw=String(phrase||'');
+    if(!raw)return;
+    const flags=rules.ignoreCase?'gi':'g';
+    const re=new RegExp(escapeRegExp(raw),flags);
+    let match;
+    while((match=re.exec(source)) && marks.length<40){
+      marks.push([match.index,match.index+match[0].length]);
+      if(match.index===re.lastIndex)re.lastIndex++;
+    }
+  });
+  if(!marks.length)return esc(source)||' ';
+  marks.sort((a,b)=>a[0]-b[0] || b[1]-a[1]);
+  const merged=[];
+  marks.forEach(mark=>{
+    const last=merged[merged.length-1];
+    if(!last || mark[0]>last[1])merged.push(mark);
+    else if(mark[1]>last[1])last[1]=mark[1];
+  });
+  let output='';
+  let cursor=0;
+  merged.forEach(([start,end])=>{
+    output+=esc(source.slice(cursor,start));
+    output+=`<mark class="match-mark">${esc(source.slice(start,end))}</mark>`;
+    cursor=end;
+  });
+  output+=esc(source.slice(cursor));
+  return output||' ';
+}
+
+function copyTextToClipboard(text){
+  const value=String(text||'');
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(value);
+  const ta=document.createElement('textarea');
+  ta.value=value;ta.style.cssText='position:fixed;left:-9999px;top:-9999px;opacity:0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');return Promise.resolve();}catch(e){return Promise.reject(e);}finally{ta.remove();}
+}
+function showMiniToast(msg){
+  const t=document.createElement('div');t.textContent=msg;
+  t.style.cssText='position:fixed;top:24px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.88);color:#fff;padding:10px 18px;border-radius:12px;z-index:9999;font-size:13px;font-weight:850;';
+  document.body.appendChild(t);setTimeout(()=>t.remove(),1500);
+}
+function getCompareStats(){
+  const total=compareRows.length;
+  const sameCount=compareRows.filter(row=>row.same).length;
+  const similarCount=compareRows.filter(row=>row.similar).length;
+  const duplicateCount=sameCount+similarCount;
+  const diffCount=compareRows.filter(row=>row.diff).length;
+  const handledCount=compareRows.filter(row=>handledRows.has(row.line)).length;
+  const similarity=total?Math.round(((sameCount+(similarCount*.65))/total)*100):0;
+  return {total,sameCount,similarCount,duplicateCount,diffCount,handledCount,similarity,risk:getRisk(similarity)};
+}
+function getRowStatus(row){return row.same?'一致':(row.similar?'相似':(row.empty?'空行':'差异'));}
+function needsRewrite(row){return row.same || (row.similar && row.phrases.length>=2);}
+function buildReportText(format='text'){
+  compareText();
+  const state=gatherCompareState();
+  const stats=getCompareStats();
+  const lines=[];
+  const title=buildCompareTitle();
+  if(format==='markdown'){
+    lines.push(`# ${title}`);
+    lines.push('');
+    lines.push(`- 相似度：${stats.similarity}%`);
+    lines.push(`- 重复风险：${stats.risk.label}`);
+    lines.push(`- 重复行：${stats.duplicateCount}`);
+    lines.push(`- 差异行：${stats.diffCount}`);
+    lines.push(`- 已处理：${stats.handledCount}`);
+    if(state.leftLink)lines.push(`- 原文链接：${state.leftLink}`);
+    if(state.rightLink)lines.push(`- 二创链接：${state.rightLink}`);
+    lines.push('');
+    lines.push('| 行 | 状态 | 原文 | 二创 | 建议 |');
+    lines.push('| --- | --- | --- | --- | --- |');
+    compareRows.forEach(row=>{
+      lines.push(`| ${row.line} | ${getRowStatus(row)} | ${String(row.left||'').replace(/\|/g,'/')} | ${String(row.right||'').replace(/\|/g,'/')} | ${needsRewrite(row)?'建议重写这一行':''} |`);
+    });
+    return lines.join('\n');
+  }
+  lines.push(title);
+  lines.push(`相似度：${stats.similarity}%  重复风险：${stats.risk.label}  重复：${stats.duplicateCount} 行  差异：${stats.diffCount} 行  已处理：${stats.handledCount} 行`);
+  if(state.leftLink)lines.push(`原文链接：${state.leftLink}`);
+  if(state.rightLink)lines.push(`二创链接：${state.rightLink}`);
+  lines.push('');
+  compareRows.forEach(row=>{
+    lines.push(`[第 ${row.line} 行｜${getRowStatus(row)}]${needsRewrite(row)?' 建议重写这一行':''}`);
+    lines.push(`原文：${row.left||''}`);
+    lines.push(`二创：${row.right||''}`);
+    lines.push('');
+  });
+  return lines.join('\n');
+}
+function downloadText(filename,text){
+  const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+function copyCompareReport(){
+  copyTextToClipboard(buildReportText('markdown')).then(()=>showMiniToast('比对报告已复制')).catch(()=>showMiniToast('复制失败'));
+}
+function exportCompareReport(format){
+  const safeTitle=buildCompareTitle().replace(/[\\/:*?"<>|]+/g,'-').slice(0,40)||'Compare';
+  const text=buildReportText(format);
+  downloadText(`${safeTitle}-${format==='markdown'?'report.md':'report.txt'}`,text);
+  showMiniToast(format==='markdown'?'Markdown 已导出':'纯文本已导出');
+}
+function copyRightText(){copyTextToClipboard(document.getElementById('rightText').value).then(()=>showMiniToast('右侧文案已复制')).catch(()=>showMiniToast('复制失败'));}
+function copyRowText(line,side){
+  const row=compareRows.find(item=>item.line===line);
+  if(!row)return;
+  copyTextToClipboard(side==='left'?row.left:row.right).then(()=>showMiniToast(side==='left'?'已复制原文':'已复制二创')).catch(()=>showMiniToast('复制失败'));
+}
+function toggleHandled(line){
+  if(handledRows.has(line))handledRows.delete(line);
+  else handledRows.add(line);
+  renderReviewRows();
+}
+function loadHistory(){
+  try{
+    const data=JSON.parse(localStorage.getItem(COMPARE_HISTORY_KEY)||'[]');
+    return Array.isArray(data)?data:[];
+  }catch(e){return [];}
+}
+function persistHistory(list){
+  localStorage.setItem(COMPARE_HISTORY_KEY,JSON.stringify(list.slice(0,30)));
+}
+function saveVersion(label='修改后版本'){
+  compareText();
+  const list=loadHistory();
+  const snapshot={
+    id:genId(),
+    label,
+    title:buildCompareTitle(),
+    createdAt:Date.now(),
+    stats:getCompareStats(),
+    data:gatherCompareState()
+  };
+  list.unshift(snapshot);
+  persistHistory(list);
+  renderHistoryList();
+  showMiniToast('历史版本已保存');
+}
+function toggleHistoryPanel(){
+  const panel=document.getElementById('historyPanel');
+  panel.classList.toggle('open');
+  renderHistoryList();
+}
+function renderHistoryList(){
+  const el=document.getElementById('historyList');
+  if(!el)return;
+  const list=loadHistory();
+  if(!list.length){
+    el.innerHTML='<div class="history-empty">暂无历史版本</div>';
+    return;
+  }
+  el.innerHTML=list.map(item=>{
+    const time=new Date(item.createdAt).toLocaleString('zh-CN',{hour12:false});
+    const stats=item.stats||{};
+    return `<div class="history-item"><div><div class="history-item-title">${esc(item.label)} - ${esc(item.title)}</div><div class="history-item-meta">${time} · 相似度 ${stats.similarity||0}% · 重复 ${stats.duplicateCount||0} 行</div></div><button class="btn mini" type="button" onclick="restoreHistory('${item.id}')">恢复</button></div>`;
+  }).join('');
+}
+function restoreHistory(id){
+  const item=loadHistory().find(entry=>entry.id===id);
+  if(!item)return;
+  restoreCompareState(item.data);
+  handledRows.clear();
+  compareText();
+  markDirty();
+  showMiniToast('历史版本已恢复');
+}
+function clearHistory(){
+  localStorage.removeItem(COMPARE_HISTORY_KEY);
+  renderHistoryList();
+  showMiniToast('历史版本已清空');
+}
+function setCompareLineFilter(mode){
+  if(mode==='same' && document.getElementById('sameOnlyToggle').checked)document.getElementById('diffOnlyToggle').checked=false;
+  if(mode==='diff' && document.getElementById('diffOnlyToggle').checked)document.getElementById('sameOnlyToggle').checked=false;
+  compareText();
+}
+function getRisk(score){if(score>60)return {label:'高',cls:'high'};if(score>30)return {label:'中',cls:'medium'};return {label:'低',cls:'low'};}
+
+function buildRows(){
+  const rules=getRules();
+  const left=document.getElementById('leftText').value.replace(/\r\n/g,'\n').split('\n');
+  const right=document.getElementById('rightText').value.replace(/\r\n/g,'\n').split('\n');
+  const max=Math.max(left.length,right.length);
+  const rows=[];
+  for(let i=0;i<max;i++){
+    const l=left[i]||'';
+    const r=right[i]||'';
+    if(rules.ignoreTitle && i===0)continue;
+    const nl=normalizeLine(l,rules);
+    const nr=normalizeLine(r,rules);
+    if(rules.ignoreEmpty && !nl && !nr)continue;
+    const phrases=collectSharedPhrases(l,r,rules);
+    const same=Boolean(nl || nr) && nl===nr;
+    const empty=!nl && !nr;
+    const similar=!same && !empty && phrases.length>0;
+    rows.push({line:i+1,left:l,right:r,same,similar,empty,diff:!same&&!similar&&!empty,phrases});
+  }
+  return rows;
+}
+
+function getVisibleRows(){
+  const sameOnly=document.getElementById('sameOnlyToggle')?.checked;
+  const diffOnly=document.getElementById('diffOnlyToggle')?.checked;
+  return compareRows.filter(row=>{
+    if(sameOnly)return row.same||row.similar;
+    if(diffOnly)return row.diff;
+    return true;
+  });
+}
+
+function compareText(){
+  updateTextMeta();
+  compareRows=buildRows();
+  const stats=getCompareStats();
+  document.getElementById('summary').textContent=stats.total?`一致 ${stats.sameCount} / ${stats.total} 行`:'等待比对';
+  document.getElementById('similarityPill').textContent=`相似度 ${stats.similarity}%`;
+  document.getElementById('lineStats').textContent=`重复 ${stats.duplicateCount} 行 / 差异 ${stats.diffCount} 行`;
+  const riskPill=document.getElementById('riskPill');
+  riskPill.textContent=`重复风险：${stats.risk.label}`;
+  riskPill.className=`risk-pill ${stats.risk.cls}`;
+  renderReviewRows();
+}
+
+function renderReviewRows(){
+  const visibleRows=getVisibleRows();
+  duplicateRowIndexes=visibleRows.map((row,index)=>row.same||row.similar?index:-1).filter(index=>index>=0);
+  if(!duplicateRowIndexes.length)activeDuplicateIndex=-1;
+  else if(activeDuplicateIndex<0 || activeDuplicateIndex>=duplicateRowIndexes.length)activeDuplicateIndex=0;
+  document.getElementById('prevDuplicateBtn').disabled=!duplicateRowIndexes.length;
+  document.getElementById('nextDuplicateBtn').disabled=!duplicateRowIndexes.length;
+  const sameOnly=document.getElementById('sameOnlyToggle')?.checked;
+  const diffOnly=document.getElementById('diffOnlyToggle')?.checked;
+  const body=visibleRows.map((row,index)=>{
+    const kind=row.same?'一致':(row.similar?'相似':(row.empty?'空行':'差异'));
+    const cls=row.same?'same':(row.similar?'similar':(row.empty?'diff':'diff'));
+    const current=duplicateRowIndexes[activeDuplicateIndex]===index?' is-current':'';
+    const handled=handledRows.has(row.line)?' is-handled':'';
+    const rewriteHint=needsRewrite(row)?'<span class="rewrite-hint">建议重写这一行</span>':'';
+    return `<div class="review-row ${cls}${current}${handled}" data-visible-index="${index}" data-line="${row.line}" onclick="focusLine(${row.line})"><div class="row-index"><span>${row.line}</span><span class="row-kind">${kind}</span></div><div class="row-text left-text">${highlightText(row.left,row.phrases,getRules())}</div><div class="row-text right-text">${highlightText(row.right,row.phrases,getRules())}${rewriteHint}</div><div class="row-actions" onclick="event.stopPropagation()"><button class="btn mini" type="button" onclick="copyRowText(${row.line},'left')">原文</button><button class="btn mini" type="button" onclick="copyRowText(${row.line},'right')">二创</button><label class="handled-toggle"><input type="checkbox" ${handledRows.has(row.line)?'checked':''} onchange="toggleHandled(${row.line})">已处理</label></div></div>`;
+  });
+  const emptyText=sameOnly&&compareRows.length?'没有重复行':(diffOnly&&compareRows.length?'没有差异行':'请先输入两侧文本');
+  document.getElementById('result').innerHTML=`<div class="review-head"><div class="review-title">审稿面板</div><div class="legend"><span><i class="same-dot"></i>一致</span><span><i class="similar-dot"></i>相似</span><span><i class="diff-dot"></i>差异/空行</span><span><i class="handled-dot"></i>已处理</span></div></div><div class="review-body">${body.length?body.join(''):`<div class="empty-state">${emptyText}</div>`}</div>`;
+  document.querySelectorAll('.review-row').forEach((row,i)=>{row.style.animationDelay=`${Math.min(i*24,260)}ms`;});
+}
+
+function jumpDuplicate(direction){
+  if(!duplicateRowIndexes.length)return;
+  activeDuplicateIndex=(activeDuplicateIndex+direction+duplicateRowIndexes.length)%duplicateRowIndexes.length;
+  renderReviewRows();
+  const current=document.querySelector('.review-row.is-current');
+  if(current)current.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function focusLine(line){
+  ['leftText','rightText'].forEach(id=>{
+    const textarea=document.getElementById(id);
+    const lines=textarea.value.split(/\r?\n/);
+    let pos=0;
+    for(let i=0;i<line-1;i++)pos+=lines[i]?.length+1||1;
+    textarea.focus();
+    textarea.setSelectionRange(pos,pos+(lines[line-1]?.length||0));
+  });
+  updateTextMeta();
+}
+
+function gatherCompareState(){
+  return {
+    leftTitle:document.getElementById('leftTitle').value,
+    leftLink:document.getElementById('leftLink').value,
+    leftText:document.getElementById('leftText').value,
+    rightTitle:document.getElementById('rightTitle').value,
+    rightLink:document.getElementById('rightLink').value,
+    rightText:document.getElementById('rightText').value
+  };
+}
+function restoreCompareState(data){
+  if(!data)return;
+  ['leftTitle','leftLink','leftText','rightTitle','rightLink','rightText'].forEach(id=>{const el=document.getElementById(id);if(el&&data[id]!=null)el.value=data[id];});
+  updateTextMeta();
+}
+function buildCompareTitle(){
+  const lt=document.getElementById('leftTitle').value.trim();
+  const rt=document.getElementById('rightTitle').value.trim();
+  if(lt&&rt)return `${lt} vs ${rt}`;
+  return lt||rt||'Compare';
+}
+function buildCompareHtml(){
+  compareText();
+  const state=gatherCompareState();
+  const riskText=document.getElementById('riskPill').textContent;
+  const rows=compareRows.map(row=>{
+    const bg=row.same?'#dcfce7':(row.similar?'#ffedd5':'#fee2e2');
+    const label=row.same?'一致':(row.similar?'相似':(row.empty?'空行':'差异'));
+    return `<tr><td style="padding:5px 8px;background:#f8fafc;text-align:center;font-size:12px;">${row.line}</td><td style="padding:5px 8px;background:#f8fafc;text-align:center;font-size:12px;">${label}</td><td style="padding:5px 8px;background:${bg};white-space:pre-wrap;">${esc(row.left)||'&nbsp;'}</td><td style="padding:5px 8px;background:${bg};white-space:pre-wrap;">${esc(row.right)||'&nbsp;'}</td></tr>`;
+  });
+  const parts=[];
+  parts.push(`<h2>左侧原文${state.leftTitle?' - '+esc(state.leftTitle):''}</h2>`);
+  if(state.leftLink)parts.push(`<p><a href="${esc(state.leftLink)}" target="_blank">${esc(state.leftLink)}</a></p>`);
+  parts.push(`<h2>右侧二创${state.rightTitle?' - '+esc(state.rightTitle):''}</h2>`);
+  if(state.rightLink)parts.push(`<p><a href="${esc(state.rightLink)}" target="_blank">${esc(state.rightLink)}</a></p>`);
+  parts.push(`<p><strong>比对结果：</strong>${esc(document.getElementById('lineStats').textContent)}，${esc(riskText)}</p>`);
+  parts.push(`<table style="width:100%;border-collapse:collapse;border:1px solid #e2e8f0;"><thead><tr><th style="padding:6px;background:#f8fafc;">行</th><th style="padding:6px;background:#f8fafc;">状态</th><th style="padding:6px;background:#f8fafc;">原文</th><th style="padding:6px;background:#f8fafc;">二创</th></tr></thead><tbody>${rows.join('')}</tbody></table>`);
+  return parts.join('\n');
+}
+function buildCompareSummary(){compareText();return document.getElementById('lineStats').textContent;}
+function setActionButtonsBusy(isBusy){
+  ['saveBtn','publishBtn','continueBtn'].forEach(id=>{const btn=document.getElementById(id);if(btn)btn.disabled=isBusy;});
+}
+function resetCompareForm(){
+  ['leftTitle','leftLink','leftText','rightTitle','rightLink','rightText'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  selectedBadges=[];
+  handledRows.clear();
+  pasteVersionFlags={left:false,right:false};
+  renderBadges();
+  window.__blogItemId=undefined;
+  compareText();
+}
+
+async function saveToBlog(mode='draft'){
+  const btn=mode==='publish'?document.getElementById('publishBtn'):(mode==='continue'?document.getElementById('continueBtn'):document.getElementById('saveBtn'));
+  const originalText=btn?.textContent||'保存';
+  if(btn)btn.textContent='保存中';
+  setActionButtonsBusy(true);
+  setSaveStatus('保存中','saving');
+  try{
+    const p=parent;
+    const collection=p.notes||p.newsItems;
+    const normalizeParentItem=p.normalizeBlogItem||p.normalizeNewsItem;
+    const refreshParent=()=>{if(typeof p.refreshBlogView==='function')p.refreshBlogView();else{p.renderTags?.();p.renderView?.();}};
+    if(!p||!Array.isArray(collection)||typeof p.save!=='function')throw new Error('无法访问父级内容页面');
+    const now=Date.now();
+    const existingId=window.__blogItemId;
+    const existing=existingId?collection.find(item=>item.id===existingId):null;
+    const checkedBadges=Array.from(document.querySelectorAll('.badge-cb:checked')).map(cb=>cb.value);
+    const publishState=mode==='publish'?'published':'draft';
+    saveVersion(existing?'修改后版本':'第一次保存');
+    if(existing){
+      existing.title=buildCompareTitle();
+      existing.summary=buildCompareSummary();
+      existing.content=buildCompareHtml();
+      existing.badges=checkedBadges;
+      existing.status=publishState;
+      existing.updatedAt=now;
+      existing._compareData=JSON.parse(JSON.stringify(gatherCompareState()));
+    }else{
+      const id=(p.genId||genId)();
+      const item={id,title:buildCompareTitle(),summary:buildCompareSummary(),content:buildCompareHtml(),imgs:[],tags:['Compare'],badges:checkedBadges,status:publishState,publishAt:mode==='publish'?new Date(now).toISOString():'',slug:'',metaDescription:'',seoKeywords:'',createdAt:now,updatedAt:now,_compareData:JSON.parse(JSON.stringify(gatherCompareState()))};
+      if(typeof normalizeParentItem==='function')Object.assign(item,normalizeParentItem(item));
+      collection.push(item);
+      window.__blogItemId=item.id;
+    }
+    const result=await p.save();
+    if(result&&result.ok===false)throw new Error(result.message||'保存失败');
+    refreshParent();
+    if(mode==='continue')resetCompareForm();
+    if(btn)btn.textContent=mode==='publish'?'已发布':'已保存';
+    setSaveStatus('已保存','saved');
+    setTimeout(()=>{if(btn)btn.textContent=originalText;setActionButtonsBusy(false);},1500);
+  }catch(e){
+    console.error('保存到博客失败:',e);
+    if(btn)btn.textContent='保存失败';
+    setSaveStatus('保存失败','error');
+    setTimeout(()=>{if(btn)btn.textContent=originalText;setActionButtonsBusy(false);setSaveStatus('未保存','dirty');},2000);
+  }
+}
+function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+['leftTitle','leftLink','leftText','rightTitle','rightLink','rightText'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',()=>{markDirty();compareText();});
+});
+['leftText','rightText'].forEach(id=>{
+  const target=id==='leftText'?'rightText':'leftText';
+  const sourceGutter=id==='leftText'?'leftGutter':'rightGutter';
+  const targetGutter=id==='leftText'?'rightGutter':'leftGutter';
+  document.getElementById(id).addEventListener('scroll',()=>syncEditorScroll(id,target,sourceGutter,targetGutter));
+  document.getElementById(id).addEventListener('paste',()=>{
+    const key=id==='leftText'?'left':'right';
+    if(pasteVersionFlags[key])return;
+    pasteVersionFlags[key]=true;
+    setTimeout(()=>saveVersion(key==='left'?'第一次粘贴原文':'第一次粘贴二创'),80);
+  });
+  document.getElementById(id).addEventListener('select',updateTextMeta);
+  document.getElementById(id).addEventListener('click',updateTextMeta);
+  document.getElementById(id).addEventListener('keyup',updateTextMeta);
+});
+document.addEventListener('change',event=>{if(event.target.classList?.contains('badge-cb'))markDirty();});
+document.addEventListener('click',event=>{if(!event.target.closest?.('#moreActions'))closeMoreActions();});
+document.querySelectorAll('#moreActions .more-menu button').forEach(btn=>btn.addEventListener('click',closeMoreActions));
+renderBadges();
+fetchSharedBadges();
+window.addEventListener('storage',event=>{if(event.key==='zrh_news_badges'){sharedBadges=loadLocalBadges();renderBadges();}});
+compareText();
+</script>
+</body>
+</html>

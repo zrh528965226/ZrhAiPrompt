@@ -1,0 +1,70 @@
+{
+  "uuid": "21d891de-58eb-4ba2-a77a-65a81360c685",
+  "historyId": "f401214c8a9b3650236e2642b7226449",
+  "testCaseId": "2a8e2b8b1790567d72c4c8602e083d9d",
+  "name": "新建卡片可被搜索到",
+  "fullName": "Index.API-Write.admin.新建卡片可被搜索到",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; found=true",
+    "trace": "Target: GET /api/prompts?search=__index_api_test_1781276487459_title_900539746_updated\nExpected: 200 + contains synthetic prompt\nActual: 200; found=true"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Write"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompts?search=__index_api_test_1781276487459_title_900539746_updated"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "21d891de-58eb-4ba2-a77a-65a81360c685-details",
+      "source": "21d891de-58eb-4ba2-a77a-65a81360c685-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276508353,
+  "stop": 1781276508353
+}

@@ -1,0 +1,70 @@
+{
+  "uuid": "c9b00afc-a60d-4c4e-98f9-9f962d577f71",
+  "historyId": "46e354e9f1d463f64ac6b5b943d6e082",
+  "testCaseId": "c9c24513fed697cb3970f64fa12274a6",
+  "name": "读取最近活动日志",
+  "fullName": "Index.API-Activities.admin.读取最近活动日志",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; count=5",
+    "trace": "Target: GET /api/activities?limit=5\nExpected: 200 + array\nActual: 200; count=5"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Activities"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/activities?limit=5"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "c9b00afc-a60d-4c4e-98f9-9f962d577f71-details",
+      "source": "c9b00afc-a60d-4c4e-98f9-9f962d577f71-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276508237,
+  "stop": 1781276508237
+}

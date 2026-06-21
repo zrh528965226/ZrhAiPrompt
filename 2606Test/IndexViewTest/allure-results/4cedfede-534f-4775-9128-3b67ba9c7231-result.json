@@ -1,0 +1,70 @@
+{
+  "uuid": "4cedfede-534f-4775-9128-3b67ba9c7231",
+  "historyId": "2032e4d82ccaf31fc4adca512807b396",
+  "testCaseId": "b957f735ac03828171a03e1f5aca310e",
+  "name": "空卡片保存返回 400",
+  "fullName": "IndexView.API-Negative.admin.空卡片保存返回 400",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "400; keys=error; body={\"error\":\"Invalid item\"}",
+    "trace": "Target: POST /api/prompt\nExpected: 400\nActual: 400; keys=error; body={\"error\":\"Invalid item\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Negative"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/prompt"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "4cedfede-534f-4775-9128-3b67ba9c7231-details",
+      "source": "4cedfede-534f-4775-9128-3b67ba9c7231-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284181284,
+  "stop": 1781284181284
+}

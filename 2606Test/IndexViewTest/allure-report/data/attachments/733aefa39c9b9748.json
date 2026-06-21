@@ -1,0 +1,18 @@
+{
+  "suite": "UI",
+  "account": "普通用户",
+  "role": "user",
+  "target": "1440x900",
+  "expected": "no horizontal overflow",
+  "actual": "overflow=false; scrollWidth=1440; cards=40",
+  "message": "",
+  "data": {
+    "innerWidth": 1440,
+    "innerHeight": 900,
+    "bodyScrollWidth": 1440,
+    "horizontalOverflow": false,
+    "cardCount": 40,
+    "columns": 5,
+    "overflowCandidates": []
+  }
+}

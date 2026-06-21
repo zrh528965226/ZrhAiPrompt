@@ -1,0 +1,70 @@
+{
+  "uuid": "305b143a-501e-4683-8a29-fb18588855bd",
+  "historyId": "c5b49258b514c1779927d972ecf8650f",
+  "testCaseId": "d3dc78f0df1cc8c120260698089ed113",
+  "name": "读取设置 nw_cfg3",
+  "fullName": "IndexView.API-Settings.user.读取设置 nw_cfg3",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=deepseek,minimax,selectedModel,cardTypes,cardCategories,relations,aiStyles,accountFlows; body={\"deepseek\":{\"key\":\"\",\"url\":\"https://api.deepseek.com\",\"model\":\"deepseek-chat\"},\"minimax\":{\"key\":\"\",\"group\":\"2036015227660673311\",\"model\":\"MiniMax-M2.7\",\"region",
+    "trace": "Target: GET /api/settings/nw_cfg3\nExpected: 200 JSON\nActual: 200; keys=deepseek,minimax,selectedModel,cardTypes,cardCategories,relations,aiStyles,accountFlows; body={\"deepseek\":{\"key\":\"\",\"url\":\"https://api.deepseek.com\",\"model\":\"deepseek-chat\"},\"minimax\":{\"key\":\"\",\"group\":\"2036015227660673311\",\"model\":\"MiniMax-M2.7\",\"region"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Settings"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/settings/nw_cfg3"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "305b143a-501e-4683-8a29-fb18588855bd-details",
+      "source": "305b143a-501e-4683-8a29-fb18588855bd-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284162399,
+  "stop": 1781284162399
+}

@@ -1,0 +1,10 @@
+{
+  "suite": "API-Negative",
+  "account": "普通用户",
+  "role": "user",
+  "target": "POST /api/activities",
+  "expected": "400",
+  "actual": "400; keys=error; body={\"error\":\"Missing required fields\"}",
+  "message": "",
+  "data": null
+}

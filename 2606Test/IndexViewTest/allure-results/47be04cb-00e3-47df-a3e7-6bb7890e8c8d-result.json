@@ -1,0 +1,70 @@
+{
+  "uuid": "47be04cb-00e3-47df-a3e7-6bb7890e8c8d",
+  "historyId": "53f2c3412e7af1e6427c284700411716",
+  "testCaseId": "af68a7296fc128e77fec63496761c30f",
+  "name": "卡片移入回收站",
+  "fullName": "IndexView.API-Recycle.admin.卡片移入回收站",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=success,message; body={\"success\":true,\"message\":\"Moved to recycle bin successfully.\"}",
+    "trace": "Target: POST /api/recycle-bin/prompts\nExpected: 200\nActual: 200; keys=success,message; body={\"success\":true,\"message\":\"Moved to recycle bin successfully.\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Recycle"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/recycle-bin/prompts"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "47be04cb-00e3-47df-a3e7-6bb7890e8c8d-details",
+      "source": "47be04cb-00e3-47df-a3e7-6bb7890e8c8d-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284181668,
+  "stop": 1781284181668
+}

@@ -1,0 +1,10 @@
+{
+  "suite": "Static",
+  "account": "",
+  "role": "",
+  "target": "frontend/nav-auth.js",
+  "expected": "Syntax OK",
+  "actual": "Syntax OK",
+  "message": "",
+  "data": null
+}

@@ -1,0 +1,16 @@
+{
+  "suite": "UI",
+  "account": "普通用户",
+  "role": "user",
+  "target": "/IndexView.html",
+  "expected": "cards, columns, search input visible",
+  "actual": "cards=40; columns=4; search=true",
+  "message": "",
+  "data": {
+    "cardCount": 40,
+    "columns": 4,
+    "searchExists": true,
+    "filterBar": "",
+    "pagination": "共 103 条\n‹ 上一页\n1\n2\n3\n下一页 ›\nGO"
+  }
+}

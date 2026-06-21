@@ -1,0 +1,70 @@
+{
+  "uuid": "2c2c7b49-f630-40df-9e2a-aaddd47bbdcc",
+  "historyId": "24faf4adde13172dd9f6c368f588ef7c",
+  "testCaseId": "cb8dc26255ea29a74f8761c1c428c0d7",
+  "name": "活动日志缺少字段返回 400",
+  "fullName": "IndexView.API-Negative.admin.活动日志缺少字段返回 400",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "400; keys=error; body={\"error\":\"Missing required fields\"}",
+    "trace": "Target: POST /api/activities\nExpected: 400\nActual: 400; keys=error; body={\"error\":\"Missing required fields\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Negative"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/activities"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "2c2c7b49-f630-40df-9e2a-aaddd47bbdcc-details",
+      "source": "2c2c7b49-f630-40df-9e2a-aaddd47bbdcc-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284181540,
+  "stop": 1781284181540
+}

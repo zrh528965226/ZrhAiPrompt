@@ -1,0 +1,70 @@
+{
+  "uuid": "23a084c3-9a23-4dd7-8472-bc7ecdbc74b9",
+  "historyId": "7f349abb8fd12184e416ad2b5d5d2574",
+  "testCaseId": "bfc0579205f68b7b06de08ca333f5629",
+  "name": "读取设置 zrh_fav_tags",
+  "fullName": "IndexView.API-Settings.user.读取设置 zrh_fav_tags",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=value; body={\"value\":[\"Gpt2\"]}",
+    "trace": "Target: GET /api/settings/zrh_fav_tags\nExpected: 200 JSON\nActual: 200; keys=value; body={\"value\":[\"Gpt2\"]}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Settings"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/settings/zrh_fav_tags"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "23a084c3-9a23-4dd7-8472-bc7ecdbc74b9-details",
+      "source": "23a084c3-9a23-4dd7-8472-bc7ecdbc74b9-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284162392,
+  "stop": 1781284162392
+}

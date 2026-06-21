@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Headlines</title>
+<link rel="stylesheet" href="../assets/css/ui-system.css?v=20260606a">
+<style>
+:root{--bg:#f0f2f5;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#f59e0b;--accent-dark:#b45309;--danger:#dc2626;--glass:rgba(255,255,255,.72)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:"Plus Jakarta Sans","Noto Sans SC",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes pubGlow{0%{box-shadow:0 0 0 0 rgba(52,211,153,.5)}70%{box-shadow:0 0 18px 6px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 transparent}}
+
+.popup-page{height:100vh;display:flex;flex-direction:column;gap:16px;padding:20px;overflow:hidden;background:linear-gradient(135deg,#f0f2f5 0%,#e8ecf1 50%,#f0f2f5 100%)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 16px;flex-wrap:wrap;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:16px;border:1px solid rgba(255,255,255,.85);box-shadow:0 2px 12px rgba(15,23,42,.04)}
+.head-left{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.title{font-size:1.05rem;font-weight:800;background:linear-gradient(135deg,#b45309,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.02em}
+.title-input{width:260px;border:1px solid var(--line);border-radius:10px;background:rgba(248,250,252,.8);color:var(--text);outline:none;padding:7px 12px;font-size:.86rem;font-weight:600;transition:all .2s}
+.title-input:focus{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(245,158,11,.12);background:#fff}
+.title-input::placeholder{color:#94a3b8;font-weight:500}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.status-chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:rgba(241,245,249,.85);color:#64748b;font-size:.72rem;font-weight:800;border:1px solid rgba(226,232,240,.85)}
+.status-chip.is-dirty{background:#fff7ed;color:#b45309;border-color:#fed7aa}
+.status-chip.is-saving{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.status-chip.is-saved{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.status-chip.is-error{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:10px;padding:8px 14px;font-size:.82rem;font-weight:800;cursor:pointer;transition:all .2s}
+.btn:hover{border-color:#cbd5e1;background:#fff7ed;color:var(--accent-dark);transform:translateY(-1px);box-shadow:0 4px 12px rgba(245,158,11,.12)}
+.btn:active{transform:translateY(0);box-shadow:none}
+.btn.primary{background:linear-gradient(135deg,#f59e0b,#d97706);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(245,158,11,.28)}
+.btn.primary:hover{box-shadow:0 6px 20px rgba(245,158,11,.38);transform:translateY(-1px)}
+
+.layout{display:flex;flex-direction:column;min-height:0;flex:1}
+.cards{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;padding:4px 4px 20px;align-content:start}
+.cards.list-view{grid-template-columns:1fr}
+.cards::-webkit-scrollbar{width:5px}.cards::-webkit-scrollbar-thumb{background:rgba(0,0,0,.1);border-radius:6px}
+
+.headline-card{min-height:380px;height:420px;background:var(--card);border:1px solid rgba(226,232,240,.7);border-radius:20px;box-shadow:0 8px 32px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.04);padding:18px;display:flex;flex-direction:column;gap:12px;transition:all .35s cubic-bezier(.4,0,.2,1);animation:cardIn .4s ease both}
+.headline-card:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(15,23,42,.1),0 2px 6px rgba(15,23,42,.04);border-color:rgba(203,213,225,.9)}
+.cards.list-view .headline-card{height:auto;min-height:0;display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1fr) minmax(220px,1.4fr);align-items:start}
+.cards.list-view .headline-card .field{min-width:0}
+.cards.list-view .headline-card textarea{min-height:88px}
+
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.card-top-right{display:flex;align-items:center;gap:5px}
+.card-index{font-size:.72rem;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-dark));border:none;border-radius:999px;padding:5px 11px;letter-spacing:.02em;box-shadow:0 2px 8px rgba(245,158,11,.25)}
+.delete{border:none;background:transparent;color:var(--muted);border-radius:8px;padding:5px 8px;font-size:.74rem;font-weight:700;cursor:pointer;transition:all .2s;opacity:.6}
+.delete:hover{background:#fef2f2;color:var(--danger);opacity:1}
+.pub-btn{border:none;border-radius:8px;padding:5px 10px;font-size:.74rem;font-weight:700;cursor:pointer;transition:all .25s;background:transparent;color:var(--muted);opacity:.6}
+.pub-btn:hover{background:#f0fdf4;color:#15803d;opacity:1}
+.pub-btn.is-pub{background:linear-gradient(135deg,#dcfce7,#bbf7d0);color:#166534;opacity:1;box-shadow:0 2px 8px rgba(34,197,94,.15)}
+
+.copy-btn{border:none;background:transparent;color:var(--muted);border-radius:6px;padding:3px 8px;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .2s;opacity:.5}
+.copy-btn:hover{background:#f1f5f9;color:var(--text);opacity:1}
+
+.headline-card.published{border:3px solid transparent;background-image:linear-gradient(var(--card),var(--card)),linear-gradient(135deg,#6ee7b7,#34d399,#10b981,#6ee7b7);background-origin:padding-box,border-box;background-clip:padding-box,border-box;animation:cardIn .4s ease both,pubGlow .6s ease}
+
+.field{display:flex;flex-direction:column;gap:5px;min-height:0;flex-shrink:0}
+.field label{font-size:.7rem;font-weight:800;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.input,.textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:rgba(248,250,252,.6);color:var(--text);outline:none;padding:9px 12px;font-size:.84rem;transition:all .2s}
+.input:focus,.textarea:focus{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(245,158,11,.1);background:#fff}
+.textarea{resize:none;line-height:1.65;flex:1;min-height:80px}
+.text-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.count{font-size:.7rem;color:var(--muted);font-weight:700;opacity:.6}
+
+.badge-list{display:flex;align-items:center;gap:6px;overflow-x:auto;max-width:min(52vw,520px);padding:2px 0;white-space:nowrap}
+.badge-list::-webkit-scrollbar{height:3px}.badge-list::-webkit-scrollbar-thumb{background:rgba(0,0,0,.08);border-radius:6px}
+.badge{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:linear-gradient(135deg,#fff7ed,#fef3c7);border:1px solid #fed7aa;color:#9a3412;font-size:.72rem;font-weight:800;flex-shrink:0;cursor:pointer;transition:all .2s;gap:4px}
+.badge:hover{box-shadow:0 2px 8px rgba(245,158,11,.15);transform:translateY(-1px)}
+.badge input[type=checkbox]{accent-color:var(--accent)}
+
+@media(max-width:820px){.popup-page{overflow:auto;height:auto;min-height:100vh;padding:14px}.head{align-items:flex-start;flex-direction:column;padding:10px 12px}.head-left{width:100%}.title-input{flex:1;width:auto}.actions{width:100%}.badge-list{max-width:100%;flex:1}.cards{overflow:visible}.headline-card{height:auto;min-height:400px}}
+</style>
+</head>
+<body>
+<main class="popup-page">
+  <header class="head">
+    <div class="head-left">
+      <div class="title">Headlines</div>
+      <input class="title-input" id="customTitle" type="text" maxlength="30" placeholder="输入标题（选填，不填则用Card1标题）" oninput="updateCustomTitle(this.value)">
+    </div>
+    <div class="actions">
+      <div class="badge-list" id="badgeList"></div>
+      <span class="status-chip is-saved" id="saveStatus">已保存</span>
+      <button class="btn" type="button" onclick="toggleHeadlinesView()" id="viewBtn">列表视图</button>
+      <button class="btn" type="button" onclick="copyAllCards()">批量复制</button>
+      <button class="btn" type="button" onclick="publishAllCards()">全部发布</button>
+      <button class="btn" type="button" onclick="saveToBlog()" id="saveBtn">保存</button>
+      <button class="btn primary" type="button" onclick="addCard()">新增卡片</button>
+    </div>
+  </header>
+  <section class="layout">
+    <div class="cards" id="cards"></div>
+  </section>
+</main>
+<script>
+var state=loadState();
+var sharedBadges=[];
+var headlinesView='cards';
+function loadState(){
+  // Headlines 弹窗每次重新打开都从全新的 Card1 开始，不保留上一次草稿。
+  try{localStorage.removeItem('content_popup_headlines_v1');}catch(e){}
+  return {cards:[newCard()],customTitle:''};
+}
+function saveState(){return state;}
+function setSaveStatus(text,type){
+  const el=document.getElementById('saveStatus');
+  if(!el)return;
+  el.textContent=text;
+  el.className='status-chip '+(type?`is-${type}`:'');
+}
+function markDirty(){setSaveStatus('未保存','dirty');}
+function newCard(){return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:'',link:'',text:'',published:false};}
+function addCard(){state.cards.push(newCard());saveState();markDirty();render();}
+function deleteCard(id){if(state.cards.length===1){state.cards=[newCard()];}else{state.cards=state.cards.filter(card=>card.id!==id);}saveState();markDirty();render();}
+function updateCard(id,key,value){const card=state.cards.find(item=>item.id===id);if(!card)return;card[key]=value;saveState();markDirty();renderCounts();}
+function toggleCardPublished(id){const card=state.cards.find(item=>item.id===id);if(!card)return;card.published=!card.published;saveState();markDirty();render();}
+function isAllPublished(){return state.cards.length>0&&state.cards.every(c=>c.published);}
+function toggleHeadlinesView(){headlinesView=headlinesView==='cards'?'list':'cards';render();}
+function publishAllCards(){state.cards.forEach(card=>{card.published=true;});saveState();markDirty();render();}
+function copyToClipboard(text){
+  if(navigator.clipboard&&window.isSecureContext){
+    return navigator.clipboard.writeText(text);
+  }
+  const ta=document.createElement('textarea');
+  ta.value=text;ta.style.cssText='position:fixed;left:-9999px;top:-9999px;opacity:0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');return Promise.resolve();}
+  catch(e){return Promise.reject(e);}
+  finally{ta.remove();}
+}
+function showCopyToast(msg){
+  const t=document.createElement('div');t.textContent=msg;
+  t.style.cssText='position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-8px);background:rgba(15,23,42,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#f8fafc;padding:10px 20px;border-radius:12px;z-index:9999;font-size:13px;font-weight:600;pointer-events:none;transition:all .35s cubic-bezier(.4,0,.2,1);opacity:0;box-shadow:0 8px 24px rgba(15,23,42,.2);';
+  document.body.appendChild(t);
+  requestAnimationFrame(()=>{t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';});
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(-8px)';setTimeout(()=>t.remove(),350);},1500);
+}
+function copyCard(id){
+  const card=state.cards.find(item=>item.id===id);if(!card)return;
+  const parts=[];
+  if(card.title)parts.push(card.title);
+  if(card.link)parts.push(card.link);
+  if(card.text)parts.push(card.text);
+  const text=parts.join('\n');
+  copyToClipboard(text).then(()=>{
+    const btn=document.querySelector(`[data-copy-for="${id}"]`);
+    if(btn){btn.textContent='已复制';setTimeout(()=>{btn.textContent='复制';},1200);}
+    showCopyToast('已复制到剪贴板');
+  }).catch(()=>{showCopyToast('复制失败');});
+}
+function copyAllCards(){
+  const text=state.cards.map((card,index)=>{
+    const parts=[`Card ${index+1}`];
+    if(card.title)parts.push(card.title);
+    if(card.link)parts.push(card.link);
+    if(card.text)parts.push(card.text);
+    return parts.join('\n');
+  }).join('\n\n');
+  copyToClipboard(text).then(()=>showCopyToast('已批量复制全部卡片')).catch(()=>showCopyToast('批量复制失败'));
+}
+function getAuthToken(){try{return localStorage.getItem('auth_token')||parent?.localStorage?.getItem('auth_token')||'';}catch(e){return localStorage.getItem('auth_token')||'';}}
+function loadLocalBadges(){try{const data=JSON.parse(localStorage.getItem('zrh_news_badges')||'[]');return Array.isArray(data)?data:[];}catch(e){return [];}}
+async function fetchSharedBadges(){
+  try{
+    const res=await fetch('/api/settings/zrh_news_badges',{headers:{Authorization:'Bearer '+getAuthToken()}});
+    if(res.ok){
+      const data=await res.json();
+      if(Array.isArray(data)&&data.length){sharedBadges=data;localStorage.setItem('zrh_news_badges',JSON.stringify(sharedBadges));}
+      else{sharedBadges=loadLocalBadges();}
+    }else{sharedBadges=loadLocalBadges();}
+  }catch(e){sharedBadges=loadLocalBadges();}
+  renderBadges();
+}
+function countText(value){return Array.from(String(value||'').replace(/\s/g,'')).length;}
+function esc(value){return String(value||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function renderCards(){
+  const cardsEl=document.getElementById('cards');
+  cardsEl.classList.toggle('list-view',headlinesView==='list');
+  const viewBtn=document.getElementById('viewBtn');
+  if(viewBtn)viewBtn.textContent=headlinesView==='list'?'卡片视图':'列表视图';
+  cardsEl.innerHTML=state.cards.map((card,index)=>`
+    <article class="headline-card${card.published?' published':''}" data-card-id="${card.id}" draggable="true" ondragstart="startCardDrag(event,'${card.id}')" ondragover="event.preventDefault()" ondrop="dropCard(event,'${card.id}')">
+      <div class="card-top"><span class="card-index">Card ${index+1}</span><div class="card-top-right"><button class="pub-btn${card.published?' is-pub':''}" type="button" onclick="toggleCardPublished('${card.id}')">${card.published?'已发布':'发布'}</button><button class="delete" type="button" onclick="deleteCard('${card.id}')">删除</button></div></div>
+      <div class="field"><label>标题</label><input class="input" value="${esc(card.title)}" oninput="updateCard('${card.id}','title',this.value)" placeholder="输入标题"></div>
+      <div class="field"><label>链接</label><input class="input" value="${esc(card.link)}" oninput="updateCard('${card.id}','link',this.value)" placeholder="https://"></div>
+      <div class="field" style="flex:1"><div class="text-head"><label>文本</label><button class="copy-btn" type="button" data-copy-for="${card.id}" onclick="copyCard('${card.id}')">复制</button><span class="count" data-count-for="${card.id}">${countText(card.text)} 字</span></div><textarea class="textarea" oninput="updateCard('${card.id}','text',this.value)" placeholder="输入正文">${esc(card.text)}</textarea></div>
+    </article>`).join('');
+}
+var draggingCardId='';
+function startCardDrag(event,id){draggingCardId=id;event.dataTransfer?.setData('text/plain',id);}
+function dropCard(event,targetId){
+  event.preventDefault();
+  const sourceId=draggingCardId||event.dataTransfer?.getData('text/plain');
+  if(!sourceId||sourceId===targetId)return;
+  const from=state.cards.findIndex(card=>card.id===sourceId);
+  const to=state.cards.findIndex(card=>card.id===targetId);
+  if(from<0||to<0)return;
+  const [card]=state.cards.splice(from,1);
+  state.cards.splice(to,0,card);
+  draggingCardId='';
+  saveState();markDirty();render();
+}
+function renderCounts(){state.cards.forEach(card=>{const el=document.querySelector(`[data-count-for="${card.id}"]`);if(el)el.textContent=`${countText(card.text)} 字`;});}
+var selectedBadges=[];
+function renderBadges(){document.getElementById('badgeList').innerHTML=sharedBadges.length?sharedBadges.map(b=>`<label class="badge" style="cursor:pointer;gap:4px"><input type="checkbox" class="badge-cb" value="${esc(b)}" ${selectedBadges.includes(b)?'checked':''}>${esc(b)}</label>`).join(''):'<span style="color:#94a3b8;font-size:.8rem">暂无角标</span>';}
+function render(){renderCards();renderBadges();const ti=document.getElementById('customTitle');if(ti&&ti.value!==state.customTitle)ti.value=state.customTitle||'';}
+function updateCustomTitle(value){state.customTitle=value;saveState();markDirty();}
+function buildHeadlinesTitle(){
+  if(state.customTitle&&state.customTitle.trim()) return state.customTitle.trim();
+  const first=state.cards.find(c=>c.title);
+  return first?first.title:'Headlines';
+}
+function buildHeadlinesHtml(){
+  return state.cards.map((card,i)=>{
+    const parts=[];
+    parts.push(`<h2>Card ${i+1}` + (card.title?` — ${card.title}`:'') + `</h2>`);
+    if(card.link)parts.push(`<p><a href="${card.link}" target="_blank">${card.link}</a></p>`);
+    if(card.text)parts.push(`<p>${card.text.replace(/\n/g,'<br>')}</p>`);
+    return parts.join('\n');
+  }).join('\n<hr>\n');
+}
+function buildHeadlinesSummary(){
+  const titles=state.cards.map(c=>c.title).filter(Boolean);
+  return titles.length?titles.join(' | '):'';
+}
+async function saveToBlog(){
+  const btn=document.getElementById('saveBtn');
+  btn.textContent='保存中…';btn.disabled=true;
+  setSaveStatus('保存中','saving');
+  try{
+    const p=parent;
+    const collection=p.notes||p.newsItems;
+    const normalizeParentItem=p.normalizeBlogItem||p.normalizeNewsItem;
+    const refreshParent=()=>{if(typeof p.refreshBlogView==='function')p.refreshBlogView();else{p.renderTags?.();p.renderView?.();}};
+    if(!p||!Array.isArray(collection)||typeof p.save!=='function') throw new Error('无法访问父级内容页面');
+    const now=Date.now();
+    const existingId=window.__blogItemId;
+    const existing=existingId?collection.find(n=>n.id===existingId):null;
+    const checkedBadges=Array.from(document.querySelectorAll('.badge-cb:checked')).map(cb=>cb.value);
+    const allPub=isAllPublished();
+    if(existing){
+      existing.title=buildHeadlinesTitle();
+      existing.summary=buildHeadlinesSummary();
+      existing.content=buildHeadlinesHtml();
+      existing.badges=checkedBadges;
+      existing.published=allPub;
+      existing.updatedAt=now;
+      existing._headlinesData=JSON.parse(JSON.stringify(state));
+    }else{
+      const id=(p.genId||genId)();
+      const item={
+        id, title:buildHeadlinesTitle(), summary:buildHeadlinesSummary(),
+        content:buildHeadlinesHtml(), imgs:[], tags:['Headlines'], badges:checkedBadges,
+        published:allPub,
+        status:'draft', publishAt:'', slug:'', metaDescription:'', seoKeywords:'',
+        createdAt:now, updatedAt:now,
+        _headlinesData:JSON.parse(JSON.stringify(state))
+      };
+      if(typeof normalizeParentItem==='function') Object.assign(item, normalizeParentItem(item));
+      collection.push(item);
+      window.__blogItemId=item.id;
+    }
+    const result=await p.save();
+    if(result&&result.ok===false) throw new Error(result.message||'保存失败');
+    refreshParent();
+    saveState();
+    btn.textContent='已保存';
+    setSaveStatus('已保存','saved');
+    setTimeout(()=>{btn.textContent='保存';btn.disabled=false;},1500);
+  }catch(e){
+    console.error('保存到博客失败:',e);
+    btn.textContent='保存失败';
+    setSaveStatus('保存失败','error');
+    setTimeout(()=>{btn.textContent='保存';btn.disabled=false;setSaveStatus('未保存','dirty');},2000);
+  }
+}
+function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+render();
+fetchSharedBadges();
+document.addEventListener('change',e=>{if(e.target.classList?.contains('badge-cb'))markDirty();});
+window.addEventListener('storage',e=>{if(e.key==='zrh_news_badges'){sharedBadges=loadLocalBadges();renderBadges();}});
+</script>
+</body>
+</html>

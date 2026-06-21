@@ -1,0 +1,70 @@
+{
+  "uuid": "e6b412bc-3b76-4a04-a386-3a86276c7a0e",
+  "historyId": "9b3f82fe0deaf1185b8cc79dc2c680b3",
+  "testCaseId": "d038419fd5e61f9b87724e751771e83d",
+  "name": "GET /api/prompts 兼容全量数组",
+  "fullName": "Index.API-Read.user.GET /api/prompts 兼容全量数组",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; count=1020",
+    "trace": "Target: GET /api/prompts\nExpected: 200 + array\nActual: 200; count=1020"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Read"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/prompts"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "e6b412bc-3b76-4a04-a386-3a86276c7a0e-details",
+      "source": "e6b412bc-3b76-4a04-a386-3a86276c7a0e-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487679,
+  "stop": 1781276487679
+}

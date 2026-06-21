@@ -1,0 +1,70 @@
+{
+  "uuid": "b268bcb0-0901-4ee2-8adf-390cb32c94b1",
+  "historyId": "46c6c36a0af1c3131ddbdf454dc58c1e",
+  "testCaseId": "611dfb7c77f255a65e09a2623fdd972a",
+  "name": "批量导入空数组返回 400",
+  "fullName": "Index.API-Negative.admin.批量导入空数组返回 400",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "400; keys=error; body={\"error\":\"Empty array not allowed to prevent accidental deletion\"}",
+    "trace": "Target: POST /api/prompts\nExpected: 400\nActual: 400; keys=error; body={\"error\":\"Empty array not allowed to prevent accidental deletion\"}"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Negative"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "minor"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "POST /api/prompts"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "b268bcb0-0901-4ee2-8adf-390cb32c94b1-details",
+      "source": "b268bcb0-0901-4ee2-8adf-390cb32c94b1-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276507792,
+  "stop": 1781276507792
+}

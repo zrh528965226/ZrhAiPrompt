@@ -1,0 +1,10 @@
+{
+  "suite": "API-Negative",
+  "account": "管理员",
+  "role": "admin",
+  "target": "POST /api/prompts",
+  "expected": "400",
+  "actual": "400; keys=error; body={\"error\":\"Empty array not allowed to prevent accidental deletion\"}",
+  "message": "",
+  "data": null
+}

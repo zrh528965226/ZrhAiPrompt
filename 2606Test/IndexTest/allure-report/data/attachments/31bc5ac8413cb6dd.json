@@ -1,0 +1,10 @@
+{
+  "suite": "API-Recycle",
+  "account": "管理员",
+  "role": "admin",
+  "target": "POST /api/recycle-bin/prompts",
+  "expected": "200",
+  "actual": "200; keys=success,message; body={\"success\":true,\"message\":\"Moved to recycle bin successfully.\"}",
+  "message": "",
+  "data": null
+}

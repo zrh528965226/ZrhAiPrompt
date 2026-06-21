@@ -1,0 +1,70 @@
+{
+  "uuid": "7ed3e73c-e260-4cac-ac15-b54b473cb495",
+  "historyId": "b8e41e8bb3ebc4bc5734f2a1b7c78cd9",
+  "testCaseId": "e839ede6ff5e97e048dbe0ed4cb7eab3",
+  "name": "读取设置 ai_config",
+  "fullName": "Index.API-Settings.user.读取设置 ai_config",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=gpt2,aiDrawing,ai6800BaseUrl,deepseek,minimax,minimaxRegion,minimaxGroupId; body={\"gpt2\":{\"url\":\"https://api.lk888.ai\"},\"aiDrawing\":{\"url\":\"https://ggapi.timiai.cc\"},\"ai6800BaseUrl\":\"https://api.lk888.ai\",\"deepseek\":{\"url\":\"https://api.deeps",
+    "trace": "Target: GET /api/settings/ai_config\nExpected: 200 JSON\nActual: 200; keys=gpt2,aiDrawing,ai6800BaseUrl,deepseek,minimax,minimaxRegion,minimaxGroupId; body={\"gpt2\":{\"url\":\"https://api.lk888.ai\"},\"aiDrawing\":{\"url\":\"https://ggapi.timiai.cc\"},\"ai6800BaseUrl\":\"https://api.lk888.ai\",\"deepseek\":{\"url\":\"https://api.deeps"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "Index System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Settings"
+    },
+    {
+      "name": "subSuite",
+      "value": "普通用户 (user)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "user"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "普通用户"
+    },
+    {
+      "name": "role",
+      "value": "user"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/settings/ai_config"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "7ed3e73c-e260-4cac-ac15-b54b473cb495-details",
+      "source": "7ed3e73c-e260-4cac-ac15-b54b473cb495-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781276487815,
+  "stop": 1781276487815
+}

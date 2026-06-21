@@ -1,0 +1,10 @@
+{
+  "suite": "API-Recycle",
+  "account": "管理员",
+  "role": "admin",
+  "target": "GET /api/prompt/900539746",
+  "expected": "404",
+  "actual": "404; keys=error; body={\"error\":\"Prompt not found\"}",
+  "message": "",
+  "data": null
+}

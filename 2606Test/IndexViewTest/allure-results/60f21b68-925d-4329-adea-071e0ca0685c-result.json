@@ -1,0 +1,70 @@
+{
+  "uuid": "60f21b68-925d-4329-adea-071e0ca0685c",
+  "historyId": "f1a086094073122c20fddc8881dec079",
+  "testCaseId": "5171d7a299a52925a109b60d6cf84bcf",
+  "name": "不存在的设置 key 返回 200/null",
+  "fullName": "IndexView.API-Settings.admin.不存在的设置 key 返回 200/null",
+  "status": "passed",
+  "stage": "finished",
+  "statusDetails": {
+    "message": "200; keys=none; body=null",
+    "trace": "Target: GET /api/settings/__index_api_test_1781284161951_missing__\nExpected: 200 + null or object\nActual: 200; keys=none; body=null"
+  },
+  "labels": [
+    {
+      "name": "parentSuite",
+      "value": "IndexView System Test"
+    },
+    {
+      "name": "suite",
+      "value": "API-Settings"
+    },
+    {
+      "name": "subSuite",
+      "value": "管理员 (admin)"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    },
+    {
+      "name": "framework",
+      "value": "custom-node-runner"
+    },
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "host",
+      "value": "local"
+    },
+    {
+      "name": "tag",
+      "value": "admin"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "account",
+      "value": "管理员"
+    },
+    {
+      "name": "role",
+      "value": "admin"
+    },
+    {
+      "name": "target",
+      "value": "GET /api/settings/__index_api_test_1781284161951_missing__"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "60f21b68-925d-4329-adea-071e0ca0685c-details",
+      "source": "60f21b68-925d-4329-adea-071e0ca0685c-details.json",
+      "type": "application/json"
+    }
+  ],
+  "start": 1781284181139,
+  "stop": 1781284181139
+}

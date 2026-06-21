@@ -1,0 +1,10 @@
+{
+  "suite": "Cleanup",
+  "account": "管理员",
+  "role": "admin",
+  "target": "POST /api/settings/zrh_fav_tags",
+  "expected": "200 restore original value",
+  "actual": "200; keys=success; body={\"success\":true}",
+  "message": "",
+  "data": null
+}

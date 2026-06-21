@@ -1,0 +1,30 @@
+{
+  "suite": "API-Settings",
+  "account": "管理员",
+  "role": "admin",
+  "target": "POST/GET /api/settings/zrh_custom_tags",
+  "expected": "write 200 and read back changed value",
+  "actual": "write=200; read=200",
+  "message": "",
+  "data": {
+    "before": {
+      "value": [
+        "Ai特靠谱",
+        "101车库",
+        "一图看世界",
+        "比Ta美",
+        "文案"
+      ]
+    },
+    "after": {
+      "value": [
+        "Ai特靠谱",
+        "101车库",
+        "一图看世界",
+        "比Ta美",
+        "文案",
+        "__index_api_test_1781276487459_custom__"
+      ]
+    }
+  }
+}

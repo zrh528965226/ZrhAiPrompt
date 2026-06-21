@@ -1,0 +1,46 @@
+{
+  "suite": "UI",
+  "account": "普通用户",
+  "role": "user",
+  "target": "390x844",
+  "expected": "no horizontal overflow",
+  "actual": "overflow=false; scrollWidth=390; innerWidth=390",
+  "message": "",
+  "data": {
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "bodyScrollWidth": 390,
+    "horizontalOverflow": false,
+    "cardCount": 40,
+    "columns": 1,
+    "overflowCandidates": [
+      {
+        "tag": "div",
+        "id": "",
+        "className": "sb",
+        "x": 332,
+        "width": 118,
+        "right": 450,
+        "text": "🔍"
+      },
+      {
+        "tag": "input",
+        "id": "si",
+        "className": "si",
+        "x": 332,
+        "width": 118,
+        "right": 450,
+        "text": ""
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "className": "sic",
+        "x": 422,
+        "width": 18,
+        "right": 440,
+        "text": "🔍"
+      }
+    ]
+  }
+}
