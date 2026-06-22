@@ -193,14 +193,16 @@ function render(){
     inner.style.transform=`translate(${offsetX}px,${offsetY}px) scale(${scale})`;
     const board=$('#board');
     if(board) {
-      board.style.backgroundImage='radial-gradient(circle,#e2e8f0 1px,transparent 1px)';
+      board.style.backgroundImage='radial-gradient(circle,var(--dot) 1px,transparent 1px)';
       board.style.backgroundSize=`${24*scale}px ${24*scale}px`;
       board.style.backgroundPosition=`${offsetX}px ${offsetY}px`;
     }
     const zoomLabel = $('#zoomLabel'); if(zoomLabel) zoomLabel.textContent=Math.round(scale*100)+'%';
+    updateWordStat();
     const emptyState = $('#emptyState'); if(emptyState) emptyState.style.display=cards.length===0?'':'none';
     inner.querySelectorAll('.card').forEach(el=>el.remove());
     cards.forEach(card=>{
+      if(hiddenTypes.has(card.type))return;
       const t=CARD_TYPES[card.type]||{label:'未知',icon:'❓',color:'#cccccc',border:'#999999'};
       const el=document.createElement('div');
       el.className='card'+(selected.includes(card.id)?' selected':'');
@@ -241,6 +243,7 @@ function renderConnections(){
   connections.forEach(conn=>{
     const from=cards.find(c=>c.id===conn.from),to=cards.find(c=>c.id===conn.to);
     if(!from||!to)return;
+    if(hiddenTypes.has(from.type)||hiddenTypes.has(to.type))return;
     const x1=from.x+140,y1=from.y+40,x2=to.x+140,y2=to.y+40;
     const mx=(x1+x2)/2,my=(y1+y2)/2;
     const rel=RELATIONS.find(r=>r.value===conn.relation)||RELATIONS[0];
@@ -259,7 +262,7 @@ function renderConnections(){
     const lw=rel.label.length*14+16;
     const bg=document.createElementNS('http://www.w3.org/2000/svg','rect');
     bg.setAttribute('x',mx-lw/2);bg.setAttribute('y',my-22);bg.setAttribute('width',lw);bg.setAttribute('height',22);
-    bg.setAttribute('rx',11);bg.setAttribute('fill','#FFF0F3cc');bg.setAttribute('stroke',rel.color);bg.setAttribute('stroke-width','1');
+    bg.setAttribute('rx',11);bg.style.fill='var(--card)';bg.setAttribute('fill-opacity','0.92');bg.setAttribute('stroke',rel.color);bg.setAttribute('stroke-width','1');
     bg.style.pointerEvents='all';bg.style.cursor='pointer';
     bg.addEventListener('click', showMenu);
     g.appendChild(bg);
@@ -390,6 +393,8 @@ $('#ctxOverlay').addEventListener('click',()=>{hideCtxMenu();hideConnEditMenu();
 
 let currentEditConnId=null;
 let boxSelectMode=false, boxSelecting=false, boxStartX=0, boxStartY=0, initialCardPositions={};
+let hiddenTypes=new Set();
+function isCardVisible(card){ return card && !hiddenTypes.has(card.type); }
 
 function showConnEditMenu(x,y,connId){
   currentEditConnId=connId; const menu=$('#connEditMenu'); menu.style.left=x+'px'; menu.style.top=y+'px'; menu.style.display='';
@@ -690,13 +695,26 @@ function renderTimeline(){
   }).join('');
 }
 
-function renderExport(){
+let exportFormat='text';
+function buildExportText(){
   const chars=cards.filter(c=>c.type==='character'),others=cards.filter(c=>c.type!=='character');
   let t='═══ 小说素材导出 ═══\n\n';
   if(chars.length){t+='【人物设定】\n';chars.forEach(c=>{t+=`\n◆ ${c.name}\n`;if(c.description)t+=`  ${c.description}\n`;if(c.traits?.length)t+=`  特征: ${c.traits.join('、')}\n`;if(c.children?.length)c.children.forEach(ch=>{t+=`  [${ch.style||'AI'}] ${ch.content}\n`;});});}
   if(others.length){t+='\n【内容卡片】\n';others.forEach(c=>{const tp=CARD_TYPES[c.type]||{label:'未知'};t+=`\n◆ [${tp.label}] ${c.name}\n`;if(c.description)t+=`  ${c.description}\n`;if(c.children?.length)c.children.forEach(ch=>{t+=`  [${ch.style||'AI'}] ${ch.content}\n`;});});}
   if(connections.length){t+='\n【关系网络】\n';connections.forEach(cn=>{const from=cards.find(c=>c.id===cn.from),to=cards.find(c=>c.id===cn.to),rel=RELATIONS.find(r=>r.value===cn.relation);if(from&&to)t+=`  ${from.name} —[${rel?.label||'关联'}]→ ${to.name}\n`;});}
-  $('#exportPre').textContent=t;
+  return t;
+}
+function buildExportMarkdown(){
+  const chars=cards.filter(c=>c.type==='character'),others=cards.filter(c=>c.type!=='character');
+  let m='# 小说素材导出\n\n';
+  if(chars.length){ m+='## 人物设定\n\n'; chars.forEach(c=>{ m+=`### ${c.name}\n\n`; if(c.description)m+=c.description+'\n\n'; if(c.traits?.length)m+=`**特征：** ${c.traits.join('、')}\n\n`; if(c.children?.length)c.children.forEach(ch=>{ m+=`> **[${ch.style||'AI'}]** ${ch.content}\n\n`; }); }); }
+  if(others.length){ m+='## 内容卡片\n\n'; others.forEach(c=>{ const tp=CARD_TYPES[c.type]||{label:'未知'}; m+=`### [${tp.label}] ${c.name}\n\n`; if(c.description)m+=c.description+'\n\n'; if(c.children?.length)c.children.forEach(ch=>{ m+=`> **[${ch.style||'AI'}]** ${ch.content}\n\n`; }); }); }
+  if(connections.length){ m+='## 关系网络\n\n'; connections.forEach(cn=>{ const from=cards.find(c=>c.id===cn.from),to=cards.find(c=>c.id===cn.to),rel=RELATIONS.find(r=>r.value===cn.relation); if(from&&to)m+=`- **${from.name}** —（${rel?.label||'关联'}）→ **${to.name}**\n`; }); m+='\n'; }
+  return m;
+}
+function renderExport(){
+  $('#exportPre').textContent = exportFormat==='md' ? buildExportMarkdown() : buildExportText();
+  updateExportStats();
 }
 $('#exportCopy').addEventListener('click',()=>{ navigator.clipboard.writeText($('#exportPre').textContent); const b=$('#exportCopy'); b.textContent='已复制 ✓'; showToast('导出内容已复制到剪贴板！', 'success'); setTimeout(()=>b.textContent='复制全文',1500); });
 
@@ -718,6 +736,9 @@ async function switchTab(tab){
     if(urls[tab]) frame.src = urls[tab];
   }
   $('#aiPanel').style.display='none'; $('#timelinePanel').style.display='none'; $('#exportPanel').style.display='none';
+  const gp=$('#graphPanel'); if(gp) gp.style.display='none';
+  const fm=$('#filterMenu'); if(fm) fm.style.display='none';
+  const tm=$('#templateMenu'); if(tm) tm.style.display='none';
 }
 $$('.nav-tab').forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.tab)));
 
@@ -726,8 +747,10 @@ function requestSave(){
   if(!isDataLoaded)return;
   const currentBoard = boards.find(b => b.id === currentBoardId);
   if (currentBoard) { currentBoard.cards = cards; currentBoard.connections = connections; }
+  recordHistory();
+  setSaveStatus('saving');
   clearTimeout(saveTimeout);
-  saveTimeout=setTimeout(()=>{ fetch('/api/whiteboard',{ method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + localStorage.getItem('auth_token') }, body:JSON.stringify({boards, currentBoardId}) }).catch(e=>console.error('Save failed:',e)); }, 100);
+  saveTimeout=setTimeout(()=>{ fetch('/api/whiteboard',{ method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + localStorage.getItem('auth_token') }, body:JSON.stringify({boards, currentBoardId}) }).then(()=>setSaveStatus('saved')).catch(e=>{console.error('Save failed:',e); setSaveStatus('error');}); }, 100);
 }
 
 window.addEventListener('beforeunload', () => { if (isDataLoaded && boards.length > 0) { const currentBoard = boards.find(b => b.id === currentBoardId); if (currentBoard) { currentBoard.cards = cards; currentBoard.connections = connections; } const dataStr = JSON.stringify({boards, currentBoardId}); const token = localStorage.getItem('auth_token') || ''; navigator.sendBeacon(`/api/whiteboard?token=${token}`, new Blob([dataStr], {type: 'application/json'})); } });
@@ -814,3 +837,492 @@ if (btnFetchData) {
     btnFetchData.style.opacity = '1';
   });
 }
+
+/* ============================================================
+   Tier 1 upgrades: Undo/Redo · Shortcuts · Search · Save status
+   ============================================================ */
+
+/* ---------- Save status indicator ---------- */
+function setSaveStatus(state){
+  const el = $('#saveStatus'); if(!el) return;
+  if(state==='saving'){ el.textContent='● 保存中'; el.className='save-status saving'; }
+  else if(state==='saved'){ el.textContent='✓ 已保存'; el.className='save-status saved'; }
+  else if(state==='error'){ el.textContent='⚠ 未保存'; el.className='save-status error'; }
+}
+function saveNow(){
+  if(!isDataLoaded) return;
+  const cb = boards.find(b => b.id === currentBoardId);
+  if(cb){ cb.cards = cards; cb.connections = connections; }
+  clearTimeout(saveTimeout);
+  setSaveStatus('saving');
+  fetch('/api/whiteboard',{ method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + localStorage.getItem('auth_token') }, body:JSON.stringify({boards, currentBoardId}) })
+    .then(()=>{ setSaveStatus('saved'); showToast('已保存'); })
+    .catch(()=>{ setSaveStatus('error'); showToast('保存失败','error'); });
+}
+
+/* ---------- Undo / Redo (per-board snapshot history) ---------- */
+let historyStack = [], redoStack = [], historyTimer = null, historyBoardId = null;
+function snapshotState(){ return JSON.stringify({ cards, connections }); }
+function ensureHistoryBoard(){
+  if(historyBoardId !== currentBoardId){
+    historyBoardId = currentBoardId;
+    historyStack = [ snapshotState() ];
+    redoStack = [];
+    updateUndoButtons();
+  }
+}
+function recordHistory(){
+  if(typeof currentBoardId === 'undefined' || currentBoardId === null) return;
+  if(historyBoardId !== currentBoardId){ ensureHistoryBoard(); return; }
+  clearTimeout(historyTimer);
+  historyTimer = setTimeout(()=>{
+    const snap = snapshotState();
+    if(historyStack.length && historyStack[historyStack.length-1] === snap) return;
+    historyStack.push(snap);
+    if(historyStack.length > 120) historyStack.shift();
+    redoStack = [];
+    updateUndoButtons();
+  }, 300);
+}
+function restoreState(snap){
+  let data; try { data = JSON.parse(snap); } catch(_) { return; }
+  cards = data.cards || []; connections = data.connections || [];
+  const b = boards.find(x => x.id === currentBoardId);
+  if(b){ b.cards = cards; b.connections = connections; }
+  selected = selected.filter(id => cards.some(c => c.id === id));
+  render();                 // render() -> requestSave() -> recordHistory() (deduped, no-op)
+  clearTimeout(historyTimer);
+  updateUndoButtons();
+}
+function undo(){
+  ensureHistoryBoard();
+  if(historyStack.length <= 1){ showToast('没有可撤销的操作','error'); return; }
+  redoStack.push(historyStack.pop());
+  restoreState(historyStack[historyStack.length-1]);
+  showToast('已撤销');
+}
+function redo(){
+  ensureHistoryBoard();
+  if(!redoStack.length){ showToast('没有可重做的操作','error'); return; }
+  const snap = redoStack.pop();
+  historyStack.push(snap);
+  restoreState(snap);
+  showToast('已重做');
+}
+function updateUndoButtons(){
+  const u = $('#btnUndo'), r = $('#btnRedo');
+  if(u) u.disabled = historyStack.length <= 1;
+  if(r) r.disabled = redoStack.length === 0;
+}
+
+/* ---------- Multi-card actions ---------- */
+let wbClipboard = [];
+function deleteSelected(){
+  if(!selected.length) return;
+  const n = selected.length;
+  cards = cards.filter(c => !selected.includes(c.id));
+  connections = connections.filter(cn => !selected.includes(cn.from) && !selected.includes(cn.to));
+  selected = [];
+  if($('#aiPanel').style.display!=='none') updateAIPanel();
+  render(); showToast(`已删除 ${n} 张卡片`);
+}
+function copySelected(){
+  wbClipboard = cards.filter(c => selected.includes(c.id)).map(c => JSON.parse(JSON.stringify(c)));
+  if(wbClipboard.length) showToast(`已复制 ${wbClipboard.length} 张卡片`);
+}
+function pasteClipboard(){
+  if(!wbClipboard.length) return;
+  const newSel = [];
+  wbClipboard.forEach(c => { const nc = JSON.parse(JSON.stringify(c)); nc.id = uid(); nc.x = (nc.x||0)+40; nc.y = (nc.y||0)+40; cards.push(nc); newSel.push(nc.id); });
+  selected = newSel;
+  render(); showToast(`已粘贴 ${newSel.length} 张卡片`);
+}
+function duplicateSelected(){
+  if(!selected.length) return;
+  const src = cards.filter(c => selected.includes(c.id));
+  const newSel = [];
+  src.forEach(c => { const nc = JSON.parse(JSON.stringify(c)); nc.id = uid(); nc.x = (nc.x||0)+40; nc.y = (nc.y||0)+40; cards.push(nc); newSel.push(nc.id); });
+  selected = newSel;
+  render(); showToast(`已复制 ${newSel.length} 张卡片`);
+}
+function selectAllCards(){ selected = cards.map(c => c.id); if($('#aiPanel').style.display!=='none') updateAIPanel(); render(); }
+function nudgeSelected(dx, dy){
+  if(!selected.length) return;
+  selected.forEach(id => { const c = cards.find(x => x.id===id); if(c){ c.x=(c.x||0)+dx; c.y=(c.y||0)+dy; } });
+  render();
+}
+
+/* ---------- Card search & locate ---------- */
+function searchCards(q){
+  q = (q||'').trim().toLowerCase();
+  document.querySelectorAll('.card.search-hit').forEach(el => el.classList.remove('search-hit'));
+  if(!q) return [];
+  const hits = cards.filter(c =>
+    (c.name||'').toLowerCase().includes(q) ||
+    (c.description||'').toLowerCase().includes(q) ||
+    (Array.isArray(c.traits) ? c.traits.join(' ') : '').toLowerCase().includes(q)
+  );
+  hits.forEach(c => { const el = document.querySelector(`.card[data-id="${c.id}"]`); if(el) el.classList.add('search-hit'); });
+  return hits;
+}
+function focusCard(card){
+  const rect = $('#boardArea').getBoundingClientRect();
+  offsetX = rect.width/2 - (card.x+140)*scale;
+  offsetY = rect.height/2 - (card.y+40)*scale;
+  selected = [card.id];
+  render();
+  searchCards($('#cardSearch') ? $('#cardSearch').value : '');
+  const el = document.querySelector(`.card[data-id="${card.id}"]`);
+  if(el){ el.classList.add('search-focus'); setTimeout(()=>el.classList.remove('search-focus'), 1300); }
+}
+(function wireSearch(){
+  const input = $('#cardSearch'); if(!input) return;
+  input.addEventListener('input', () => searchCards(input.value));
+  input.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){
+      const hits = searchCards(input.value);
+      if(hits.length){ focusCard(hits[0]); showToast(`定位到「${hits[0].name||'卡片'}」· 共 ${hits.length} 个匹配`); }
+      else if(input.value.trim()){ showToast('未找到匹配卡片','error'); }
+    } else if(e.key === 'Escape'){ input.value=''; searchCards(''); input.blur(); }
+  });
+})();
+
+/* ---------- Undo/Redo buttons ---------- */
+(function wireUndoRedo(){
+  const u = $('#btnUndo'), r = $('#btnRedo');
+  if(u) u.addEventListener('click', undo);
+  if(r) r.addEventListener('click', redo);
+  updateUndoButtons();
+})();
+
+/* ---------- Global keyboard shortcuts (novel canvas) ---------- */
+document.addEventListener('keydown', (e) => {
+  if(currentTab !== 'novel') return;
+  const t = e.target;
+  const typing = t && (t.tagName==='INPUT' || t.tagName==='TEXTAREA' || t.isContentEditable);
+  const ctrl = e.ctrlKey || e.metaKey;
+  if(typing){
+    if(ctrl && (e.key==='s' || e.key==='S')){ e.preventDefault(); saveNow(); }
+    return;
+  }
+  if(e.key === 'Escape'){
+    if(connectMode){ connectMode=false; connectFrom=null; render(); return; }
+    if(boxSelectMode){ boxSelectMode=false; render(); return; }
+    if($('#aiPanel').style.display!=='none' || $('#timelinePanel').style.display!=='none' || $('#exportPanel').style.display!=='none'){
+      $('#aiPanel').style.display='none'; $('#timelinePanel').style.display='none'; $('#exportPanel').style.display='none'; return;
+    }
+    if(selected.length){ selected=[]; render(); }
+    return;
+  }
+  const modalOpen = $('#editModal').style.display!=='none' || $('#childEditModal').style.display!=='none';
+  if(modalOpen) return;
+  if(ctrl && (e.key==='z' || e.key==='Z')){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if(ctrl && (e.key==='y' || e.key==='Y')){ e.preventDefault(); redo(); return; }
+  if(ctrl && (e.key==='s' || e.key==='S')){ e.preventDefault(); saveNow(); return; }
+  if(ctrl && (e.key==='a' || e.key==='A')){ e.preventDefault(); selectAllCards(); return; }
+  if(ctrl && (e.key==='c' || e.key==='C')){ copySelected(); return; }
+  if(ctrl && (e.key==='v' || e.key==='V')){ e.preventDefault(); pasteClipboard(); return; }
+  if(ctrl && (e.key==='d' || e.key==='D')){ e.preventDefault(); duplicateSelected(); return; }
+  if(e.key === 'Delete'){ if(selected.length){ e.preventDefault(); deleteSelected(); } return; }
+  if(e.key.startsWith('Arrow') && selected.length){
+    e.preventDefault();
+    const step = e.shiftKey ? 10 : 1;
+    const map = { ArrowUp:[0,-step], ArrowDown:[0,step], ArrowLeft:[-step,0], ArrowRight:[step,0] };
+    const d = map[e.key]; if(d) nudgeSelected(d[0], d[1]);
+    return;
+  }
+});
+
+/* ============================================================
+   Tier 2 upgrades: Relationship graph · Type filter · Templates
+   ============================================================ */
+
+/* ---------- Type filter (layers) ---------- */
+function updateFilterBtn(){ const b=$('#btnFilter'); if(b) b.classList.toggle('active', hiddenTypes.size>0); }
+function buildFilterMenu(){
+  const menu=$('#filterMenu'); if(!menu) return;
+  const types=Object.entries(CARD_TYPES);
+  menu.innerHTML =
+    `<div class="pm-title">按类型显示</div>` +
+    types.map(([k,t])=>`<label class="pm-row"><input type="checkbox" data-type="${k}" ${hiddenTypes.has(k)?'':'checked'}><span class="pm-dot" style="background:${t.color}"></span>${escHtml(t.label)}</label>`).join('') +
+    `<div class="pm-actions"><button class="btn" id="fmAll">全选</button><button class="btn" id="fmNone">全不选</button></div>`;
+  menu.querySelectorAll('input[data-type]').forEach(cb=>cb.addEventListener('change',()=>{
+    if(cb.checked) hiddenTypes.delete(cb.dataset.type); else hiddenTypes.add(cb.dataset.type);
+    updateFilterBtn(); render();
+  }));
+  const all=menu.querySelector('#fmAll'), none=menu.querySelector('#fmNone');
+  if(all) all.onclick=()=>{ hiddenTypes.clear(); buildFilterMenu(); updateFilterBtn(); render(); };
+  if(none) none.onclick=()=>{ Object.keys(CARD_TYPES).forEach(k=>hiddenTypes.add(k)); buildFilterMenu(); updateFilterBtn(); render(); };
+}
+function toggleFilterMenu(){
+  const menu=$('#filterMenu'), btn=$('#btnFilter'); if(!menu||!btn) return;
+  if(menu.style.display==='block'){ menu.style.display='none'; return; }
+  buildFilterMenu();
+  const r=btn.getBoundingClientRect();
+  menu.style.left=Math.min(r.left, window.innerWidth-240)+'px'; menu.style.top=(r.bottom+6)+'px'; menu.style.display='block';
+}
+
+/* ---------- Templates ---------- */
+const WB_TEMPLATES = {
+  three_act: { label:'三幕结构', cards:[
+      {type:'plot', name:'第一幕 · 开端', desc:'交代背景、登场人物与日常，并抛出引发故事的「激励事件」。', dx:0,   dy:0},
+      {type:'plot', name:'第二幕 · 对抗', desc:'主角追求目标、不断遇到阻碍与升级冲突，迎来中点转折。', dx:300, dy:0},
+      {type:'plot', name:'第三幕 · 结局', desc:'高潮决战与收束，人物完成弧光，主题落地。', dx:600, dy:0},
+    ], conns:[[0,1,'related'],[1,2,'related']] },
+  hero_journey: { label:'英雄之旅', cards:[
+      {type:'plot', name:'平凡世界', desc:'主角的日常起点。', dx:0,   dy:0},
+      {type:'plot', name:'冒险召唤', desc:'打破日常的契机。', dx:280, dy:-60},
+      {type:'plot', name:'试炼之路', desc:'盟友、敌人与考验。', dx:560, dy:0},
+      {type:'plot', name:'至暗时刻', desc:'最大危机与牺牲。', dx:280, dy:120},
+      {type:'plot', name:'归来与蜕变', desc:'带着成长回归。', dx:560, dy:180},
+    ], conns:[[0,1,'related'],[1,2,'related'],[2,3,'related'],[3,4,'related']] },
+  character_set: { label:'人物关系组', cards:[
+      {type:'character', name:'主角',   desc:'故事的核心视角人物。', dx:280, dy:0},
+      {type:'character', name:'导师',   desc:'引导主角成长的人。', dx:0,   dy:-80},
+      {type:'character', name:'挚友',   desc:'并肩同行的伙伴。',   dx:0,   dy:120},
+      {type:'character', name:'反派',   desc:'与主角对立的力量。', dx:560, dy:0},
+    ], conns:[[0,1,'mentor'],[0,2,'friend'],[0,3,'enemy']] },
+};
+function applyTemplate(key){
+  const tpl=WB_TEMPLATES[key]; if(!tpl) return;
+  const rect=$('#boardArea').getBoundingClientRect();
+  const baseX=(rect.width/2 - offsetX)/scale - 300;
+  const baseY=(rect.height/2 - offsetY)/scale - 80;
+  const ids=[];
+  tpl.cards.forEach(c=>{
+    const id=uid(); ids.push(id);
+    cards.push({ id, type:c.type, name:c.name, description:c.desc||'', x:baseX+c.dx, y:baseY+c.dy, children:[], expanded:true, traits:c.type==='character'?[]:undefined });
+  });
+  (tpl.conns||[]).forEach(([a,b,rel])=>{ if(ids[a]&&ids[b]) connections.push({ id:uid(), from:ids[a], to:ids[b], relation:rel||'related' }); });
+  selected = ids.slice();
+  render(); showToast(`已插入「${tpl.label}」模板`);
+}
+function toggleTemplateMenu(){
+  const menu=$('#templateMenu'), btn=$('#btnTemplate'); if(!menu||!btn) return;
+  if(menu.style.display==='block'){ menu.style.display='none'; return; }
+  menu.innerHTML = `<div class="pm-title">插入剧情模板</div>` +
+    Object.entries(WB_TEMPLATES).map(([k,t])=>`<button class="pm-item" data-tpl="${k}">📐 ${escHtml(t.label)} <span class="pm-item-meta">${t.cards.length} 张卡</span></button>`).join('');
+  menu.querySelectorAll('.pm-item').forEach(b=>b.addEventListener('click',()=>{ applyTemplate(b.dataset.tpl); menu.style.display='none'; }));
+  const r=btn.getBoundingClientRect();
+  menu.style.left=Math.min(r.left, window.innerWidth-240)+'px'; menu.style.top=(r.bottom+6)+'px'; menu.style.display='block';
+}
+
+/* close popup menus on outside click */
+document.addEventListener('mousedown',(e)=>{
+  if(!e.target.closest('#filterMenu') && !e.target.closest('#btnFilter')){ const m=$('#filterMenu'); if(m) m.style.display='none'; }
+  if(!e.target.closest('#templateMenu') && !e.target.closest('#btnTemplate')){ const m=$('#templateMenu'); if(m) m.style.display='none'; }
+}, true);
+
+/* ---------- Relationship graph ---------- */
+let graphState = { nodes:[], edges:[] };
+let graphDrag = null;
+function computeGraphLayout(nodes, edges, W, H){
+  const cx=W/2, cy=H/2, R=Math.min(W,H)*0.32;
+  nodes.forEach((n,i)=>{ const a=2*Math.PI*i/Math.max(1,nodes.length); n.x=cx+Math.cos(a)*R; n.y=cy+Math.sin(a)*R; n.vx=0; n.vy=0; });
+  const map={}; nodes.forEach(n=>map[n.id]=n);
+  for(let it=0; it<320; it++){
+    for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+      const a=nodes[i],b=nodes[j]; let dx=a.x-b.x, dy=a.y-b.y; let d2=dx*dx+dy*dy||0.01; let d=Math.sqrt(d2);
+      const rep=9000/d2; const fx=dx/d*rep, fy=dy/d*rep; a.vx+=fx; a.vy+=fy; b.vx-=fx; b.vy-=fy;
+    }
+    edges.forEach(e=>{ const a=map[e.from], b=map[e.to]; if(!a||!b) return; let dx=b.x-a.x, dy=b.y-a.y; let d=Math.sqrt(dx*dx+dy*dy)||0.01; const k=(d-160)*0.03; const fx=dx/d*k, fy=dy/d*k; a.vx+=fx; a.vy+=fy; b.vx-=fx; b.vy-=fy; });
+    nodes.forEach(n=>{ n.vx+=(cx-n.x)*0.003; n.vy+=(cy-n.y)*0.003; n.x+=Math.max(-30,Math.min(30,n.vx)); n.y+=Math.max(-30,Math.min(30,n.vy)); n.vx*=0.82; n.vy*=0.82; n.x=Math.max(50,Math.min(W-50,n.x)); n.y=Math.max(50,Math.min(H-60,n.y)); });
+  }
+}
+function graphDims(){ const p=$('#graphPanel').getBoundingClientRect(); return { W:Math.max(400,p.width), H:Math.max(300,p.height-52) }; }
+function buildGraph(relayout){
+  const svg=$('#graphSvg'); const empty=$('#graphEmpty'); if(!svg) return;
+  const visible=cards.filter(isCardVisible);
+  if(!visible.length){ svg.innerHTML=''; if(empty) empty.style.display='flex'; renderGraphLegend(); return; }
+  if(empty) empty.style.display='none';
+  const { W, H }=graphDims();
+  const edges=connections.filter(cn=>visible.some(c=>c.id===cn.from)&&visible.some(c=>c.id===cn.to));
+  if(relayout || graphState.nodes.length!==visible.length){
+    graphState.nodes=visible.map(c=>({ id:c.id, name:c.name, type:c.type }));
+    computeGraphLayout(graphState.nodes, edges, W, H);
+  }
+  graphState.edges=edges;
+  drawGraph();
+  renderGraphLegend();
+}
+function drawGraph(){
+  const svg=$('#graphSvg'); if(!svg) return;
+  const { W, H }=graphDims();
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const map={}; graphState.nodes.forEach(n=>map[n.id]=n);
+  let edgeHtml='', nodeHtml='';
+  graphState.edges.forEach(e=>{
+    const a=map[e.from], b=map[e.to]; if(!a||!b) return;
+    const rel=RELATIONS.find(r=>r.value===e.relation)||RELATIONS[0];
+    const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    const dash=e.relation==='enemy'?' stroke-dasharray="7,5"':'';
+    edgeHtml+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${rel.color}" stroke-width="2.5" opacity="0.85"${dash}/>`;
+    edgeHtml+=`<text x="${mx}" y="${my-4}" text-anchor="middle" font-size="11" font-weight="700" fill="${rel.color}" style="paint-order:stroke;stroke:var(--card,#fff);stroke-width:3px">${escHtml(rel.label)}</text>`;
+  });
+  graphState.nodes.forEach(n=>{
+    const t=CARD_TYPES[n.type]||{color:'#bbb',border:'#999',icon:'❓'};
+    nodeHtml+=`<g class="gnode" data-node="${n.id}" transform="translate(${n.x},${n.y})">`+
+      `<circle r="24" fill="${t.color}" stroke="${t.border||t.color}" stroke-width="2.5"/>`+
+      `<text text-anchor="middle" dy="7" font-size="20">${t.icon||''}</text>`+
+      `<text text-anchor="middle" y="42" font-size="12" font-weight="800" style="fill:var(--t1,#1D1D1F);paint-order:stroke;stroke:var(--card,#fff);stroke-width:3.5px">${escHtml((n.name||'').slice(0,10))}</text>`+
+      `</g>`;
+  });
+  svg.innerHTML=edgeHtml+nodeHtml;
+}
+function renderGraphLegend(){
+  const el=$('#graphLegend'); if(!el) return;
+  el.innerHTML=RELATIONS.map(r=>`<span class="glegend-item"><span class="glegend-dot" style="background:${r.color}"></span>${escHtml(r.label)}</span>`).join('');
+}
+function openGraph(){ const p=$('#graphPanel'); if(!p) return; p.style.display='flex'; buildGraph(true); }
+function closeGraph(){ const p=$('#graphPanel'); if(p) p.style.display='none'; }
+
+(function wireTier2(){
+  const bg=$('#btnGraph'); if(bg) bg.addEventListener('click', openGraph);
+  const gc=$('#graphClose'); if(gc) gc.addEventListener('click', closeGraph);
+  const gr=$('#graphRelayout'); if(gr) gr.addEventListener('click', ()=>buildGraph(true));
+  const bf=$('#btnFilter'); if(bf) bf.addEventListener('click', toggleFilterMenu);
+  const bt=$('#btnTemplate'); if(bt) bt.addEventListener('click', toggleTemplateMenu);
+  const svg=$('#graphSvg');
+  if(svg){
+    svg.addEventListener('mousedown',(e)=>{ const g=e.target.closest('.gnode'); if(!g) return; graphDrag=graphState.nodes.find(n=>n.id===g.dataset.node); e.preventDefault(); });
+    svg.addEventListener('dblclick',(e)=>{ const g=e.target.closest('.gnode'); if(!g) return; const card=cards.find(c=>c.id===g.dataset.node); if(card){ closeGraph(); setTimeout(()=>focusCard(card),60); } });
+  }
+  document.addEventListener('mousemove',(e)=>{
+    if(!graphDrag) return;
+    const svg=$('#graphSvg'); const rect=svg.getBoundingClientRect(); const vb=svg.viewBox.baseVal;
+    if(!vb.width) return;
+    graphDrag.x=(e.clientX-rect.left)/rect.width*vb.width;
+    graphDrag.y=(e.clientY-rect.top)/rect.height*vb.height;
+    drawGraph();
+  });
+  document.addEventListener('mouseup',()=>{ graphDrag=null; });
+})();
+
+/* ============================================================
+   Tier 3 upgrades: Export+, Writing stats, AI analysis
+   ============================================================ */
+
+/* ---------- Writing statistics ---------- */
+function computeStats(){
+  let chars=0;
+  cards.forEach(c=>{
+    chars += (c.name||'').length + (c.description||'').length;
+    (c.traits||[]).forEach(t=>chars += (t||'').length);
+    (c.children||[]).forEach(ch=>chars += (ch.content||'').length);
+  });
+  const byType={};
+  cards.forEach(c=>{ byType[c.type]=(byType[c.type]||0)+1; });
+  return { chars, cardCount:cards.length, connCount:connections.length, byType };
+}
+function fmtNum(n){ return n>=1000 ? (n/1000).toFixed(1)+'k' : String(n); }
+function updateWordStat(){
+  const el=$('#wordStat'); if(!el) return;
+  const s=computeStats();
+  el.textContent=`✍ ${fmtNum(s.chars)} 字 · ${s.cardCount} 卡`;
+}
+function updateExportStats(){
+  const el=$('#exportStats'); if(!el) return;
+  const s=computeStats();
+  const types=Object.entries(s.byType).map(([k,v])=>`${(CARD_TYPES[k]||{label:k}).label} ${v}`).join(' · ') || '无';
+  el.textContent=`总字数 ${s.chars} · 卡片 ${s.cardCount}（${types}）· 关系 ${s.connCount}`;
+}
+
+/* ---------- Export: format toggle + download ---------- */
+function setExportFormat(f){
+  exportFormat = f==='md' ? 'md' : 'text';
+  document.querySelectorAll('.export-fmt-btn').forEach(b=>b.classList.toggle('active', b.dataset.fmt===exportFormat));
+  renderExport();
+}
+function downloadExport(){
+  const ext = exportFormat==='md' ? 'md' : 'txt';
+  const text = $('#exportPre').textContent || '';
+  const bname = ((boards.find(b=>b.id===currentBoardId)||{}).name || 'whiteboard').replace(/[\\/:*?"<>|]/g,'_');
+  const blob = new Blob([text], { type:'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=`${bname}.${ext}`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast(`已下载 ${bname}.${ext}`);
+}
+
+/* ---------- Export relationship graph as PNG ---------- */
+function exportGraphPNG(){
+  const svg=$('#graphSvg');
+  if(!svg || !(graphState.nodes && graphState.nodes.length)){ showToast('关系图为空','error'); return; }
+  const vb=svg.viewBox.baseVal;
+  const W=Math.round(vb.width)||svg.clientWidth||1000, H=Math.round(vb.height)||svg.clientHeight||700;
+  const clone=svg.cloneNode(true);
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  clone.setAttribute('width',W); clone.setAttribute('height',H);
+  const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  rect.setAttribute('width',W); rect.setAttribute('height',H); rect.setAttribute('fill','#ffffff');
+  clone.insertBefore(rect, clone.firstChild);
+  const xml=new XMLSerializer().serializeToString(clone);
+  const url=URL.createObjectURL(new Blob([xml],{type:'image/svg+xml;charset=utf-8'}));
+  const img=new Image();
+  img.onload=()=>{
+    const sf=2; const canvas=document.createElement('canvas'); canvas.width=W*sf; canvas.height=H*sf;
+    const ctx=canvas.getContext('2d'); ctx.scale(sf,sf); ctx.drawImage(img,0,0);
+    URL.revokeObjectURL(url);
+    canvas.toBlob(b=>{ const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='关系图谱.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(()=>URL.revokeObjectURL(u),1000); showToast('关系图已导出 PNG'); });
+  };
+  img.onerror=()=>{ URL.revokeObjectURL(url); showToast('导出失败','error'); };
+  img.src=url;
+}
+
+/* ---------- AI analysis (consistency / plot ideas) ---------- */
+function boardContextText(){
+  const chars=cards.filter(c=>c.type==='character');
+  const others=cards.filter(c=>c.type!=='character');
+  let s='';
+  if(chars.length){ s+='【人物】\n'+chars.map(c=>`- ${c.name}：${c.description||'无'}${c.traits?.length?'（'+c.traits.join('、')+'）':''}`).join('\n')+'\n\n'; }
+  if(others.length){ s+='【情节/场景/设定】\n'+others.map(c=>{const tp=CARD_TYPES[c.type]||{label:''};return `- [${tp.label}] ${c.name}：${c.description||'无'}`;}).join('\n')+'\n\n'; }
+  if(connections.length){ s+='【关系】\n'+connections.map(cn=>{const f=cards.find(c=>c.id===cn.from),t=cards.find(c=>c.id===cn.to),r=RELATIONS.find(x=>x.value===cn.relation);return f&&t?`- ${f.name} —${r?.label||'关联'}→ ${t.name}`:'';}).filter(Boolean).join('\n'); }
+  return s.trim();
+}
+async function runAIAnalysis(kind){
+  const ctxText=boardContextText();
+  if(!ctxText){ showToast('白板暂无内容可分析','error'); return; }
+  let sys, usr;
+  if(kind==='conflict'){
+    sys='你是一位严谨的小说责编。请根据提供的人物设定、情节与关系，找出其中可能存在的设定矛盾、逻辑冲突或前后不一致之处，并给出具体的修改建议。请用条目清晰列出，没有问题也请说明。';
+  } else {
+    sys='你是一位资深的小说策划。请根据提供的人物、情节与关系，指出潜在的剧情漏洞，并给出 3-5 条接下来可以发展的剧情方向建议。请用条目清晰列出。';
+  }
+  usr='以下是当前小说素材：\n\n'+ctxText;
+  const label = kind==='conflict' ? '设定矛盾检测' : '剧情建议';
+  const btns=[$('#btnAnalyzeConflict'), $('#btnAnalyzePlot')];
+  btns.forEach(b=>{ if(b) b.disabled=true; });
+  showToast(label+' 中…');
+  try{ const text=await callAI(sys,usr); showAIResult({content:text, style:label}); }
+  catch(err){ showAIResult({content:'分析失败：'+(err.message||err), style:'错误'}); }
+  btns.forEach(b=>{ if(b) b.disabled=false; });
+}
+async function openAIPanelForAnalyze(){
+  $('#aiPanel').style.display=''; $('#timelinePanel').style.display='none'; $('#exportPanel').style.display='none';
+  const gp=$('#graphPanel'); if(gp) gp.style.display='none';
+  await updateAIPanel();
+}
+
+(function wireTier3(){
+  document.querySelectorAll('.export-fmt-btn').forEach(b=>b.addEventListener('click',()=>setExportFormat(b.dataset.fmt)));
+  const dl=$('#exportDownload'); if(dl) dl.addEventListener('click', downloadExport);
+  const ge=$('#graphExport'); if(ge) ge.addEventListener('click', exportGraphPNG);
+  const ba=$('#btnAnalyze'); if(ba) ba.addEventListener('click', openAIPanelForAnalyze);
+  const bc=$('#btnAnalyzeConflict'); if(bc) bc.addEventListener('click', ()=>runAIAnalysis('conflict'));
+  const bp=$('#btnAnalyzePlot'); if(bp) bp.addEventListener('click', ()=>runAIAnalysis('plot'));
+})();
+
+/* ---------- Dark / light theme ---------- */
+function applyWbTheme(theme){
+  const dark = theme==='dark';
+  document.body.classList.toggle('dark', dark);
+  const btn=document.getElementById('wbThemeToggle');
+  if(btn){ btn.textContent = dark ? '☀️' : '🌙'; btn.title = dark ? '切换浅色模式' : '切换深色模式'; }
+}
+function toggleWbTheme(){
+  const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+  try { localStorage.setItem('wb_theme', next); } catch(e) {}
+  applyWbTheme(next);
+}
+applyWbTheme((function(){ try { return localStorage.getItem('wb_theme') || 'light'; } catch(e) { return 'light'; } })());

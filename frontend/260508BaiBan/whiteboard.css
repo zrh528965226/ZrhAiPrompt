@@ -25,6 +25,7 @@
   --text-secondary: var(--t2);
   --text-muted: var(--t3);
   --accent-dim: #f0f8ff;
+  --dot: #e2e8f0;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--fb);background:var(--bg);color:var(--t1);overflow:hidden;width:100vw;height:100vh}
@@ -181,3 +182,148 @@ select.toolbar-select{background:var(--bg-card);border:1px solid var(--border);c
 .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 .toast.success { border-left: 4px solid #10b981; }
 .toast.error { border-left: 4px solid #ef4444; }
+
+/* ===== Tier 1: toolbar tools, search, save status, search highlight ===== */
+.toolbar-divider { width: 1px; height: 22px; background: var(--border); margin: 0 4px; flex-shrink: 0; }
+.btn.btn-icon { font-size: 15px; line-height: 1; min-width: 32px; padding: 5px 9px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+.wb-search { position: relative; display: flex; align-items: center; }
+.wb-search input { height: 30px; width: 210px; max-width: 30vw; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; font-size: 12px; font-family: inherit; color: var(--text-primary); outline: none; transition: border-color .2s, box-shadow .2s; }
+.wb-search input:focus { border-color: var(--or); box-shadow: 0 0 0 3px rgba(245,158,11,.14); }
+.save-status { font-size: 12px; font-weight: 700; color: var(--text-muted); min-width: 62px; text-align: right; white-space: nowrap; }
+.save-status.saving { color: var(--or-hover); }
+.save-status.saved { color: var(--green); }
+.save-status.error { color: var(--red); }
+.card.search-hit { box-shadow: 0 0 0 3px rgba(245,158,11,.55), 0 4px 18px rgba(0,0,0,.14) !important; }
+.card.search-focus { animation: cardPulse .6s ease 2; }
+@keyframes cardPulse { 0%,100% { box-shadow: 0 0 0 3px rgba(245,158,11,.6), 0 4px 18px rgba(0,0,0,.14); } 50% { box-shadow: 0 0 0 9px rgba(245,158,11,.22), 0 4px 18px rgba(0,0,0,.14); } }
+
+/* ===== Tier 2: popup menus (filter / templates) ===== */
+.popup-menu { position: fixed; z-index: 1700; min-width: 200px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 8px; box-shadow: 0 12px 40px rgba(0,0,0,0.16); }
+.popup-menu .pm-title { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; padding: 4px 8px 8px; }
+.popup-menu .pm-row { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 8px; font-size: 13px; color: var(--text-primary); cursor: pointer; }
+.popup-menu .pm-row:hover { background: var(--bg-panel); }
+.popup-menu .pm-row input { accent-color: var(--or); cursor: pointer; }
+.popup-menu .pm-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.popup-menu .pm-actions { display: flex; gap: 6px; padding: 8px 4px 2px; border-top: 1px solid var(--border); margin-top: 6px; }
+.popup-menu .pm-actions .btn { flex: 1; justify-content: center; font-size: 12px; }
+.popup-menu .pm-item { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: none; text-align: left; padding: 9px 10px; border-radius: 8px; font-size: 13px; color: var(--text-primary); cursor: pointer; font-family: inherit; }
+.popup-menu .pm-item:hover { background: var(--bg-panel); }
+.popup-menu .pm-item-meta { margin-left: auto; font-size: 11px; color: var(--text-muted); }
+
+/* ===== Tier 2: relationship graph overlay ===== */
+.graph-overlay { position: fixed; top: 134px; left: 16px; right: 16px; bottom: 24px; z-index: 1700; background: var(--card); border: 1px solid var(--bd); border-radius: var(--r); box-shadow: var(--shh); display: flex; flex-direction: column; overflow: hidden; }
+.graph-toolbar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.6); flex-wrap: wrap; }
+.graph-title { font-weight: 800; font-size: 15px; color: var(--text-primary); white-space: nowrap; }
+.graph-legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.glegend-item { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+.glegend-dot { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+.graph-svg { flex: 1; width: 100%; background: radial-gradient(circle, #eef1f6 1px, transparent 1px); background-size: 26px 26px; cursor: default; }
+.graph-svg .gnode { cursor: grab; }
+.graph-svg .gnode:active { cursor: grabbing; }
+.graph-empty { position: absolute; top: 55%; left: 50%; transform: translate(-50%,-50%); color: var(--text-muted); font-size: 14px; text-align: center; max-width: 420px; align-items: center; justify-content: center; }
+
+/* ===== Tier 3: export+, stats, AI analysis ===== */
+.export-fmt { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-right: 10px; }
+.export-fmt-btn { border: none; background: var(--bg-card); color: var(--text-secondary); font-size: 12px; font-weight: 600; padding: 5px 12px; cursor: pointer; font-family: inherit; transition: all .15s; }
+.export-fmt-btn:hover { background: var(--bg-panel); color: var(--text-primary); }
+.export-fmt-btn.active { background: var(--accent); color: #fff; }
+.export-stats { padding: 10px 20px; font-size: 12px; color: var(--text-muted); border-bottom: 1px solid var(--border); background: var(--bg-card); font-weight: 600; }
+.ai-analyze-row { display: flex; gap: 8px; padding: 0 20px 10px; }
+.ai-analyze-row .btn { flex: 1; justify-content: center; font-size: 12px; }
+#wordStat { color: var(--text-secondary); }
+
+/* ============================================================
+   UI Upgrade: color unification · theme toggle · polish · dark
+   ============================================================ */
+
+/* ---- unify leftover rose/pink palette to the slate+amber tokens ---- */
+.card-child { background: var(--bg-panel); border: 1px solid var(--border); }
+.card-child:hover { background: var(--tg); border-color: var(--t3); }
+.card-child .child-style { color: var(--text-muted); }
+.card-child .child-content { color: var(--text-secondary); }
+.child-action-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); }
+.child-action-btn:hover { color: var(--text-primary); border-color: var(--or); }
+.card-header button { color: var(--text-muted); }
+.card-header button:hover { color: var(--text-primary); }
+.ctx-menu { border: 1px solid var(--border); }
+.ctx-menu button { color: var(--text-primary); }
+.ctx-menu button:hover { background: var(--bg-panel); }
+.ctx-menu .ctx-sub-menu { border: 1px solid var(--border); background: var(--bg-card); }
+.ai-result .result-content { color: var(--text-secondary); }
+.empty-state .big-icon { opacity: .8; }
+.empty-state .main-text { color: var(--text-secondary); }
+.empty-state .sub-text { color: var(--text-muted); }
+.board-tab.active-main { background: var(--accent-dim) !important; color: var(--text-primary); border-color: var(--accent) !important; box-shadow: inset 3px 0 0 0 var(--or); }
+.board-tab.active-sub { background: rgba(16,185,129,0.12) !important; color: var(--text-primary); border-color: rgba(16,185,129,0.5) !important; box-shadow: inset 3px 0 0 0 var(--green); }
+
+/* ---- theme toggle button ---- */
+.theme-toggle { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--bd); background: var(--card); color: var(--t2); font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all .2s; flex-shrink: 0; }
+.theme-toggle:hover { background: var(--tg); color: var(--t1); transform: translateY(-1px); box-shadow: var(--sh); }
+
+/* ---- toolbar / button polish ---- */
+.btn { transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .12s ease; }
+.btn:hover { box-shadow: 0 2px 8px rgba(15,23,42,.06); }
+.btn:active { transform: translateY(1px); }
+.btn.active { font-weight: 700; }
+.nav-tab { transition: all .18s ease; }
+
+/* ---- card / panel micro-polish ---- */
+.card { box-shadow: 0 2px 6px rgba(15,23,42,.06), 0 8px 22px rgba(15,23,42,.07); }
+.card:hover { box-shadow: 0 4px 10px rgba(15,23,42,.08), 0 14px 32px rgba(15,23,42,.12); }
+.side-panel { animation: slideInRight .24s cubic-bezier(.2,.7,.2,1); box-shadow: -16px 0 48px rgba(15,23,42,.1); }
+@keyframes slideInRight { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.ai-panel { animation: popIn .2s ease; }
+.graph-overlay { animation: popIn .2s ease; }
+.modal { animation: popIn .2s ease; }
+@keyframes popIn { from { transform: scale(.98); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.board-tab { transition: background .18s ease, box-shadow .18s ease, border-color .18s ease; }
+
+/* ---- graph dot grid uses token ---- */
+.graph-svg { background: radial-gradient(circle, var(--dot) 1px, transparent 1px); background-size: 26px 26px; }
+
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+body.dark {
+  --bg: #0e1320; --card: #161d2e; --accent: #f59e0b; --or: #f59e0b; --or-hover: #d97706;
+  --t1: #f1f5f9; --t2: #cbd5e1; --t3: #94a3b8; --bd: #27314a; --tg: #1c2640; --tc: #94a3b8;
+  --sh: 0 4px 24px rgba(0,0,0,.42); --shh: 0 16px 44px rgba(0,0,0,.55);
+  --accent-dim: rgba(245,158,11,.16); --dot: #232e48;
+}
+body.dark { background: var(--bg); color: var(--t1); }
+body.dark .hd { background: rgba(14,19,32,.82); border-bottom-color: rgba(39,49,74,.7); }
+body.dark .logo { color: var(--t1); }
+body.dark .nb:not(.a) { color: var(--t2); }
+body.dark .nb:not(.a):hover { background: var(--tg); color: var(--t1); }
+body.dark .nav-tab { color: var(--t2); }
+body.dark .nav-tab:hover { background: var(--tg); color: var(--t1); }
+body.dark .nav-tab.active { background: var(--or); color: #111827; }
+body.dark .topbar { background: rgba(14,19,32,.9); border-bottom-color: var(--bd); }
+body.dark .theme-toggle { background: var(--card); }
+body.dark .btn { background: var(--card); border-color: var(--bd); color: var(--t2); }
+body.dark .btn:hover { background: var(--tg); color: var(--t1); }
+body.dark .btn.active { background: var(--accent-dim); border-color: var(--or); color: var(--or); }
+body.dark .btn.primary { color: #111827; }
+body.dark select.toolbar-select, body.dark .ai-model-select { background: var(--card); border-color: var(--bd); color: var(--t1); }
+body.dark .board, body.dark .page { background: var(--card); border-color: var(--bd); }
+body.dark .card { box-shadow: 0 2px 8px rgba(0,0,0,.4), 0 12px 28px rgba(0,0,0,.45); }
+body.dark .card-header .type-label { color: var(--t1); }
+body.dark .modal input, body.dark .modal textarea { background: var(--tg); border-color: var(--bd); color: var(--t1); }
+body.dark .ai-input-row textarea, body.dark .ai-context .ai-ctx-block, body.dark .ai-result, body.dark .ai-style-btn { background: var(--tg); border-color: var(--bd); color: var(--t2); }
+body.dark .ai-result .result-content { color: var(--t2); }
+body.dark .board-sidebar { background: rgba(22,29,46,.6); border-color: var(--bd); }
+body.dark .board-tab { background: var(--card); border-color: var(--bd); color: var(--t1); }
+body.dark .board-tab:hover { background: var(--tg); }
+body.dark .zoom-controls, body.dark .zoom-btn { background: var(--card); border-color: var(--bd); color: var(--t2); }
+body.dark .connect-hint { color: #111827; }
+body.dark .ctx-menu, body.dark .ctx-sub-menu, body.dark .popup-menu, body.dark .toast { background: var(--card); border-color: var(--bd); }
+body.dark .ctx-menu button, body.dark .popup-menu .pm-row, body.dark .popup-menu .pm-item { color: var(--t1); }
+body.dark .ctx-menu button:hover, body.dark .popup-menu .pm-row:hover, body.dark .popup-menu .pm-item:hover { background: var(--tg); }
+body.dark .graph-overlay { background: var(--card); border-color: var(--bd); }
+body.dark .graph-toolbar { background: rgba(22,29,46,.6); border-bottom-color: var(--bd); }
+body.dark .export-fmt-btn { background: var(--card); color: var(--t2); }
+body.dark .export-fmt-btn.active { background: var(--or); color: #111827; }
+body.dark .export-stats { background: var(--card); color: var(--t3); border-bottom-color: var(--bd); }
+body.dark .copy-btn { background: var(--accent-dim); border-color: var(--or); color: var(--or); }
+body.dark .tl-line { background: var(--bd); }

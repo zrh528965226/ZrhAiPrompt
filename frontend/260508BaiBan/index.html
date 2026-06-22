@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="whiteboard.css">
 </head>
 <body>
+<script>try{ if((localStorage.getItem('wb_theme')||'light')==='dark') document.body.classList.add('dark'); }catch(e){}</script>
 
 <div class="hd">
     <div class="logo" onclick="location.href='../'">ZrhAi<em>Prompts</em></div>
@@ -27,6 +28,7 @@
     </div>
     
     <div class="hd-right">
+        <button class="theme-toggle" id="wbThemeToggle" type="button" onclick="toggleWbTheme()" title="切换深色模式">🌙</button>
         <div class="nav-tabs">
             <button class="nav-tab" id="btnFetchData" title="从服务器同步最新数据"><span class="tab-icon">🔄</span> 请求</button>
             <button class="nav-tab active" data-tab="novel"><span class="tab-icon">✒️</span> 小说</button>
@@ -43,13 +45,24 @@
   <button class="btn" id="btnAdd">➕ 添加卡片</button>
   <button class="btn" id="btnConnect">🔗 连线</button>
   <button class="btn" id="btnBoxSelect" title="开启框选模式，可在空白处拖拽框选卡片">🔲 框选</button>
+  <button class="btn" id="btnTemplate" title="插入剧情/人物模板">📐 模板</button>
   <select class="toolbar-select" id="relSelect" style="display:none">
     <option value="related">关联</option><option value="lover">恋人</option><option value="enemy">敌对</option>
     <option value="mentor">师徒</option><option value="family">亲属</option><option value="friend">友人</option>
     <option value="belongs">归属</option>
   </select>
+  <span class="toolbar-divider"></span>
+  <button class="btn btn-icon" id="btnUndo" title="撤销 (Ctrl+Z)" disabled>↶</button>
+  <button class="btn btn-icon" id="btnRedo" title="重做 (Ctrl+Y)" disabled>↷</button>
+  <span class="toolbar-divider"></span>
+  <div class="wb-search"><input id="cardSearch" type="text" placeholder="🔍 搜索卡片，Enter 定位"></div>
+  <button class="btn" id="btnGraph" title="人物关系图谱">🕸️ 关系图</button>
+  <button class="btn" id="btnFilter" title="按卡片类型筛选显示">🔻 筛选</button>
   <span class="spacer"></span>
+  <span class="save-status" id="wordStat">✍ 0 字</span>
+  <span class="save-status saved" id="saveStatus">✓ 已保存</span>
   <button class="btn disabled" id="btnAI">✨ AI 改写</button>
+  <button class="btn" id="btnAnalyze" title="让 AI 分析全书设定与剧情">🤖 AI 分析</button>
   <button class="btn" id="btnTimeline">📖 时间线</button>
   <button class="btn" id="btnExport">📄 导出</button>
 </div>
@@ -83,6 +96,24 @@
 <!-- Tab Iframe Container -->
 <div id="page-container" class="page" style="padding:0; overflow:hidden; display:none;">
     <iframe id="tabFrame" src="about:blank" style="width:100%; height:100%; border:none;"></iframe>
+</div>
+
+<!-- Popup menus (filter / templates) -->
+<div class="popup-menu" id="filterMenu" style="display:none"></div>
+<div class="popup-menu" id="templateMenu" style="display:none"></div>
+
+<!-- Relationship graph overlay -->
+<div class="graph-overlay" id="graphPanel" style="display:none">
+  <div class="graph-toolbar">
+    <span class="graph-title">🕸️ 人物关系图谱</span>
+    <div class="graph-legend" id="graphLegend"></div>
+    <span class="spacer" style="flex:1"></span>
+    <button class="btn" id="graphRelayout" title="重新自动布局">↻ 重新布局</button>
+    <button class="btn" id="graphExport" title="导出关系图为 PNG 图片">⬇ 导出图片</button>
+    <button class="btn" id="graphClose">✕ 关闭</button>
+  </div>
+  <svg class="graph-svg" id="graphSvg"></svg>
+  <div class="graph-empty" id="graphEmpty" style="display:none">暂无卡片或关系——先在画布上添加卡片并连线，再回到这里查看关系网。</div>
 </div>
 
 <div class="zoom-controls" id="zoomControls"><button class="zoom-btn" id="zoomIn">+</button><span class="zoom-label" id="zoomLabel">100%</span><button class="zoom-btn" id="zoomOut">−</button></div>
@@ -131,6 +162,10 @@
   <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;">
     <div class="ai-context" id="aiContext" style="margin-top:10px;"></div>
     <div class="ai-styles" id="aiStyles"></div>
+    <div class="ai-analyze-row">
+      <button class="btn" id="btnAnalyzeConflict" title="检查全书设定是否自相矛盾">🔍 检测设定矛盾</button>
+      <button class="btn" id="btnAnalyzePlot" title="让 AI 给出剧情漏洞与下一步建议">💡 剧情建议</button>
+    </div>
     <div class="ai-input-row">
       <textarea id="aiInput" rows="3" placeholder="输入补充指令，或直接点击改写（AI会自动根据勾选的人物和情节生成内容）..."></textarea>
       <button class="btn primary" id="aiSubmit" style="width:100%;padding:10px;font-size:14px">改写</button>
@@ -145,7 +180,13 @@
   <div class="panel-body" id="tlBody"></div>
 </div>
 <div class="side-panel wide" id="exportPanel" style="display:none">
-  <div class="panel-header"><h3>📄 导出预览</h3><span class="spacer"></span><button class="copy-btn" id="exportCopy">复制全文</button><button id="exportClose">✕</button></div>
+  <div class="panel-header"><h3>📄 导出预览</h3><span class="spacer"></span>
+    <div class="export-fmt"><button class="export-fmt-btn active" data-fmt="text">文本</button><button class="export-fmt-btn" data-fmt="md">Markdown</button></div>
+    <button class="copy-btn" id="exportCopy">复制</button>
+    <button class="copy-btn" id="exportDownload">下载</button>
+    <button id="exportClose">✕</button>
+  </div>
+  <div class="export-stats" id="exportStats"></div>
   <pre class="export-pre" id="exportPre"></pre>
 </div>
 
