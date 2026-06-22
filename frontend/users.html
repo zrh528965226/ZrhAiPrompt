@@ -31,22 +31,33 @@
 .nb.logout { color: #ef4444; } .nb.logout:hover { background: #fef2f2; color: #dc2626; }
 
 :root {
-  --bg: #f8fafc;
+  --bg: #f6f8fb;
   --card: #ffffff;
+  --card-2: #fbfcfe;
   --accent: #111827;
+  --accent-soft: #1f2937;
   --or: #f59e0b;
   --or-hover: #d97706;
+  --or-ink: #b45309;
   --t1: #1D1D1F;
   --t2: #434345;
   --t3: #86868B;
-  --bd: #e2e8f0;
+  --bd: #e6ebf2;
+  --bd-soft: #eef2f7;
   --tg: #f1f5f9;
   --tc: #64748b;
   --red: #ef4444;
   --green: #10b981;
-  --r: 18px;
-  --sh: 0 4px 24px rgba(0,0,0,0.04);
-  --shh: 0 12px 32px rgba(0,0,0,0.08);
+  /* radius scale */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r: 16px;
+  --r-lg: 20px;
+  --r-xl: 24px;
+  /* layered shadows for depth */
+  --sh: 0 1px 2px rgba(15,23,42,0.04), 0 6px 20px rgba(15,23,42,0.05);
+  --shh: 0 4px 10px rgba(15,23,42,0.06), 0 18px 40px rgba(15,23,42,0.10);
+  --sh-ring: 0 0 0 1px rgba(15,23,42,0.04);
   --fd: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --fb: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
@@ -566,16 +577,409 @@ tbody tr:hover td { background: #fafcff; }
 .dropdown-content .nb-drop { display: block; width: 100%; text-align: center; background: none; border: none; color: var(--t2, #434345); padding: 8px 16px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background 0.2s; font-family: var(--fb); }
 .dropdown-content .nb-drop:hover { background-color: var(--tg, #f1f5f9); color: var(--t1, #1D1D1F); }
 .dropdown:hover .dropdown-content { display: block; }
+
+/* ============================================================
+   Premium polish (Tier 1) — tokens, depth, dark mode
+   ============================================================ */
+html { scroll-behavior: smooth; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+::selection { background: rgba(245,158,11,0.22); }
+
+/* tabular figures + tighter rhythm on big numbers */
+.kpi-value, .stat-num, .hero-pill-value, .hero-mini-value, .account-stat-value,
+.sub-stat-val, .workspace-recent-count, .metric-value { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+/* unify card depth/feel */
+.stat-card, .kpi-card, .dashboard-panel, .recent-box { box-shadow: var(--sh), var(--sh-ring); border-radius: var(--r-lg); }
+.kpi-card { transition: transform .26s cubic-bezier(.2,.7,.2,1), box-shadow .26s ease; }
+.kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shh); }
+.dashboard-panel { transition: box-shadow .26s ease; }
+.dashboard-panel:hover { box-shadow: var(--shh); }
+.workspace-bar { border-radius: var(--r-lg); box-shadow: var(--sh), var(--sh-ring); }
+
+/* refined header glass */
+.hd { box-shadow: 0 1px 0 rgba(15,23,42,0.04); }
+
+/* buttons: keep brand consistent (no stray blue) */
+.btn-primary:hover { background: var(--accent-soft); }
+.workspace-op-btn.primary:hover { background: var(--accent-soft); color:#fff; }
+.btn { transition: transform .16s ease, background .2s ease, box-shadow .2s ease, color .2s ease, border-color .2s ease; }
+.btn:active { transform: translateY(1px); }
+
+/* table refinement */
+.recent-box table th { position: sticky; top: 62px; z-index: 1; backdrop-filter: blur(6px); }
+.recent-box tbody tr { transition: background .16s ease; }
+
+/* theme toggle button in header */
+.theme-toggle { margin-left: auto; flex-shrink: 0; width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--bd); background: var(--card); color: var(--t2); font-size: 17px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all .2s ease; }
+.theme-toggle:hover { background: var(--tg); color: var(--t1); transform: translateY(-1px); box-shadow: var(--sh); }
+
+/* count-up entrance for numbers */
+.is-counting { color: var(--t1); }
+
+/* ===== Shimmer skeleton for loading states ===== */
+.loading { position: relative; color: var(--t3); }
+.skeleton-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; }
+.skeleton-grid.wide { grid-template-columns: minmax(0,1.15fr) minmax(320px,0.85fr); }
+.sk-card { height: 132px; border-radius: var(--r-lg); border: 1px solid var(--bd); background: var(--card); box-shadow: var(--sh); position: relative; overflow: hidden; }
+.sk-line { height: 14px; border-radius: 7px; margin: 16px; background: var(--tg); }
+.sk-shimmer::after { content:''; position:absolute; inset:0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent); animation: sk-sweep 1.4s ease infinite; }
+@keyframes sk-sweep { 100% { transform: translateX(100%); } }
+@media (max-width: 900px){ .skeleton-grid, .skeleton-grid.wide { grid-template-columns: 1fr 1fr; } }
+
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+body.dark {
+  --bg: #0b1120;
+  --card: #121a2b;
+  --card-2: #0f1626;
+  --accent: #f59e0b;
+  --accent-soft: #d97706;
+  --t1: #f1f5f9;
+  --t2: #cbd5e1;
+  --t3: #94a3b8;
+  --bd: #233047;
+  --bd-soft: #1b2840;
+  --tg: #1b2536;
+  --tc: #94a3b8;
+  --sh: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.35);
+  --shh: 0 10px 30px rgba(0,0,0,0.5);
+  --sh-ring: 0 0 0 1px rgba(255,255,255,0.04);
+}
+body.dark { background: var(--bg); color: var(--t1); }
+body.dark .hd { background: rgba(12,18,30,0.82); border-bottom-color: rgba(35,48,71,0.7); }
+body.dark .logo { color: var(--t1); }
+body.dark .nb:not(.a) { color: var(--t2); }
+body.dark .nb:not(.a):hover { background: var(--tg); color: var(--t1); }
+body.dark .nb.a { background: var(--or); color: #111827; }
+/* surfaces */
+body.dark .workspace-bar,
+body.dark .stat-card, body.dark .kpi-card, body.dark .dashboard-panel, body.dark .recent-box,
+body.dark .config-shell, body.dark .account-list-shell, body.dark .account-stat-card,
+body.dark .metric-box, body.dark .hero-mini-card, body.dark .account-list-wrapper,
+body.dark .user-modal-content, body.dark .dropdown-content, body.dark .workspace-action-menu,
+body.dark .tabs-container, body.dark .floating-tab-toggle {
+  background: var(--card); border-color: var(--bd); color: var(--t1);
+}
+body.dark .kpi-card { background: linear-gradient(180deg, var(--card), var(--card-2)); }
+body.dark .metric-box, body.dark .account-stat-card, body.dark .hero-mini-card { background: var(--card-2); }
+/* text */
+body.dark .kpi-label, body.dark .panel-title, body.dark .stat-num, body.dark .kpi-value,
+body.dark .workspace-title, body.dark .section-heading, body.dark .dash-title,
+body.dark .account-stat-value, body.dark .sub-stat-val, body.dark .recent-header { color: var(--t1); }
+body.dark .panel-sub, body.dark .workspace-desc, body.dark .section-desc, body.dark .kpi-chip,
+body.dark .metric-box-title, body.dark .workspace-label, body.dark .section-kicker { color: var(--t3); }
+/* chips / tags / badges */
+body.dark .workspace-chip, body.dark .kpi-chip, body.dark .workspace-summary-chip,
+body.dark .perm-tag { background: var(--tg); border-color: var(--bd); color: var(--t2); }
+body.dark .workspace-recent-btn, body.dark .workspace-op-btn { background: var(--card-2); border-color: var(--bd); color: var(--t2); }
+body.dark .workspace-recent-btn:hover, body.dark .workspace-op-btn:hover { background: var(--tg); color: var(--t1); }
+body.dark .role-user { background: var(--tg); color: var(--t2); }
+/* buttons */
+body.dark .btn-primary, body.dark .workspace-op-btn.primary { background: var(--or); color: #111827; }
+body.dark .btn-primary:hover, body.dark .workspace-op-btn.primary:hover { background: var(--or-hover); color:#111827; }
+body.dark .btn-edit { background: var(--tg); color: var(--t2); }
+body.dark .btn-danger { background: rgba(239,68,68,0.14); color: #fca5a5; }
+/* inputs / tables */
+body.dark input, body.dark select, body.dark textarea { background: var(--card-2); border-color: var(--bd); color: var(--t1); }
+body.dark th { background: var(--card-2); color: var(--t2); }
+body.dark td { color: var(--t1); border-bottom-color: var(--bd-soft); }
+body.dark tbody tr:hover td { background: rgba(255,255,255,0.03); }
+body.dark .account-table th, body.dark .account-table td { border-color: var(--bd); }
+body.dark .account-table th { background: var(--tg); }
+body.dark .user-icon { background: var(--tg); color: var(--or); }
+/* loading skeleton */
+body.dark .sk-card, body.dark .sk-line { background: var(--tg); border-color: var(--bd); }
+body.dark .sk-shimmer::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent); }
+body.dark .theme-toggle { background: var(--card-2); }
+/* keep hero readable (already dark gradient) */
+body.dark .dashboard-hero { box-shadow: 0 18px 50px rgba(0,0,0,0.5); }
+
+/* ============================================================
+   Tier 2 — table refinement, icon unification, tab transitions
+   ============================================================ */
+
+/* ---- Data tables (generic; .account-table keeps its own grid) ---- */
+.recent-box table, .dashboard-panel table, #tab-user table, #tab-logs table { border-spacing: 0; }
+th {
+  text-transform: uppercase; letter-spacing: .045em; font-size: .72rem;
+  font-weight: 800; color: var(--t3); background: var(--card-2);
+  border-bottom: 1px solid var(--bd);
+}
+td { font-size: .865rem; color: var(--t1); border-bottom: 1px solid var(--bd-soft); }
+tbody tr { transition: background .16s ease, box-shadow .16s ease; }
+tbody tr:hover td { background: var(--tg); }
+/* subtle accent bar on hovered row */
+tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 0 var(--or); }
+body.dark tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 0 var(--or); }
+
+/* account table polish (overrides account_table.css that loads earlier) */
+.account-table th { background: var(--card-2); color: var(--t3); text-transform: uppercase; letter-spacing: .04em; font-size: .72rem; font-weight: 800; border-color: var(--bd); }
+.account-table td { border-color: var(--bd-soft); transition: background .16s ease; }
+.account-table tbody tr:hover td { background: var(--tg); }
+
+/* ---- Icon unification ---- */
+.btn svg, .workspace-op-btn svg, .nb svg, .panel-link svg, .recent-header a svg { vertical-align: middle; }
+.btn svg { width: 15px; height: 15px; }
+/* make muted/empty-state icons theme-aware (CSS beats the inline stroke="" attr) */
+.table-empty-wrap svg, .empty-state svg[stroke="#cbd5e1"] { stroke: var(--t3); }
+.kpi-icon svg, .stat-icon svg { width: 1.2em; height: 1.2em; }
+
+/* ---- Refined tab switch: container fades, cards rise with stagger ---- */
+.tab-content.active { animation: tabFade .3s ease both; }
+@keyframes tabFade { from { opacity: 0; } to { opacity: 1; } }
+.tab-content.active .kpi-card,
+.tab-content.active .stat-card,
+.tab-content.active .dashboard-panel,
+.tab-content.active .account-stat-card,
+.tab-content.active .section-hero,
+.tab-content.active .recent-box { animation: tabRise .5s cubic-bezier(.22,.61,.36,1) both; }
+@keyframes tabRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.tab-content.active .kpi-card:nth-child(1),
+.tab-content.active .stat-card:nth-child(1) { animation-delay: .03s; }
+.tab-content.active .kpi-card:nth-child(2),
+.tab-content.active .stat-card:nth-child(2) { animation-delay: .08s; }
+.tab-content.active .kpi-card:nth-child(3),
+.tab-content.active .stat-card:nth-child(3) { animation-delay: .13s; }
+.tab-content.active .kpi-card:nth-child(4),
+.tab-content.active .stat-card:nth-child(4) { animation-delay: .18s; }
+.tab-content.active .dashboard-panel { animation-delay: .12s; }
+
+/* floating side tabs + toggle: premium feel */
+.tab-btn { transition: background .18s ease, color .18s ease, transform .18s ease; }
+.tab-btn.active { box-shadow: inset 2px 0 0 0 var(--or); }
+.floating-tab-toggle:hover { transform: none; }
+body.dark .tab-btn { color: var(--t2); }
+body.dark .tab-btn.active, body.dark .tab-btn:hover:not(.active) { background: var(--tg); color: var(--t1); }
+
+@media (prefers-reduced-motion: reduce){
+  html { scroll-behavior: auto; }
+  .kpi-card, .btn, .theme-toggle, .tab-btn { transition: none; }
+  .sk-shimmer::after { animation: none; }
+  .tab-content.active,
+  .tab-content.active .kpi-card, .tab-content.active .stat-card,
+  .tab-content.active .dashboard-panel, .tab-content.active .account-stat-card,
+  .tab-content.active .section-hero, .tab-content.active .recent-box { animation: none; }
+}
+
+/* ============================================================
+   Compact 2-row header — merge workspace bar + hero, drop bulk
+   ============================================================ */
+/* the big gradient heroes duplicate the workspace bar's stats -> remove */
+.dashboard-hero, .section-hero { display: none !important; }
+
+/* slim the workspace bar into two tidy rows */
+.workspace-bar {
+  align-items: center;
+  padding: 12px 18px;
+  gap: 14px 18px;
+  margin-bottom: 16px;
+}
+.workspace-main { gap: 8px; flex: 1 1 auto; min-width: 0; }
+/* hide decorative / low-value sub-elements (kept in DOM for JS) */
+.workspace-label,
+.workspace-desc,
+.workspace-pinned-tabs,
+.workspace-recent-tabs,
+#workspaceRecentChip,
+#workspaceHintChip,
+#workspaceMetaChip { display: none !important; }
+
+/* row 1: title (left) — premium type */
+.workspace-title { font-size: 1.18rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+/* row 2: stat chips, tight and aligned under the title */
+.workspace-summary { margin-top: 2px; gap: 6px; }
+.workspace-summary-chip { min-height: 24px; padding: 0 10px; font-size: 0.73rem; }
+
+/* right cluster stays on row 1, vertically centered, no wrap creep */
+.workspace-side { align-self: center; gap: 8px; }
+.workspace-chip { min-height: 28px; padding: 3px 10px; }
+.workspace-op-btn { min-height: 32px; }
+
+@media (max-width: 860px){
+  .workspace-bar { align-items: stretch; }
+  .workspace-side { justify-content: flex-start; }
+}
+
+/* ============================================================
+   COMPREHENSIVE DARK-MODE ADAPTATION (fix invisible text/blocks)
+   ============================================================ */
+/* --- neutral white/grey surfaces -> dark cards --- */
+body.dark .workspace-bar,
+body.dark .tag-heat-item,
+body.dark .mini-user-item,
+body.dark .focus-item,
+body.dark .focus-link,
+body.dark .compare-card,
+body.dark .leaderboard-item,
+body.dark .alert-card,
+body.dark .timeline-item,
+body.dark .badge-chip,
+body.dark .account-list-wrapper,
+body.dark .account-list-title,
+body.dark .table-surface,
+body.dark .model-table-wrap,
+body.dark .stats-table-wrap,
+body.dark .mini-summary-card,
+body.dark .score-fact,
+body.dark .account-stat-card,
+body.dark .config-mini-card,
+body.dark .user-kpi-card,
+body.dark .metric-box,
+body.dark .control-select,
+body.dark .back-to-top,
+body.dark .workspace-action-item,
+body.dark .permission-group-meta,
+body.dark .permission-empty {
+  background: var(--card-2);
+  border-color: var(--bd);
+  color: var(--t1);
+}
+
+/* --- neutral outline buttons --- */
+body.dark .workspace-op-btn,
+body.dark .workspace-recent-btn,
+body.dark .col-action-btn, body.dark .add-col-btn, body.dark .row-action-btn,
+body.dark .global-page-mini-btn,
+body.dark .global-page-order,
+body.dark .close-btn,
+body.dark .btn-edit, body.dark .btn.btn-light {
+  background: var(--card-2);
+  border-color: var(--bd);
+  color: var(--t2);
+}
+/* --- hover states (the main "invisible text" culprits) --- */
+body.dark .workspace-op-btn:hover,
+body.dark .workspace-recent-btn:hover,
+body.dark .workspace-action-item:hover,
+body.dark .col-action-btn:hover, body.dark .add-col-btn:hover, body.dark .row-action-btn:hover,
+body.dark .global-page-mini-btn:hover,
+body.dark .close-btn:hover,
+body.dark .btn-edit:hover, body.dark .btn.btn-light:hover {
+  background: var(--tg);
+  border-color: var(--bd);
+  color: var(--t1);
+}
+
+/* --- primary / danger buttons stay high-contrast --- */
+body.dark .btn-primary, body.dark .workspace-op-btn.primary { background: var(--or); color: #111827; border-color: transparent; }
+body.dark .btn-primary:hover, body.dark .workspace-op-btn.primary:hover { background: var(--or-hover); color: #111827; }
+body.dark .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; }
+body.dark .btn-danger:hover { background: rgba(239,68,68,0.26); color: #fecaca; }
+
+/* --- neutral chips/tags --- */
+body.dark .workspace-chip,
+body.dark .workspace-summary-chip,
+body.dark .kpi-chip,
+body.dark .info-chip,
+body.dark .perm-tag,
+body.dark .role-user, body.dark .tiny-role.user, body.dark .user-role-chip.user {
+  background: var(--tg); border-color: var(--bd); color: var(--t2);
+}
+
+/* --- status colour families (tinted, readable on dark) --- */
+body.dark .workspace-chip.good, body.dark .info-chip.good,
+body.dark .focus-priority.low, body.dark .alert-card.low .alert-level {
+  background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.32); color: #6ee7b7;
+}
+body.dark .workspace-chip.warn, body.dark .info-chip.warn,
+body.dark .focus-priority.medium, body.dark .alert-card.medium .alert-level,
+body.dark .leaderboard-rank.bronze {
+  background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.32); color: #fcd34d;
+}
+body.dark .workspace-chip.danger, body.dark .info-chip.danger,
+body.dark .focus-priority.high, body.dark .alert-card.high .alert-level {
+  background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.32); color: #fca5a5;
+}
+body.dark .workspace-chip.info,
+body.dark .workspace-recent-count,
+body.dark .leaderboard-rank, body.dark .leaderboard-rank.silver,
+body.dark .tiny-role.deputy, body.dark .user-role-chip.deputy {
+  background: rgba(59,130,246,0.18); border-color: rgba(59,130,246,0.34); color: #93c5fd;
+}
+body.dark .role-admin, body.dark .tiny-role.admin, body.dark .user-role-chip.admin,
+body.dark .leaderboard-rank.gold {
+  background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.34); color: #fcd34d;
+}
+
+/* --- pastel "toggle" buttons --- */
+body.dark .workspace-pinned-btn,
+body.dark .account-edit-toggle {
+  background: rgba(59,130,246,0.16); border-color: rgba(59,130,246,0.34); color: #93c5fd;
+}
+body.dark .workspace-pinned-btn:hover,
+body.dark .account-edit-toggle:hover,
+body.dark .account-edit-toggle.active {
+  background: rgba(59,130,246,0.26); border-color: rgba(59,130,246,0.5); color: #bfdbfe;
+}
+
+/* --- alert cards: dark surface + tinted edge --- */
+body.dark .alert-card { background: var(--card-2); }
+body.dark .alert-card.high { background: linear-gradient(180deg, rgba(239,68,68,0.12), var(--card-2)); border-color: rgba(239,68,68,0.3); }
+body.dark .alert-card.medium { background: linear-gradient(180deg, rgba(245,158,11,0.12), var(--card-2)); border-color: rgba(245,158,11,0.3); }
+body.dark .alert-card.low { background: linear-gradient(180deg, rgba(16,185,129,0.12), var(--card-2)); border-color: rgba(16,185,129,0.3); }
+
+/* --- icon chips (tinted instead of pale) --- */
+body.dark .kpi-icon, body.dark .stat-icon, body.dark .leaderboard-rank { background: rgba(59,130,246,0.18); color: #93c5fd; }
+body.dark .kpi-icon.orange, body.dark .stat-card.orange .stat-icon { background: rgba(245,158,11,0.18); color: #fcd34d; }
+body.dark .kpi-icon.green { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+body.dark .kpi-icon.purple { background: rgba(124,58,237,0.2); color: #c4b5fd; }
+
+/* --- avatars --- */
+body.dark .mini-user-avatar, body.dark .user-avatar-card { background: linear-gradient(135deg, #1e3a5f, #25406b); color: #bfdbfe; }
+
+/* --- progress / track backgrounds --- */
+body.dark .metric-bar, body.dark .mini-progress { background: var(--bd); }
+body.dark .score-ring::after { background: var(--card); }
+
+/* --- tables inside dark surfaces --- */
+body.dark .account-table thead th { background: var(--tg); color: var(--t2); }
+body.dark .col-drag-handle, body.dark .row-drag-handle { color: var(--t3); }
+body.dark .drag-over-row td, body.dark .drag-over-col { background: rgba(59,130,246,0.18) !important; }
+
+/* --- muted text helpers --- */
+body.dark .hero-mini-label, body.dark .panel-sub, body.dark .metric-box-title,
+body.dark .account-stat-label, body.dark .config-mini-label, body.dark .stat-label { color: var(--t3); }
+
+/* ============================================================
+   User tab — collapsible permissions + role avatars + row polish
+   ============================================================ */
+.perm-cell { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 560px; }
+.perm-cell .perm-tag { margin: 0; border-radius: 999px; padding: 3px 10px; font-size: 0.7rem; }
+.perm-cell .hidden-perm { display: none; }
+.perm-cell.expanded .hidden-perm { display: inline-flex; }
+.perm-more {
+  display: inline-flex; align-items: center; gap: 4px;
+  border: 1px dashed var(--bd); background: transparent; color: var(--or-ink);
+  border-radius: 999px; padding: 3px 11px; font-size: 0.7rem; font-weight: 800;
+  cursor: pointer; transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.perm-more:hover { background: var(--tg); border-style: solid; border-color: var(--or); }
+body.dark .perm-more { color: #fcd34d; }
+body.dark .perm-more:hover { background: var(--tg); border-color: var(--or); }
+
+/* role-tinted avatars for clearer hierarchy */
+.user-avatar-card.admin { background: linear-gradient(135deg, #fbbf24, #d97706); color: #fff; }
+.user-avatar-card.deputy { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; }
+.user-avatar-card.user { background: linear-gradient(135deg, #cbd5e1, #94a3b8); color: #fff; }
+body.dark .user-avatar-card.user { background: linear-gradient(135deg, #475569, #334155); color: #e2e8f0; }
+
+/* row breathing room + readable name */
+#usersTable td { vertical-align: middle; padding-top: 14px; padding-bottom: 14px; }
+#usersTable .user-name-text { font-size: 0.9rem; }
+#usersTable .btn-edit, #usersTable .btn-danger { min-height: 32px; padding: 6px 12px; }
+#usersTable td:last-child { white-space: nowrap; display: flex; gap: 8px; align-items: center; }
 </style>
 </head>
 <body>
+<script>try{ if((localStorage.getItem('users_theme')||'light')==='dark') document.body.classList.add('dark'); }catch(e){}</script>
 <div class="hd">
     <div class="logo" onclick="location.href='/'">ZrhAi<em>Prompts</em></div>
     <div class="nav-area" id="commonNavArea" data-prefix="">
         <!-- Common navigation will be injected here by nav-auth.js -->
     </div>
-
-    
+    <button class="theme-toggle" id="themeToggle" type="button" onclick="toggleUsersTheme()" title="切换深色模式" aria-label="切换深色模式">🌙</button>
 </div>
 
 <div class="dash-wrap">
@@ -626,7 +1030,14 @@ tbody tr:hover td { background: #fafcff; }
         <div class="header-flex" style="display:none;">
             <div class="dash-title">统计概览</div>
         </div>
-        <div id="dashboardContent" class="loading">正在加载统计数据...</div>
+        <div id="dashboardContent" class="loading">
+            <div class="skeleton-grid">
+                <div class="sk-card sk-shimmer"><div class="sk-line" style="width:45%"></div><div class="sk-line" style="width:70%;height:28px"></div><div class="sk-line" style="width:55%"></div></div>
+                <div class="sk-card sk-shimmer"><div class="sk-line" style="width:45%"></div><div class="sk-line" style="width:70%;height:28px"></div><div class="sk-line" style="width:55%"></div></div>
+                <div class="sk-card sk-shimmer"><div class="sk-line" style="width:45%"></div><div class="sk-line" style="width:70%;height:28px"></div><div class="sk-line" style="width:55%"></div></div>
+                <div class="sk-card sk-shimmer"><div class="sk-line" style="width:45%"></div><div class="sk-line" style="width:70%;height:28px"></div><div class="sk-line" style="width:55%"></div></div>
+            </div>
+        </div>
     </div>
 
     <div id="tab-account" class="tab-content">
@@ -1301,7 +1712,7 @@ tbody tr:hover td { background: #fafcff; }
 </div>
 
 <button class="back-to-top" id="backToTopBtn" type="button" onclick="scrollToTopPage()" aria-label="返回顶部">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
 </button>
 
 <!-- 用户编辑弹窗 -->
@@ -4306,18 +4717,28 @@ function loadActivities() {
                     const tr = document.createElement('tr');
                     const initial = (u.username || '?').charAt(0).toUpperCase();
                     
-                    let roleBadge = '';
+                    let roleBadge = '', roleClass = 'user';
                     if (u.role === 'admin') {
-                        roleBadge = '<span class="user-role-chip admin">管理员</span>';
+                        roleBadge = '<span class="user-role-chip admin">管理员</span>'; roleClass = 'admin';
                     } else if (u.role === 'deputy_admin') {
-                        roleBadge = '<span class="user-role-chip deputy">副管理员</span>';
+                        roleBadge = '<span class="user-role-chip deputy">副管理员</span>'; roleClass = 'deputy';
                     } else {
-                        roleBadge = '<span class="user-role-chip user">普通用户</span>';
+                        roleBadge = '<span class="user-role-chip user">普通用户</span>'; roleClass = 'user';
                     }
-                    
-                    const permsHtml = (u.permissions || []).map(p => {
-                        return pageNames[p] ? `<span class="perm-tag">${pageNames[p]}</span>` : '';
-                    }).join('');
+
+                    const permLabels = (u.permissions || []).map(p => pageNames[p]).filter(Boolean);
+                    const SHOWN = 6;
+                    const tag = (label, hidden) => `<span class="perm-tag${hidden ? ' hidden-perm' : ''}">${escapeHtml(label)}</span>`;
+                    let permsHtml;
+                    if (!permLabels.length) {
+                        permsHtml = '<span style="color:var(--t3);font-size:0.8rem">暂无权限</span>';
+                    } else {
+                        const shown = permLabels.slice(0, SHOWN).map(l => tag(l, false)).join('');
+                        const hidden = permLabels.slice(SHOWN).map(l => tag(l, true)).join('');
+                        const extra = permLabels.length - SHOWN;
+                        const moreBtn = extra > 0 ? `<button class="perm-more" type="button" data-more="${extra}" onclick="toggleUserPerms(this)">+${extra}</button>` : '';
+                        permsHtml = `<div class="perm-cell">${shown}${hidden}${moreBtn}</div>`;
+                    }
 
                     let actionHtml = '';
                     if (currentUserRole === 'admin' || currentUserRole === 'deputy_admin') {
@@ -4332,7 +4753,7 @@ function loadActivities() {
                     tr.innerHTML = `
                         <td>
                             <div class="user-avatar-wrap">
-                                <div class="user-avatar-card">${initial}</div>
+                                <div class="user-avatar-card ${roleClass}">${initial}</div>
                                 <div class="user-name-wrap">
                                     <div class="user-name-text">${escapeHtml(u.username || '未命名用户')}</div>
                                     <div class="user-sub-meta">${(u.permissions || []).length} 项权限</div>
@@ -4342,7 +4763,7 @@ function loadActivities() {
                         <td>${u.email || '<span style="color:var(--t3);font-size:0.8rem">未填写邮箱</span>'}</td>
                         <td>${formatDate(u.createdAt)}</td>
                         <td>${roleBadge}</td>
-                        <td>${permsHtml || '<span style="color:var(--t3);font-size:0.8rem">暂无权限</span>'}</td>
+                        <td>${permsHtml}</td>
                         <td>
                             ${actionHtml}
                         </td>
@@ -4714,6 +5135,80 @@ function loadActivities() {
 
     loadUsers();
     loadGlobalBadges();
+</script>
+<script>
+/* ===== Tier-1 visual enhancements: theme toggle + KPI count-up (self-contained) ===== */
+(function () {
+  function applyUsersThemeIcon() {
+    var dark = document.body.classList.contains('dark');
+    var btn = document.getElementById('themeToggle');
+    if (btn) { btn.textContent = dark ? '☀️' : '🌙'; btn.title = dark ? '切换浅色模式' : '切换深色模式'; }
+  }
+  window.toggleUsersTheme = function () {
+    var dark = !document.body.classList.contains('dark');
+    document.body.classList.toggle('dark', dark);
+    try { localStorage.setItem('users_theme', dark ? 'dark' : 'light'); } catch (e) {}
+    applyUsersThemeIcon();
+  };
+
+  // Expand/collapse the per-user permission tag list.
+  window.toggleUserPerms = function (btn) {
+    var cell = btn.closest('.perm-cell');
+    if (!cell) return;
+    var expanded = cell.classList.toggle('expanded');
+    btn.textContent = expanded ? '收起' : ('+' + (btn.dataset.more || ''));
+  };
+
+  // Animated count-up for big numbers. Runs once per element when its number first appears,
+  // and re-runs when the value changes. Purely cosmetic; never throws into app logic.
+  var COUNT_SELECTOR = '.kpi-value, .stat-num, .hero-pill-value, .hero-mini-value, .account-stat-value';
+  function animateCount(el, to) {
+    var from = 0;
+    var dur = 650, start = null;
+    el.dataset.cv = String(to);       // remember target so re-scans skip it
+    el.dataset.counting = '1';        // guard against mid-animation re-trigger
+    function step(ts) {
+      if (start === null) start = ts;
+      var p = Math.min(1, (ts - start) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      var val = Math.round(from + (to - from) * eased);
+      el.textContent = String(val);   // plain integer, identical format to source
+      if (p < 1) requestAnimationFrame(step);
+      else { el.textContent = String(to); el.dataset.counting = ''; }
+    }
+    requestAnimationFrame(step);
+  }
+  function maybeCount(el) {
+    if (el.dataset.counting === '1') return;         // animation in progress
+    var raw = (el.textContent || '').trim();
+    if (!/^\d{1,9}$/.test(raw)) return;              // only pure integers, no commas/units
+    var to = parseInt(raw, 10);
+    if (el.dataset.cv === String(to)) return;        // already shown this value
+    if (to <= 0) { el.dataset.cv = '0'; return; }    // skip animating zeros
+    animateCount(el, to);
+  }
+  function scan(root) {
+    try {
+      (root || document).querySelectorAll(COUNT_SELECTOR).forEach(maybeCount);
+    } catch (e) {}
+  }
+
+  function init() {
+    applyUsersThemeIcon();
+    scan(document);
+    // Re-scan when dashboards re-render (observe added/changed number nodes).
+    try {
+      var debounce = null;
+      var mo = new MutationObserver(function () {
+        if (debounce) return;
+        debounce = setTimeout(function () { debounce = null; scan(document); }, 120);
+      });
+      mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="account_table.js"></script>
