@@ -15,7 +15,6 @@
         }
     }
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="whiteboard.css">
 </head>
 <body>
@@ -33,9 +32,7 @@
             <button class="nav-tab" id="btnFetchData" title="从服务器同步最新数据"><span class="tab-icon">🔄</span> 请求</button>
             <button class="nav-tab active" data-tab="novel"><span class="tab-icon">✒️</span> 小说</button>
             <button class="nav-tab" data-tab="admin"><span class="tab-icon">⚙️</span> 管理</button>
-            <button class="nav-tab" data-tab="pageB"><span class="tab-icon">B</span></button>
-            <button class="nav-tab" data-tab="pageC"><span class="tab-icon">C</span></button>
-            <button class="nav-tab" data-tab="pageD"><span class="tab-icon">D</span></button>
+            <button class="nav-tab" data-tab="pageB"><span class="tab-icon">📖</span> 阅读</button>
         </div>
     </div>
 </div>
@@ -46,6 +43,7 @@
   <button class="btn" id="btnConnect">🔗 连线</button>
   <button class="btn" id="btnBoxSelect" title="开启框选模式，可在空白处拖拽框选卡片">🔲 框选</button>
   <button class="btn" id="btnTemplate" title="插入剧情/人物模板">📐 模板</button>
+  <button class="btn" id="btnArrange" title="按类型整理卡片布局（可撤销）">🧹 整理</button>
   <select class="toolbar-select" id="relSelect" style="display:none">
     <option value="related">关联</option><option value="lover">恋人</option><option value="enemy">敌对</option>
     <option value="mentor">师徒</option><option value="family">亲属</option><option value="friend">友人</option>
@@ -71,7 +69,11 @@
   <div class="board-sidebar">
     <div class="board-sidebar-header">
       <span style="font-weight: 600; font-size: 14px; color: var(--text-primary);">📝 白板列表</span>
+      <span style="flex:1"></span>
+      <button class="btn btn-icon" id="btnBackup" title="导出全部白板为 JSON 备份" style="padding: 4px 8px; border-radius: 6px;">💾</button>
+      <button class="btn btn-icon" id="btnImport" title="从 JSON 备份导入（覆盖当前全部白板）" style="padding: 4px 8px; border-radius: 6px;">📥</button>
       <button class="btn btn-icon" id="btnAddBoard" title="新建白板" style="padding: 4px 8px; border-radius: 6px;">➕</button>
+      <input type="file" id="importFileInput" accept="application/json,.json" style="display:none">
     </div>
     <div id="boardTabs" class="board-list"></div>
   </div>
@@ -120,27 +122,68 @@
 <div class="connect-hint" id="connectHint" style="display:none"></div>
 <div class="ctx-overlay" id="ctxOverlay" style="display:none"></div>
 <div class="ctx-menu" id="ctxMenu" style="display:none"></div>
-<div class="ctx-menu" id="connEditMenu" style="display:none;width:140px;padding:6px;"></div>
+<div class="ctx-menu conn-edit-menu" id="connEditMenu" style="display:none"></div>
 
-<!-- Edit Card Modal -->
+<!-- Edit Card Modal (two-pane pro editor) -->
 <div class="modal-overlay" id="editModal" style="display:none">
-  <div class="modal">
-    <h3 id="editModalTitle">编辑卡片</h3>
-    <label>名称</label><input id="editName">
-    <label>描述</label><textarea id="editDesc" rows="3"></textarea>
-    <label>特征标签（逗号分隔）</label><input id="editTraits">
-    <div class="actions"><button class="btn" id="editCancel">取消</button><button class="btn primary" id="editSave">保存</button></div>
+  <div class="modal modal-edit">
+    <div class="modal-head">
+      <h3 id="editModalTitle"><span class="edit-type-icon" id="editTypeIcon">👤</span> 编辑卡片</h3>
+      <button class="modal-x" type="button" data-close="editModal" title="关闭">✕</button>
+    </div>
+    <div class="edit-grid">
+      <div class="edit-form" id="editForm">
+        <div class="edit-row3">
+          <div class="modal-field"><label>分类</label><select id="editCategory"></select></div>
+          <div class="modal-field"><label>类型</label><select id="editType"></select></div>
+          <div class="modal-field"><label>名称</label><input id="editName" placeholder="卡片名称"></div>
+        </div>
+        <div class="edit-row-inline">
+          <div class="modal-field edit-desc-field">
+            <label>描述 <span class="field-count" id="editDescCount">0 字</span></label>
+            <input id="editDesc" placeholder="一句话描述 · 支持 **Markdown**">
+          </div>
+          <div class="modal-field edit-traits-field">
+            <label>特征标签</label>
+            <div class="chip-input" id="editTraitsWrap">
+              <span class="chip-list" id="editTraitChips"></span>
+              <input id="editTraitInput" class="chip-entry" placeholder="回车添加…" list="wbTraitSuggest" autocomplete="off">
+            </div>
+            <datalist id="wbTraitSuggest"></datalist>
+          </div>
+        </div>
+        <div class="modal-field edit-children-field">
+          <label>内容片段 <span class="field-count" id="editChildCount">0 段</span>
+            <button type="button" class="mini-add" id="editAddChild">➕ 添加片段</button>
+          </label>
+          <div class="child-editor" id="editChildren"></div>
+        </div>
+      </div>
+      <div class="edit-preview">
+        <div class="edit-preview-label">实时预览</div>
+        <div class="edit-preview-stage" id="editPreviewStage"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-danger" id="editDeleteCard">🗑 删除卡片</button>
+      <span style="flex:1"></span>
+      <button class="btn" id="editCancel">取消</button>
+      <button class="btn primary" id="editSave">保存 <span class="kbd">⌘↵</span></button>
+    </div>
   </div>
 </div>
 
 <!-- Edit Child Content Modal -->
 <div class="modal-overlay" id="childEditModal" style="display:none">
   <div class="modal">
-    <h3>编辑内容</h3>
-    <label>风格标签</label><input id="childEditStyle">
-    <label>内容</label><textarea id="childEditContent" rows="8"></textarea>
+    <div class="modal-head">
+      <h3>编辑内容</h3>
+      <button class="modal-x" type="button" data-close="childEditModal" title="关闭">✕</button>
+    </div>
+    <div class="modal-field"><label>风格标签</label><input id="childEditStyle" placeholder="例如：AI·展开 / 第一人称"></div>
+    <div class="modal-field"><label>内容</label><textarea id="childEditContent" rows="8" placeholder="正文内容，支持 **Markdown**"></textarea></div>
     <div class="actions">
-      <button class="btn" style="color:#FF4757;border-color:#FF4757" id="childEditDelete">🗑 删除</button>
+      <button class="btn btn-danger" id="childEditDelete">🗑 删除</button>
       <span style="flex:1"></span>
       <button class="btn" id="childEditCancel">取消</button>
       <button class="btn primary" id="childEditSave">保存</button>
@@ -151,26 +194,34 @@
 <!-- AI Panel -->
 <div class="ai-panel" id="aiPanel" style="display:none">
   <div class="ai-header" id="aiHeader">
-    <h4>✨ AI 改写工作台</h4>
-    <select class="ai-model-select" id="aiModelSelect"></select>
+    <h4><span class="ai-header-icon">✨</span> AI 工作台</h4>
     <span style="flex:1"></span>
-    <button id="aiClose" style="background:none;border:none;color:var(--text-muted);font-size:20px;cursor:pointer;margin-left:10px;padding:0 4px;line-height:1" title="关闭">✕</button>
+    <span class="ai-selected-badge" id="aiSelectedInfo">已选 0 张</span>
+    <button class="ai-close-btn" id="aiClose" type="button" title="关闭">✕</button>
   </div>
-  <div style="padding:10px 20px 0; font-size:13px; color:#C8A020; font-weight:bold;">
-    <span id="aiSelectedInfo">已选 0 张</span>
+  <div class="ai-toolbar">
+    <select class="ai-model-select" id="aiModelSelect"></select>
+    <select class="ai-model-select" id="aiMaxTokens" title="单次生成长度上限（token）">
+      <option value="1000">篇幅·短</option>
+      <option value="2000" selected>篇幅·中</option>
+      <option value="4000">篇幅·长</option>
+      <option value="8000">篇幅·极长</option>
+    </select>
   </div>
-  <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;">
-    <div class="ai-context" id="aiContext" style="margin-top:10px;"></div>
+  <div class="ai-scroll">
+    <div class="ai-context" id="aiContext"></div>
+    <div class="ai-section-label">改写风格</div>
     <div class="ai-styles" id="aiStyles"></div>
+    <div class="ai-section-label">智能分析</div>
     <div class="ai-analyze-row">
       <button class="btn" id="btnAnalyzeConflict" title="检查全书设定是否自相矛盾">🔍 检测设定矛盾</button>
       <button class="btn" id="btnAnalyzePlot" title="让 AI 给出剧情漏洞与下一步建议">💡 剧情建议</button>
     </div>
     <div class="ai-input-row">
-      <textarea id="aiInput" rows="3" placeholder="输入补充指令，或直接点击改写（AI会自动根据勾选的人物和情节生成内容）..."></textarea>
-      <button class="btn primary" id="aiSubmit" style="width:100%;padding:10px;font-size:14px">改写</button>
+      <textarea id="aiInput" rows="3" placeholder="输入补充指令，或直接点击改写（AI 会自动根据勾选的人物与情节生成内容）…"></textarea>
+      <button class="btn primary" id="aiSubmit">改写</button>
     </div>
-    <div class="ai-results" id="aiResults" style="flex:1;"></div>
+    <div class="ai-results" id="aiResults"></div>
   </div>
 </div>
 

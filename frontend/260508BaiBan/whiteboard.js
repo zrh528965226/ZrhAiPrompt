@@ -43,6 +43,25 @@ let editingChildInfo=null;
 const $=s=>document.querySelector(s);const $$=s=>document.querySelectorAll(s);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const escHtml=s=>{const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;};
+// Minimal, XSS-safe Markdown → HTML (escape first, then apply a small subset).
+function renderMD(src){
+  if(!src) return '';
+  let s=escHtml(src);
+  s=s.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+  s=s.replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>');
+  s=s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<em>$2</em>');
+  const lines=s.split('\n'); let html='', inList=false;
+  for(const line of lines){
+    const h=line.match(/^(#{1,3})\s+(.*)$/);
+    const li=line.match(/^\s*-\s+(.*)$/);
+    if(li){ if(!inList){html+='<ul class="md-ul">';inList=true;} html+=`<li>${li[1]}</li>`; continue; }
+    if(inList){ html+='</ul>'; inList=false; }
+    if(h){ html+=`<div class="md-h md-h${h[1].length}">${h[2]}</div>`; continue; }
+    html += line.trim() ? `<div>${line}</div>` : '<div class="md-sp"></div>';
+  }
+  if(inList) html+='</ul>';
+  return html;
+}
 
 async function loadConfig() {
   let c={
@@ -207,18 +226,19 @@ function render(){
       const el=document.createElement('div');
       el.className='card'+(selected.includes(card.id)?' selected':'');
       el.dataset.id=card.id;el.style.left=card.x+'px';el.style.top=card.y+'px';
+      el.style.borderWidth=(Math.min(20,Math.max(1,parseInt(t.borderWidth)||1)))+'px';
       if(!selected.includes(card.id))el.style.borderColor=t.border;
       let chHTML='';
       if(card.children&&card.children.length>0){
         if(card.expanded){
-          chHTML=`<div class="card-children" style="border-top:1px solid ${t.border}33">${card.children.map((ch,ci)=>`<div class="card-child" data-card-id="${card.id}" data-child-idx="${ci}" style="border-left:3px solid ${t.border}"><div class="child-actions"><button class="child-action-btn child-copy-btn" data-card-id="${card.id}" data-child-idx="${ci}" title="复制">📋</button><button class="child-action-btn child-edit-btn" data-card-id="${card.id}" data-child-idx="${ci}" title="编辑">✎</button><button class="child-action-btn child-del-btn" data-card-id="${card.id}" data-child-idx="${ci}" title="删除">✕</button></div><div class="child-style">${escHtml(ch.style||'AI 生成')}</div><div class="child-content">${escHtml(ch.content)}</div></div>`).join('')}</div>`;
+          chHTML=`<div class="card-children" style="border-top:1px solid ${t.border}33">${card.children.map((ch,ci)=>`<div class="card-child" data-card-id="${card.id}" data-child-idx="${ci}" style="border-left:3px solid ${t.border}"><div class="child-actions"><button class="child-action-btn child-copy-btn" data-card-id="${card.id}" data-child-idx="${ci}" title="复制">📋</button><button class="child-action-btn child-edit-btn" data-card-id="${card.id}" data-child-idx="${ci}" title="编辑">✎</button><button class="child-action-btn child-del-btn" data-card-id="${card.id}" data-child-idx="${ci}" title="删除">✕</button></div><div class="child-style">${escHtml(ch.style||'AI 生成')}</div><div class="child-content md">${renderMD(ch.content)}</div></div>`).join('')}</div>`;
         }
       }
       let trHTML='';
       if(card.traits&&Array.isArray(card.traits)&&card.traits.length){trHTML=`<div class="traits">${card.traits.map(tr=>`<span class="trait-tag" style="background:${t.color}33;color:${t.color}">${escHtml(tr)}</span>`).join('')}</div>`;}
       const hasChildren=card.children&&card.children.length>0;
       const expandBtn=hasChildren?`<button class="toggle-expand" data-id="${card.id}" title="${card.expanded?'收起':'展开'}">${card.expanded?'▾':'▸ '+card.children.length}</button>`:'';
-      el.innerHTML=`<div class="card-header" style="background:linear-gradient(135deg,${t.color}22,${t.border}18);border-bottom:1px solid ${t.border}44"><span class="icon">${t.icon}</span><span class="type-label" style="color:${t.color}">${t.label}</span><span class="spacer"></span>${expandBtn}<button class="copy-card-btn" data-id="${card.id}" title="复制">📋</button><button class="edit-btn" data-id="${card.id}">✎</button><button class="del-btn" data-id="${card.id}">✕</button></div><div class="card-body"><div class="name">${escHtml(card.name)}</div>${card.description?`<div class="desc">${escHtml(card.description)}</div>`:''}${trHTML}</div>${chHTML}`;
+      el.innerHTML=`<div class="card-header" style="background:linear-gradient(135deg,${t.color}22,${t.border}18);border-bottom:1px solid ${t.border}44"><span class="icon">${t.icon}</span><span class="type-label" style="color:${t.color}">${t.label}</span><span class="spacer"></span>${expandBtn}<button class="copy-card-btn" data-id="${card.id}" title="复制">📋</button><button class="edit-btn" data-id="${card.id}">✎</button><button class="del-btn" data-id="${card.id}">✕</button></div><div class="card-body"><div class="name">${escHtml(card.name)}</div>${card.description?`<div class="desc md">${renderMD(card.description)}</div>`:''}${trHTML}</div>${chHTML}`;
       inner.appendChild(el);
     });
     renderConnections();
@@ -269,11 +289,47 @@ function renderConnections(){
     const text=document.createElementNS('http://www.w3.org/2000/svg','text');
     text.setAttribute('x',mx);text.setAttribute('y',my-8);text.setAttribute('text-anchor','middle');
     text.setAttribute('fill',rel.color);text.setAttribute('font-size','12');text.setAttribute('font-weight','600');
-    text.setAttribute('font-family',"'Noto Serif SC', serif");text.textContent=rel.label;
+    text.setAttribute('font-family',"-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', sans-serif");text.textContent=rel.label;
     text.style.pointerEvents='all';text.style.cursor='pointer';
     text.addEventListener('click', showMenu);
     g.appendChild(text);svg.appendChild(g);
   });
+}
+
+/* ---------- Lightweight viewport / drag updates (avoid full DOM rebuild) ---------- */
+function applyViewport(){
+  const inner=$('#boardInner'); if(!inner) return;
+  if (isNaN(offsetX) || !isFinite(offsetX)) offsetX = 0;
+  if (isNaN(offsetY) || !isFinite(offsetY)) offsetY = 0;
+  if (isNaN(scale) || !isFinite(scale) || scale <= 0) scale = 1;
+  inner.style.transform=`translate(${offsetX}px,${offsetY}px) scale(${scale})`;
+  const board=$('#board');
+  if(board){
+    board.style.backgroundImage='radial-gradient(circle,var(--dot) 1px,transparent 1px)';
+    board.style.backgroundSize=`${24*scale}px ${24*scale}px`;
+    board.style.backgroundPosition=`${offsetX}px ${offsetY}px`;
+  }
+  const zoomLabel=$('#zoomLabel'); if(zoomLabel) zoomLabel.textContent=Math.round(scale*100)+'%';
+}
+let _viewportRaf=0;
+function scheduleViewport(){
+  if(_viewportRaf) return;
+  _viewportRaf=requestAnimationFrame(()=>{ _viewportRaf=0; applyViewport(); });
+}
+// Update only the dragged cards' positions + their connections, no card DOM rebuild.
+function applyDragPositions(){
+  const inner=$('#boardInner'); if(!inner) return;
+  selected.forEach(sid=>{
+    const c=cards.find(x=>x.id===sid); if(!c) return;
+    const el=inner.querySelector(`.card[data-id="${CSS.escape(sid)}"]`);
+    if(el){ el.style.left=c.x+'px'; el.style.top=c.y+'px'; }
+  });
+  renderConnections();
+}
+let _dragRaf=0;
+function scheduleDrag(){
+  if(_dragRaf) return;
+  _dragRaf=requestAnimationFrame(()=>{ _dragRaf=0; applyDragPositions(); });
 }
 
 const board=$('#board');
@@ -338,15 +394,21 @@ document.addEventListener('mousemove',e=>{
   if(dragging){
     const dx = e.clientX/scale - dragStartX; const dy = e.clientY/scale - dragStartY;
     selected.forEach(sid=>{ const c=cards.find(x=>x.id===sid); const initPos=initialCardPositions[sid]; if(c && initPos){ c.x = initPos.x + dx; c.y = initPos.y + dy; } });
-    render();
+    scheduleDrag();
   }
-  if(panning){offsetX=panOX+(e.clientX-panStartX);offsetY=panOY+(e.clientY-panStartY);render();}
+  if(panning){offsetX=panOX+(e.clientX-panStartX);offsetY=panOY+(e.clientY-panStartY);scheduleViewport();}
   if(boxSelecting){
     const x = Math.min(e.clientX, boxStartX); const y = Math.min(e.clientY, boxStartY); const w = Math.abs(e.clientX - boxStartX); const h = Math.abs(e.clientY - boxStartY);
     const sbox = $('#selectionBox'); sbox.style.left = x + 'px'; sbox.style.top = y + 'px'; sbox.style.width = w + 'px'; sbox.style.height = h + 'px';
   }
 });
 
+// Close any open floating panels (AI workbench / timeline / export).
+function closeSidePanels(){
+  let closed=false;
+  ['aiPanel','timelinePanel','exportPanel'].forEach(id=>{ const el=$('#'+id); if(el && el.style.display!=='none'){ el.style.display='none'; closed=true; } });
+  return closed;
+}
 document.addEventListener('mouseup',e=>{
   if(boxSelecting) {
     const x = Math.min(e.clientX, boxStartX); const y = Math.min(e.clientY, boxStartY); const w = Math.abs(e.clientX - boxStartX); const h = Math.abs(e.clientY - boxStartY);
@@ -357,10 +419,15 @@ document.addEventListener('mouseup',e=>{
     });
     if($('#aiPanel').style.display!=='none') updateAIPanel(); render();
   }
+  const wasDragging = dragging;
+  const wasPanning = panning;
+  // A click (press+release) on empty canvas without dragging closes open panels.
+  if(wasPanning && Math.abs(e.clientX-panStartX)<5 && Math.abs(e.clientY-panStartY)<5){ closeSidePanels(); }
   dragging=null;panning=false;boxSelecting=false;board.classList.remove('panning');document.body.style.userSelect='';
+  if(wasDragging){ render(); } // single full render to persist final positions + record history
 });
 
-board.addEventListener('wheel',e=>{e.preventDefault();scale=Math.min(2,Math.max(0.3,scale-e.deltaY*0.001));render();},{passive:false});
+board.addEventListener('wheel',e=>{e.preventDefault();scale=Math.min(2,Math.max(0.3,scale-e.deltaY*0.001));scheduleViewport();},{passive:false});
 
 board.addEventListener('contextmenu',e=>{
   e.preventDefault();
@@ -372,11 +439,11 @@ board.addEventListener('contextmenu',e=>{
 function showCtxMenu(x,y){
   const menu=$('#ctxMenu');menu.style.left=x+'px';menu.style.top=y+'px';menu.style.display='';
   const cats = config.cardCategories || ['默认分类'];
-  let html = '';
+  let html = `<div class="ctx-title">${rightClickSourceCard?'➕ 添加并连接卡片':'➕ 添加卡片'}</div>`;
   cats.forEach(cat => {
     const typesInCat = Object.entries(CARD_TYPES).filter(([k,t]) => (t.category || '默认分类') === cat);
     if (typesInCat.length === 0) return;
-    html += `<div class="ctx-item"><button>📁 ${escHtml(cat)} <span>▶</span></button><div class="ctx-sub-menu">${typesInCat.map(([k,t]) => `<button class="ctx-add-card-btn" data-type="${k}"><span style="font-size:18px; margin-right: 6px;">${t.icon}</span><span style="flex:1; text-align: left;">${t.label}卡片</span><span class="dot" style="background:${t.color}; margin-left: 12px;"></span></button>`).join('')}</div></div>`;
+    html += `<div class="ctx-item"><button class="ctx-cat"><span class="ctx-cat-label">📁 ${escHtml(cat)}</span><span class="ctx-chevron">›</span></button><div class="ctx-sub-menu">${typesInCat.map(([k,t]) => `<button class="ctx-add-card-btn" data-type="${k}"><span class="ctx-card-icon">${t.icon}</span><span class="ctx-card-label">${t.label}卡片</span><span class="dot" style="background:${t.color}"></span></button>`).join('')}</div></div>`;
   });
   menu.innerHTML = html;
   menu.querySelectorAll('.ctx-add-card-btn').forEach(btn=>{btn.addEventListener('click',()=>{
@@ -398,9 +465,10 @@ function isCardVisible(card){ return card && !hiddenTypes.has(card.type); }
 
 function showConnEditMenu(x,y,connId){
   currentEditConnId=connId; const menu=$('#connEditMenu'); menu.style.left=x+'px'; menu.style.top=y+'px'; menu.style.display='';
-  let html=`<div style="padding:4px 12px;font-size:12px;color:#8B7B7D;border-bottom:1px solid var(--border);margin-bottom:4px;">修改关系</div>`;
-  html+=RELATIONS.map(r=>`<button data-val="${r.value}"><span class="dot" style="background:${r.color}"></span>${r.label}</button>`).join('');
-  html+=`<div style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px;"><button id="btnConnDel" style="color:#FF4757;justify-content:center;">🗑 解除关系</button></div>`;
+  const cur=(connections.find(c=>c.id===connId)||{}).relation;
+  let html=`<div class="ctx-title">修改关系</div>`;
+  html+=`<div class="conn-rel-grid">`+RELATIONS.map(r=>`<button data-val="${r.value}" class="conn-rel-btn${r.value===cur?' active':''}"><span class="dot" style="background:${r.color}"></span>${escHtml(r.label)}</button>`).join('')+`</div>`;
+  html+=`<div class="conn-del-wrap"><button id="btnConnDel" class="conn-del-btn">🗑 解除关系</button></div>`;
   menu.innerHTML=html;
   menu.querySelectorAll('button[data-val]').forEach(btn=>{ btn.addEventListener('click',()=>{ const conn=connections.find(c=>c.id===currentEditConnId); if(conn){conn.relation=btn.dataset.val;render();} hideConnEditMenu(); }); });
   menu.querySelector('#btnConnDel').addEventListener('click',()=>{ connections=connections.filter(c=>c.id!==currentEditConnId); render(); hideConnEditMenu(); });
@@ -441,12 +509,151 @@ document.addEventListener('mousemove',e=>{
 });
 document.addEventListener('mouseup',()=>{ if(aiDrag){aiDrag=false; document.body.style.userSelect='';} });
 
-$('#zoomIn').addEventListener('click',()=>{scale=Math.min(2,scale+0.15);render();});
-$('#zoomOut').addEventListener('click',()=>{scale=Math.max(0.3,scale-0.15);render();});
+$('#zoomIn').addEventListener('click',()=>{scale=Math.min(2,scale+0.15);applyViewport();});
+$('#zoomOut').addEventListener('click',()=>{scale=Math.max(0.3,scale-0.15);applyViewport();});
 
-function openEdit(id){ editingCardId=id;const card=cards.find(c=>c.id===id);if(!card)return;$('#editModalTitle').textContent='编辑卡片';$('#editName').value=card.name;$('#editDesc').value=card.description||'';$('#editTraits').value=(card.traits||[]).join('、');$('#editModal').style.display='';setTimeout(()=>$('#editName').focus(),50); }
-$('#editCancel').addEventListener('click',()=>{$('#editModal').style.display='none';editingCardId=null;});
-$('#editSave').addEventListener('click',()=>{ if(!editingCardId)return;const card=cards.find(c=>c.id===editingCardId);if(card){card.name=$('#editName').value||card.name;card.description=$('#editDesc').value;const raw=$('#editTraits').value;if(raw)card.traits=raw.split(/[,，、]/).map(s=>s.trim()).filter(Boolean);else if(card.type==='character')card.traits=[];}$('#editModal').style.display='none';editingCardId=null;render();showToast('卡片保存成功！', 'success'); });
+let editDraft = null;
+
+// Inner HTML of a card for the live preview (no action buttons / drag).
+function cardPreviewHTML(card){
+  const t=CARD_TYPES[card.type]||{label:'未知',icon:'❓',color:'#cccccc',border:'#999999'};
+  let chHTML='';
+  if(card.children&&card.children.length){
+    chHTML=`<div class="card-children" style="border-top:1px solid ${t.border}33">${card.children.map(ch=>`<div class="card-child"><div class="child-style">${escHtml(ch.style||'AI 生成')}</div><div class="child-content md">${renderMD(ch.content)}</div></div>`).join('')}</div>`;
+  }
+  let trHTML='';
+  if(card.traits&&card.traits.length){ trHTML=`<div class="traits">${card.traits.map(tr=>`<span class="trait-tag" style="background:${t.color}33;color:${t.color}">${escHtml(tr)}</span>`).join('')}</div>`; }
+  return `<div class="card-header" style="background:linear-gradient(135deg,${t.color}22,${t.border}18);border-bottom:1px solid ${t.border}44"><span class="icon">${t.icon}</span><span class="type-label" style="color:${t.color}">${t.label}</span></div><div class="card-body"><div class="name">${escHtml(card.name||'未命名')}</div>${card.description?`<div class="desc md">${renderMD(card.description)}</div>`:''}${trHTML}</div>${chHTML}`;
+}
+function allTraitsAcrossBoard(){
+  const s=new Set();
+  (boards||[]).forEach(b=>(b.cards||[]).forEach(c=>(c.traits||[]).forEach(t=>s.add(t))));
+  cards.forEach(c=>(c.traits||[]).forEach(t=>s.add(t)));
+  return [...s].filter(Boolean);
+}
+function editCategoryOf(type){ return (CARD_TYPES[type]||{}).category || '默认分类'; }
+function populateEditTypeSelects(){
+  const cats = (config.cardCategories && config.cardCategories.length) ? config.cardCategories : ['默认分类'];
+  const curCat = editCategoryOf(editDraft.type);
+  const catSel=$('#editCategory');
+  if(!cats.includes(curCat)) cats.unshift(curCat);
+  catSel.innerHTML = cats.map(c=>`<option value="${escHtml(c)}"${c===curCat?' selected':''}>${escHtml(c)}</option>`).join('');
+  fillTypeOptions(catSel.value || curCat);
+}
+function fillTypeOptions(cat){
+  const typeSel=$('#editType');
+  const entries=Object.entries(CARD_TYPES).filter(([k,t])=>(t.category||'默认分类')===cat);
+  const list = entries.length ? entries : Object.entries(CARD_TYPES);
+  if(!list.some(([k])=>k===editDraft.type) && list[0]) editDraft.type=list[0][0];
+  typeSel.innerHTML = list.map(([k,t])=>`<option value="${k}"${k===editDraft.type?' selected':''}>${t.icon} ${escHtml(t.label)}</option>`).join('');
+}
+function renderEditTraitChips(){
+  const wrap=$('#editTraitChips');
+  wrap.innerHTML=(editDraft.traits||[]).map((tr,i)=>`<span class="chip">${escHtml(tr)}<button type="button" class="chip-x" data-i="${i}" title="移除">✕</button></span>`).join('');
+  wrap.querySelectorAll('.chip-x').forEach(b=>b.addEventListener('click',()=>{ editDraft.traits.splice(parseInt(b.dataset.i),1); renderEditTraitChips(); refreshEditPreview(); }));
+}
+function addEditTrait(val){
+  val=(val||'').trim(); if(!val) return;
+  if(!Array.isArray(editDraft.traits)) editDraft.traits=[];
+  if(!editDraft.traits.includes(val)) editDraft.traits.push(val);
+  renderEditTraitChips(); refreshEditPreview();
+}
+function renderEditChildren(){
+  const box=$('#editChildren'); const list=editDraft.children||[];
+  const cc=$('#editChildCount'); if(cc) cc.textContent=`${list.length} 段`;
+  if(!list.length){ box.innerHTML=`<div class="child-empty">暂无内容片段 · 点击「➕ 添加片段」创建</div>`; return; }
+  const styleOpts=(AI_STYLES||[]).map(s=>`<option value="${escHtml(s.label)}">`).join('');
+  box.innerHTML=list.map((ch,i)=>`<div class="child-row" data-i="${i}"><div class="child-row-head"><span class="child-grip" title="顺序">⠿</span><input class="child-style-in" data-i="${i}" value="${escHtml(ch.style||'')}" placeholder="风格标签" list="wbStyleSuggest" autocomplete="off"><span style="flex:1"></span><button type="button" class="child-up" data-i="${i}" title="上移">↑</button><button type="button" class="child-down" data-i="${i}" title="下移">↓</button><button type="button" class="child-del" data-i="${i}" title="删除">✕</button></div><textarea class="child-content-in" data-i="${i}" rows="2" placeholder="正文内容，支持 **Markdown**">${escHtml(ch.content||'')}</textarea></div>`).join('')+`<datalist id="wbStyleSuggest">${styleOpts}</datalist>`;
+  box.querySelectorAll('.child-style-in').forEach(inp=>inp.addEventListener('input',()=>{ editDraft.children[+inp.dataset.i].style=inp.value; refreshEditPreview(); }));
+  box.querySelectorAll('.child-content-in').forEach(ta=>ta.addEventListener('input',()=>{ editDraft.children[+ta.dataset.i].content=ta.value; refreshEditPreview(); }));
+  box.querySelectorAll('.child-del').forEach(b=>b.addEventListener('click',()=>{ editDraft.children.splice(+b.dataset.i,1); renderEditChildren(); refreshEditPreview(); }));
+  box.querySelectorAll('.child-up').forEach(b=>b.addEventListener('click',()=>{ const i=+b.dataset.i; if(i>0){ const a=editDraft.children; [a[i-1],a[i]]=[a[i],a[i-1]]; renderEditChildren(); refreshEditPreview(); } }));
+  box.querySelectorAll('.child-down').forEach(b=>b.addEventListener('click',()=>{ const i=+b.dataset.i; const a=editDraft.children; if(i<a.length-1){ [a[i+1],a[i]]=[a[i],a[i+1]]; renderEditChildren(); refreshEditPreview(); } }));
+}
+function refreshEditPreview(){
+  const stage=$('#editPreviewStage'); if(!stage||!editDraft) return;
+  const t=CARD_TYPES[editDraft.type]||{border:'#999999',icon:'❓'};
+  const bw=Math.min(20,Math.max(1,parseInt(t.borderWidth)||1));
+  stage.innerHTML=`<div class="card preview-card" style="border-color:${t.border};border-width:${bw}px">${cardPreviewHTML(editDraft)}</div>`;
+  const icon=$('#editTypeIcon'); if(icon) icon.textContent=t.icon;
+  const dc=$('#editDescCount'); if(dc) dc.textContent=`${(editDraft.description||'').length} 字`;
+}
+// Insert Markdown into a textarea around the current selection.
+function applyMd(ta, kind){
+  if(!ta) return;
+  const s=ta.selectionStart, e=ta.selectionEnd, val=ta.value, sel=val.slice(s,e);
+  const wrap=(pre,post,ph)=>{ const inner=sel||ph; ta.value=val.slice(0,s)+pre+inner+post+val.slice(e); ta.dispatchEvent(new Event('input')); ta.focus(); const a=s+pre.length; ta.selectionStart=a; ta.selectionEnd=a+inner.length; };
+  const linePrefix=(pre)=>{ const ls=val.lastIndexOf('\n',s-1)+1; ta.value=val.slice(0,ls)+pre+val.slice(ls); ta.dispatchEvent(new Event('input')); ta.focus(); ta.selectionStart=ta.selectionEnd=s+pre.length; };
+  if(kind==='bold') wrap('**','**','加粗');
+  else if(kind==='italic') wrap('*','*','斜体');
+  else if(kind==='code') wrap('`','`','代码');
+  else if(kind==='h') linePrefix('## ');
+  else if(kind==='ul') linePrefix('- ');
+}
+function openEdit(id){
+  editingCardId=id; const card=cards.find(c=>c.id===id); if(!card) return;
+  editDraft=JSON.parse(JSON.stringify({ type:card.type, name:card.name||'', description:card.description||'', traits:Array.isArray(card.traits)?card.traits.slice():[], children:Array.isArray(card.children)?card.children.map(c=>({style:c.style||'',content:c.content||''})):[] }));
+  populateEditTypeSelects();
+  $('#editName').value=editDraft.name;
+  $('#editDesc').value=editDraft.description;
+  $('#editTraitInput').value='';
+  $('#wbTraitSuggest').innerHTML=allTraitsAcrossBoard().map(t=>`<option value="${escHtml(t)}">`).join('');
+  renderEditTraitChips();
+  renderEditChildren();
+  refreshEditPreview();
+  $('#editModal').style.display='';
+  setTimeout(()=>{ const n=$('#editName'); if(n){ n.focus(); n.select(); } },50);
+  // Pull the latest card types from the server in case they were edited in 管理,
+  // then refresh the type/category selects while the modal stays open.
+  refreshConfig().then(()=>{
+    if(editingCardId===id && $('#editModal').style.display!=='none' && editDraft){
+      populateEditTypeSelects(); refreshEditPreview();
+    }
+  });
+}
+(function wireEditModal(){
+  const name=$('#editName'); if(name) name.addEventListener('input',()=>{ if(editDraft){ editDraft.name=name.value; refreshEditPreview(); } });
+  const desc=$('#editDesc'); if(desc) desc.addEventListener('input',()=>{ if(editDraft){ editDraft.description=desc.value; refreshEditPreview(); } });
+  const cat=$('#editCategory'); if(cat) cat.addEventListener('change',()=>{ fillTypeOptions(cat.value); refreshEditPreview(); });
+  const type=$('#editType'); if(type) type.addEventListener('change',()=>{ if(editDraft){ editDraft.type=type.value; refreshEditPreview(); } });
+  const ti=$('#editTraitInput');
+  if(ti) ti.addEventListener('keydown',(e)=>{
+    if(e.key==='Enter'||e.key===','||e.key==='，'){ e.preventDefault(); addEditTrait(ti.value); ti.value=''; }
+    else if(e.key==='Backspace' && !ti.value && editDraft && (editDraft.traits||[]).length){ editDraft.traits.pop(); renderEditTraitChips(); refreshEditPreview(); }
+  });
+  const addChild=$('#editAddChild'); if(addChild) addChild.addEventListener('click',()=>{ if(!editDraft) return; if(!editDraft.children) editDraft.children=[]; editDraft.children.push({style:'',content:''}); renderEditChildren(); refreshEditPreview(); const rows=$('#editChildren').querySelectorAll('.child-content-in'); const last=rows[rows.length-1]; if(last) last.focus(); });
+  const tb=$('#editDescToolbar'); if(tb) tb.querySelectorAll('button[data-md]').forEach(b=>b.addEventListener('click',()=>applyMd($('#editDesc'), b.dataset.md)));
+  const del=$('#editDeleteCard'); if(del) del.addEventListener('click',()=>{
+    if(!editingCardId) return;
+    if(!confirm('确定删除这张卡片吗？（可在画布用 Ctrl+Z 撤销）')) return;
+    cards=cards.filter(c=>c.id!==editingCardId); connections=connections.filter(cn=>cn.from!==editingCardId&&cn.to!==editingCardId); selected=selected.filter(s=>s!==editingCardId);
+    $('#editModal').style.display='none'; editingCardId=null; editDraft=null; render(); showToast('已删除卡片');
+  });
+  const modal=$('#editModal'); if(modal) modal.addEventListener('keydown',(e)=>{ if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); $('#editSave').click(); } });
+})();
+$('#editCancel').addEventListener('click',()=>{$('#editModal').style.display='none';editingCardId=null;editDraft=null;});
+// Generic modal dismissal: header ✕ and backdrop click
+document.querySelectorAll('.modal-x[data-close]').forEach(b=>b.addEventListener('click',()=>{
+  const ov=document.getElementById(b.dataset.close); if(ov) ov.style.display='none';
+  editingCardId=null; editingChildInfo=null; editDraft=null;
+}));
+document.querySelectorAll('.modal-overlay').forEach(ov=>ov.addEventListener('mousedown',(e)=>{
+  if(e.target===ov){ ov.style.display='none'; editingCardId=null; editingChildInfo=null; editDraft=null; }
+}));
+$('#editSave').addEventListener('click',()=>{
+  if(!editingCardId||!editDraft) return;
+  const card=cards.find(c=>c.id===editingCardId);
+  if(card){
+    card.type=editDraft.type;
+    card.name=(editDraft.name||'').trim() || card.name || ('新'+((CARD_TYPES[editDraft.type]||{label:'卡片'}).label));
+    card.description=editDraft.description||'';
+    card.traits=(editDraft.traits||[]).slice();
+    card.children=(editDraft.children||[]).filter(ch=>((ch.content||'').trim()||(ch.style||'').trim())).map(ch=>({style:ch.style||'',content:ch.content||''}));
+    if(card.children.length) card.expanded=true;
+  }
+  $('#editModal').style.display='none'; editingCardId=null; editDraft=null;
+  render(); requestSave(); showToast('卡片保存成功！','success');
+});
 
 function openChildEdit(cardId,childIdx){
   const card=cards.find(c=>c.id===cardId); if(!card||!card.children||!card.children[childIdx])return;
@@ -555,10 +762,12 @@ async function buildModelSelect(){
 
 async function updateAIPanel(){
   await buildModelSelect();
-  const ctx=$('#aiContext');ctx.innerHTML=''; const selCards=cards.filter(c=>selected.includes(c.id)); const charCards=selCards.filter(c=>c.type==='character'); const otherCards=selCards.filter(c=>c.type!=='character');
+  const ctx=$('#aiContext');ctx.innerHTML=''; const selCards=cards.filter(c=>selected.includes(c.id)); const otherCards=selCards.filter(c=>c.type!=='character');
+  const { charSel, linkedChars } = gatherAIContext();
+  const charCards=[...charSel, ...linkedChars];
   if(charCards.length>0){
     const div=document.createElement('div');div.className='ai-ctx-block';
-    div.innerHTML=`<div class="ai-ctx-label">👤 人物设定（自动注入）</div><div class="ai-ctx-content">${charCards.map(c=>`<b>${escHtml(c.name)}</b>：${escHtml(c.description||'暂无描述')}${c.traits?.length?' · '+c.traits.join('、'):''}`).join('<br>')}</div>`;
+    div.innerHTML=`<div class="ai-ctx-label">👤 人物设定（自动注入）</div><div class="ai-ctx-content">${charCards.map(c=>{const tag=linkedChars.includes(c)?' <span style="opacity:.7">[关联]</span>':'';return `<b>${escHtml(c.name)}</b>${tag}：${escHtml(c.description||'暂无描述')}${c.traits?.length?' · '+c.traits.join('、'):''}`;}).join('<br>')}</div>`;
     ctx.appendChild(div);
   }
   if(otherCards.length>0){
@@ -571,18 +780,69 @@ async function updateAIPanel(){
   $('#aiSelectedInfo').textContent=`已选 ${selected.length} 张`;
 }
 
-async function callAI(sys,usr){
+let aiMaxTokens = 2000;
+let aiAbortCtrl = null;
+
+// Parse an OpenAI-style SSE stream (also handles MiniMax v2 which shares the format).
+async function readOpenAIStream(resp, onDelta){
+  if(!resp.ok){ let t=''; try{ t=await resp.text(); }catch(e){} throw new Error('HTTP '+resp.status+(t?(': '+t.slice(0,300)):'')); }
+  if(!resp.body || !resp.body.getReader){ // streaming unavailable: fall back to one-shot json
+    const d=await resp.json();
+    if(d.error) throw new Error(d.error.message||JSON.stringify(d.error));
+    if(d.base_resp && d.base_resp.status_code!==0) throw new Error(d.base_resp.status_msg||'请求失败');
+    const txt=d.choices?.[0]?.message?.content||d.reply||'';
+    if(onDelta && txt) onDelta(txt, txt);
+    return txt||'生成失败';
+  }
+  const reader=resp.body.getReader(); const dec=new TextDecoder('utf-8');
+  let buf='', full='';
+  while(true){
+    const {done,value}=await reader.read(); if(done) break;
+    buf+=dec.decode(value,{stream:true});
+    let nl;
+    while((nl=buf.indexOf('\n'))>=0){
+      const line=buf.slice(0,nl).trim(); buf=buf.slice(nl+1);
+      if(!line.startsWith('data:')) continue;
+      const p=line.slice(5).trim();
+      if(p==='[DONE]'){ buf=''; break; }
+      try{
+        const j=JSON.parse(p);
+        if(j.base_resp && j.base_resp.status_code) throw new Error(j.base_resp.status_msg||'请求失败');
+        const delta=j.choices?.[0]?.delta?.content ?? j.choices?.[0]?.message?.content ?? '';
+        if(delta){ full+=delta; if(onDelta) onDelta(delta, full); }
+      }catch(e){ if(!(e instanceof SyntaxError)) throw e; /* ignore partial JSON */ }
+    }
+  }
+  // Fallback: provider ignored `stream` and returned a single JSON blob.
+  if(!full && buf.trim()){
+    try{
+      const d=JSON.parse(buf.trim());
+      if(d.error) throw new Error(d.error.message||JSON.stringify(d.error));
+      if(d.base_resp && d.base_resp.status_code!==0) throw new Error(d.base_resp.status_msg||'请求失败');
+      const txt=d.choices?.[0]?.message?.content||d.reply||'';
+      if(txt){ if(onDelta) onDelta(txt, txt); return txt; }
+    }catch(e){ if(!(e instanceof SyntaxError)) throw e; }
+  }
+  return full||'生成失败';
+}
+
+async function callAI(sys,usr,onDelta){
   const modelKey=$('#aiModelSelect').value;
   if(modelKey==='none') throw new Error('请先在 AllApi 中配置文本模型和 API Key');
   const selOption = $('#aiModelSelect').options[$('#aiModelSelect').selectedIndex];
   const providerKey = selOption.dataset.provider;
   const aiCfg = config.ai_config || {};
+  const maxTok = aiMaxTokens || 2000;
+  const stream = !!onDelta;
+  aiAbortCtrl = new AbortController();
+  const signal = aiAbortCtrl.signal;
 
   if(providerKey === 'deepseek') {
     const key = aiCfg.deepseekKey || config.deepseek.key;
     const baseUrl = config.deepseek.url.replace(/\/+$/,'')+'/chat/completions';
-    const r=await fetch(baseUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
-      body:JSON.stringify({model:modelKey,messages:[{role:'system',content:sys},{role:'user',content:usr}],max_tokens:2000,temperature:0.8})});
+    const r=await fetch(baseUrl,{method:'POST',signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:modelKey,messages:[{role:'system',content:sys},{role:'user',content:usr}],max_tokens:maxTok,temperature:0.8,stream})});
+    if(stream) return await readOpenAIStream(r,onDelta);
     const d=await r.json();if(d.error)throw new Error(d.error.message||JSON.stringify(d.error));
     return d.choices?.[0]?.message?.content||'生成失败';
   }
@@ -592,10 +852,11 @@ async function callAI(sys,usr){
     let url = config.minimax.region; // default to old whiteboard config
     if (regionVal === "cn") url = "https://api.minimaxi.com/v1/text/chatcompletion_v2";
     else if (regionVal === "intl") url = "https://api.minimax.io/v1/text/chatcompletion_v2";
-    
+
     url += '?GroupId='+(aiCfg.minimaxGroupId||config.minimax.group);
-    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
-      body:JSON.stringify({model:modelKey,messages:[{role:'system',content:sys},{role:'user',content:usr}],tokens_to_generate:2000,temperature:0.8})});
+    const r=await fetch(url,{method:'POST',signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:modelKey,messages:[{role:'system',content:sys},{role:'user',content:usr}],tokens_to_generate:maxTok,temperature:0.8,stream})});
+    if(stream) return await readOpenAIStream(r,onDelta);
     const d=await r.json();if(d.base_resp&&d.base_resp.status_code!==0)throw new Error(d.base_resp.status_msg||'请求失败');
     return d.reply||d.choices?.[0]?.message?.content||'生成失败';
   }
@@ -624,75 +885,212 @@ async function callAI(sys,usr){
     let url = baseUrl + m.endpoint;
     let headers = { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' };
     let body = {};
-    
+
     if (m.protocol === 'openai') {
-      body = { model: modelKey, messages: [{role:'system',content:sys},{role:'user',content:usr}], max_tokens: 2000, temperature: 0.8 };
+      body = { model: modelKey, messages: [{role:'system',content:sys},{role:'user',content:usr}], max_tokens: maxTok, temperature: 0.8, stream };
     } else if (m.protocol === 'anthropic') {
-      body = { model: modelKey, max_tokens: 2000, messages: [{role:'user',content:usr}], temperature: 0.8, system: sys };
+      body = { model: modelKey, max_tokens: maxTok, messages: [{role:'user',content:usr}], temperature: 0.8, system: sys };
     } else if (m.protocol === 'gemini') {
       body = { contents: [{ parts: [{ text: `System: ${sys}` }, { text: usr }] }] };
     }
-    
-    const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+
+    // OpenAI-protocol models support SSE streaming; anthropic/gemini fall back to one-shot.
+    if (m.protocol === 'openai' && stream) {
+      const r = await fetch(url, { method: 'POST', signal, headers, body: JSON.stringify(body) });
+      return await readOpenAIStream(r, onDelta);
+    }
+    const r = await fetch(url, { method: 'POST', signal, headers, body: JSON.stringify(body) });
     const d = await r.json();
-    
+
     if (m.protocol === 'openai') {
       if (d.error) throw new Error(d.error.message || JSON.stringify(d.error));
-      return d.choices?.[0]?.message?.content || '生成失败';
+      const t = d.choices?.[0]?.message?.content || '生成失败';
+      if (onDelta && t) onDelta(t, t);
+      return t;
     } else if (m.protocol === 'anthropic') {
       if (d.error) throw new Error(d.error.message || JSON.stringify(d.error));
-      return d.content?.[0]?.text || '生成失败';
+      const t = d.content?.[0]?.text || '生成失败';
+      if (onDelta && t) onDelta(t, t);
+      return t;
     } else if (m.protocol === 'gemini') {
       if (d.error) throw new Error(d.error.message || JSON.stringify(d.error));
-      return d.candidates?.[0]?.content?.parts?.[0]?.text || '生成失败';
+      const t = d.candidates?.[0]?.content?.parts?.[0]?.text || '生成失败';
+      if (onDelta && t) onDelta(t, t);
+      return t;
     }
   }
   throw new Error('未知的 API Provider');
 }
 
-$('#aiSubmit').addEventListener('click',async()=>{
-  if(selected.length===0)return; const modelKey=$('#aiModelSelect').value; if(modelKey==='none'){showAIResult({content:'❌ 请先在 AllApi 中配置文本模型和 API Key',style:'配置缺失'});return;}
-  const btn=$('#aiSubmit');btn.textContent='生成中...';btn.style.cursor='wait';btn.disabled=true;
-  const selCards=cards.filter(c=>selected.includes(c.id)); const charCards=selCards.filter(c=>c.type==='character'); const otherCards=selCards.filter(c=>c.type!=='character');
-  let sys='你是一位专业的小说写作助手。请根据提供的人物设定和内容上下文来生成高质量的小说文案。';
-  if(charCards.length>0){ sys+='\n\n【人物设定】\n'+charCards.map(c=>`角色「${c.name}」：${c.description||'暂无描述'}${c.traits?.length?`，特征：${c.traits.join('、')}`:''}`).join('\n'); }
-  let usr=''; if(otherCards.length>0){ usr+='【内容上下文】\n'+otherCards.map(c=>{const tp=CARD_TYPES[c.type]||{label:'未知'};return `[${tp.label}] ${c.name}：${c.description||'暂无描述'}`;}).join('\n')+'\n\n'; }
-  const style=AI_STYLES.find(s=>s.value===aiStyleValue); const userInput=$('#aiInput').value.trim(); usr+=style.prompt+'。'; if(userInput)usr+='\n\n补充要求：'+userInput;
-  try{const text=await callAI(sys,usr);showAIResult({content:text,style:style.label});} catch(err){showAIResult({content:'请求失败：'+err.message,style:'错误'});}
-  btn.textContent='改写';btn.style.cursor='pointer';btn.disabled=false;
-});
-
-function showAIResult(result){
-  const c=$('#aiResults'),div=document.createElement('div');div.className='ai-result';
-  div.innerHTML=`<div class="result-header"><span class="result-style">${escHtml(result.style)}</span><span style="flex:1"></span><button class="result-apply">应用到卡片 ↓</button></div><div class="result-content">${escHtml(result.content)}</div>`;
-  div.querySelector('.result-apply').addEventListener('click',()=>{
-    if (selected.length > 1) {
-      const validSelected = selected.map(id => cards.find(c => c.id === id)).filter(Boolean); if (validSelected.length === 0) return;
-      let minX = Infinity, maxX = -Infinity, maxY = -Infinity;
-      validSelected.forEach(c => { minX = Math.min(minX, c.x); maxX = Math.max(maxX, c.x); maxY = Math.max(maxY, c.y); });
-      const newCard = { id: 'card_' + uid(), type: 'plot', name: 'AI 综合生成', description: '', children: [{content: result.content, style: result.style}], expanded: true, x: minX + (maxX - minX) / 2, y: maxY + 250 };
-      cards.push(newCard);
-      validSelected.forEach(c => { connections.push({ id: 'conn_' + uid(), from: c.id, to: newCard.id, relation: RELATIONS.length > 0 ? RELATIONS[0].value : 'related' }); });
-      selected = [newCard.id]; render(); requestSave();
-    } else {
-      const targets=selected.filter(id=>{const c=cards.find(card=>card.id===id);return c&&c.type!=='character';});
-      const tid=targets.length>0?targets[0]:selected[0];if(!tid)return;
-      const card=cards.find(c=>c.id===tid);if(card){if(!card.children)card.children=[];card.children.push({content:result.content,style:result.style});card.expanded=true;render();requestSave();}
-    }
-  });
-  c.prepend(div);
+let aiGenerating=false;
+function setAISubmitState(generating){
+  aiGenerating=generating;
+  const btn=$('#aiSubmit'); if(!btn) return;
+  btn.textContent = generating ? '■ 停止生成' : '改写';
+  btn.classList.toggle('generating', generating);
+  btn.style.cursor='pointer'; btn.disabled=false;
 }
 
+// init / wire the max-tokens (篇幅) selector
+(function(){ const el=$('#aiMaxTokens'); if(el){ aiMaxTokens=parseInt(el.value)||2000; el.addEventListener('change',()=>{ aiMaxTokens=parseInt(el.value)||2000; }); } })();
+
+// Collect selected cards + auto-pull characters linked to them by a connection.
+function gatherAIContext(){
+  const selSet=new Set(selected);
+  const selCards=cards.filter(c=>selSet.has(c.id));
+  const charSel=selCards.filter(c=>c.type==='character');
+  const otherCards=selCards.filter(c=>c.type!=='character');
+  const linkedChars=[]; const seen=new Set(charSel.map(c=>c.id));
+  connections.forEach(cn=>{
+    const a=selSet.has(cn.from), b=selSet.has(cn.to);
+    if(a===b) return;
+    const otherId=a?cn.to:cn.from;
+    if(seen.has(otherId)) return;
+    const oc=cards.find(c=>c.id===otherId);
+    if(oc && oc.type==='character'){ seen.add(otherId); linkedChars.push(oc); }
+  });
+  return { charSel, linkedChars, otherCards };
+}
+
+function buildRewritePrompt(){
+  const { charSel, linkedChars, otherCards } = gatherAIContext();
+  let sys='你是一位专业的小说写作助手。请根据提供的人物设定和内容上下文来生成高质量的小说文案。';
+  const allChars=[...charSel, ...linkedChars];
+  if(allChars.length>0){
+    sys+='\n\n【人物设定】\n'+allChars.map(c=>{const tag=linkedChars.includes(c)?'（关联角色）':'';return `角色「${c.name}」${tag}：${c.description||'暂无描述'}${c.traits?.length?`，特征：${c.traits.join('、')}`:''}`;}).join('\n');
+  }
+  let usr='';
+  if(otherCards.length>0){ usr+='【内容上下文】\n'+otherCards.map(c=>{const tp=CARD_TYPES[c.type]||{label:'未知'};return `[${tp.label}] ${c.name}：${c.description||'暂无描述'}`;}).join('\n')+'\n\n'; }
+  const style=AI_STYLES.find(s=>s.value===aiStyleValue)||{prompt:'请改写以下内容',label:'改写'};
+  const userInput=$('#aiInput').value.trim();
+  usr+=style.prompt+'。'; if(userInput) usr+='\n\n补充要求：'+userInput;
+  return { sys, usr, styleLabel: style.label };
+}
+
+$('#aiSubmit').addEventListener('click',()=>{
+  if(aiGenerating){ if(aiAbortCtrl) aiAbortCtrl.abort(); return; }
+  if(selected.length===0) return;
+  const modelKey=$('#aiModelSelect').value;
+  if(modelKey==='none'){ showAIResult({content:'❌ 请先在 AllApi 中配置文本模型和 API Key', style:'配置缺失'}); return; }
+  const { sys, usr, styleLabel } = buildRewritePrompt();
+  streamResult(sys, usr, styleLabel, selected.slice());
+});
+
+function createResultShell(style){
+  const c=$('#aiResults');
+  const div=document.createElement('div'); div.className='ai-result';
+  div.innerHTML=`<div class="result-header"><span class="result-style">${escHtml(style)}</span><span style="flex:1"></span><span class="result-actions"></span></div><div class="result-content"></div>`;
+  c.prepend(div);
+  return div;
+}
+
+// Stream a generation into a live result card, then wire its action buttons.
+async function streamResult(sys, usr, style, targetSel){
+  const div=createResultShell(style);
+  const contentEl=div.querySelector('.result-content');
+  contentEl.classList.add('streaming'); contentEl.textContent='';
+  setAISubmitState(true);
+  let full='', failed=false;
+  try{
+    full=await callAI(sys, usr, (delta, f)=>{ full=f; contentEl.textContent=f; div.scrollIntoView({block:'nearest'}); });
+    contentEl.textContent=full;
+  }catch(err){
+    if(err && err.name==='AbortError'){ contentEl.textContent=full+(full?'\n\n':'')+'［已停止生成］'; }
+    else { contentEl.textContent='请求失败：'+(err.message||err); failed=true; }
+  }
+  contentEl.classList.remove('streaming');
+  setAISubmitState(false);
+  aiAbortCtrl=null;
+  finalizeResultActions(div, contentEl.textContent, style, sys, usr, targetSel, failed);
+}
+
+function finalizeResultActions(div, content, style, sys, usr, targetSel, failed){
+  const actions=div.querySelector('.result-actions'); if(!actions) return;
+  actions.innerHTML='';
+  if(sys){
+    const regenBtn=document.createElement('button'); regenBtn.className='result-btn'; regenBtn.textContent='↻ 重新生成';
+    regenBtn.addEventListener('click',()=>{ if(aiGenerating) return; streamResult(sys, usr, style, targetSel); });
+    actions.appendChild(regenBtn);
+  }
+  if(!failed){
+    const copyBtn=document.createElement('button'); copyBtn.className='result-btn'; copyBtn.textContent='复制';
+    copyBtn.addEventListener('click',()=>{ navigator.clipboard.writeText(content).then(()=>{ copyBtn.textContent='已复制 ✓'; setTimeout(()=>copyBtn.textContent='复制',1500); }); });
+    actions.appendChild(copyBtn);
+    const applyBtn=document.createElement('button'); applyBtn.className='result-apply'; applyBtn.textContent='应用到卡片 ↓';
+    applyBtn.addEventListener('click',()=>applyResultToCards(content, style, targetSel));
+    actions.appendChild(applyBtn);
+  }
+}
+
+function applyResultToCards(content, style, targetSel){
+  const sel=(targetSel && targetSel.length) ? targetSel.filter(id=>cards.some(c=>c.id===id)) : selected;
+  if(sel.length>1){
+    const validSelected=sel.map(id=>cards.find(c=>c.id===id)).filter(Boolean); if(!validSelected.length) return;
+    let minX=Infinity,maxX=-Infinity,maxY=-Infinity;
+    validSelected.forEach(c=>{ minX=Math.min(minX,c.x); maxX=Math.max(maxX,c.x); maxY=Math.max(maxY,c.y); });
+    const newCard={ id:'card_'+uid(), type:'plot', name:'AI 综合生成', description:'', children:[{content,style}], expanded:true, x:minX+(maxX-minX)/2, y:maxY+250 };
+    cards.push(newCard);
+    validSelected.forEach(c=>{ connections.push({ id:'conn_'+uid(), from:c.id, to:newCard.id, relation:RELATIONS.length>0?RELATIONS[0].value:'related' }); });
+    selected=[newCard.id]; render(); requestSave();
+  } else {
+    const targets=sel.filter(id=>{const c=cards.find(card=>card.id===id);return c&&c.type!=='character';});
+    const tid=targets.length>0?targets[0]:sel[0]; if(!tid) return;
+    const card=cards.find(c=>c.id===tid);
+    if(card){ if(!card.children)card.children=[]; card.children.push({content,style}); card.expanded=true; render(); requestSave(); }
+  }
+  showToast('已应用到卡片');
+}
+
+// Static (non-streaming) result card, used for config/error messages.
+function showAIResult(result){
+  const div=createResultShell(result.style);
+  div.querySelector('.result-content').textContent=result.content;
+  const failed = result.style==='错误' || result.style==='配置缺失';
+  finalizeResultActions(div, result.content, result.style, result.sys||'', result.usr||'', null, failed);
+}
+
+function timelineCards(){
+  const arr=cards.filter(c=>['plot','dialogue','scene'].includes(c.type));
+  arr.sort((a,b)=>{
+    const ao=(typeof a.tlOrder==='number')?a.tlOrder:Infinity;
+    const bo=(typeof b.tlOrder==='number')?b.tlOrder:Infinity;
+    if(ao!==bo) return ao-bo;
+    return cards.indexOf(a)-cards.indexOf(b);
+  });
+  return arr;
+}
 function renderTimeline(){
-  const body=$('#tlBody'),pCards=cards.filter(c=>['plot','dialogue','scene'].includes(c.type)),chCards=cards.filter(c=>c.type==='character');
+  const body=$('#tlBody'),pCards=timelineCards(),chCards=cards.filter(c=>c.type==='character');
   if(!pCards.length){body.innerHTML='<div style="color:#666;text-align:center;margin-top:60px">暂无情节/场景/对话卡片</div>';return;}
-  body.innerHTML=pCards.map((card,i)=>{
+  body.innerHTML=`<div class="tl-hint">↕ 拖动卡片可调整时间线顺序</div>`+pCards.map((card,i)=>{
     const t=CARD_TYPES[card.type]||{label:'未知'};
     const rChars=connections.filter(cn=>cn.from===card.id||cn.to===card.id).map(cn=>{const oid=cn.from===card.id?cn.to:cn.from;return chCards.find(c=>c.id===oid);}).filter(Boolean);
     const chHTML=rChars.length?`<div class="tl-chars">${rChars.map(ch=>`<span class="tl-char-tag">👤 ${escHtml(ch.name)}</span>`).join('')}</div>`:'';
     const cdHTML=(card.children&&card.children.length)?`<div style="margin-top:8px;padding-left:10px;border-left:2px solid var(--border)">${card.children.map(ch=>`<div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;line-height:1.6">${escHtml(ch.content)}</div>`).join('')}</div>`:'';
-    return `<div class="tl-item"><div class="tl-left"><div class="tl-dot" style="background:${t.color}">${t.icon}</div>${i<pCards.length-1?'<div class="tl-line"></div>':''}</div><div class="tl-right"><div class="tl-name">${escHtml(card.name)}</div>${card.description?`<div class="tl-desc">${escHtml(card.description)}</div>`:''}${chHTML}${cdHTML}</div></div>`;
+    return `<div class="tl-item" draggable="true" data-id="${card.id}"><div class="tl-left"><div class="tl-grip" title="拖动排序">⠿</div><div class="tl-dot" style="background:${t.color}">${t.icon}</div>${i<pCards.length-1?'<div class="tl-line"></div>':''}</div><div class="tl-right"><div class="tl-name">${escHtml(card.name)}</div>${card.description?`<div class="tl-desc">${escHtml(card.description)}</div>`:''}${chHTML}${cdHTML}</div></div>`;
   }).join('');
+  wireTimelineDnD();
+}
+let tlDragId=null;
+function wireTimelineDnD(){
+  const body=$('#tlBody'); if(!body) return;
+  body.querySelectorAll('.tl-item').forEach(item=>{
+    item.addEventListener('dragstart',e=>{ tlDragId=item.dataset.id; e.dataTransfer.effectAllowed='move'; setTimeout(()=>item.classList.add('tl-dragging'),0); });
+    item.addEventListener('dragend',()=>{ tlDragId=null; item.classList.remove('tl-dragging'); body.querySelectorAll('.tl-item').forEach(i=>i.classList.remove('tl-drop-before','tl-drop-after')); });
+    item.addEventListener('dragover',e=>{ e.preventDefault(); if(!tlDragId||tlDragId===item.dataset.id) return; const r=item.getBoundingClientRect(); const after=(e.clientY-r.top)>r.height/2; item.classList.toggle('tl-drop-after',after); item.classList.toggle('tl-drop-before',!after); });
+    item.addEventListener('dragleave',()=>{ item.classList.remove('tl-drop-before','tl-drop-after'); });
+    item.addEventListener('drop',e=>{ e.preventDefault(); const targetId=item.dataset.id; if(!tlDragId||tlDragId===targetId) return; const r=item.getBoundingClientRect(); const after=(e.clientY-r.top)>r.height/2; reorderTimeline(tlDragId,targetId,after); });
+  });
+}
+function reorderTimeline(dragId, targetId, after){
+  const arr=timelineCards();
+  const from=arr.findIndex(c=>c.id===dragId); if(from<0) return;
+  const moved=arr.splice(from,1)[0];
+  let ti=arr.findIndex(c=>c.id===targetId); if(ti<0) ti=arr.length-1;
+  if(after) ti+=1;
+  arr.splice(ti,0,moved);
+  arr.forEach((c,i)=>{ c.tlOrder=i*10; });
+  requestSave(); renderTimeline();
 }
 
 let exportFormat='text';
@@ -732,7 +1130,7 @@ async function switchTab(tab){
   } else {
     container.style.top = '72px';
     container.style.display='block';
-    const urls = { 'admin': 'admin.html', 'pageB': 'pageB.html', 'pageC': 'pageC.html', 'pageD': 'pageD.html' };
+    const urls = { 'admin': 'admin.html', 'pageB': 'pageB.html' };
     if(urls[tab]) frame.src = urls[tab];
   }
   $('#aiPanel').style.display='none'; $('#timelinePanel').style.display='none'; $('#exportPanel').style.display='none';
@@ -741,6 +1139,23 @@ async function switchTab(tab){
   const tm=$('#templateMenu'); if(tm) tm.style.display='none';
 }
 $$('.nav-tab').forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.tab)));
+
+// Re-read card types / categories / relations / AI styles from the server (nw_cfg3)
+// so changes made in the 管理 page sync into the whiteboard without a full reload.
+async function refreshConfig(){
+  try{
+    const c = await loadConfig();
+    config = c;
+    CARD_TYPES = config.cardTypes; RELATIONS = config.relations; AI_STYLES = config.aiStyles;
+    if(typeof buildAIStyles==='function') buildAIStyles();
+  }catch(e){ console.warn('refreshConfig failed', e); }
+}
+// The embedded 管理 iframe posts this after saving its config.
+window.addEventListener('message', (e)=>{
+  if(e && e.data && e.data.type==='wb-config-updated'){
+    refreshConfig().then(()=>{ if(currentTab==='novel') render(); });
+  }
+});
 
 let saveTimeout=null, isDataLoaded=false;
 function requestSave(){
@@ -806,6 +1221,54 @@ function renderBoards() {
 }
 
 $('#btnAddBoard').addEventListener('click', () => { const nb = { id: 'board_' + uid(), name: '新白板', cards: [], connections: [], parentId: null }; boards.push(nb); switchBoard(nb.id); requestSave(); });
+
+/* ---------- Full-project JSON backup / restore ---------- */
+function exportBackup(){
+  // flush in-memory board into the boards array before snapshotting
+  const cur = boards.find(b => b.id === currentBoardId);
+  if (cur) { cur.cards = cards; cur.connections = connections; }
+  const payload = { app:'novel-whiteboard', version:1, exportedAt:new Date().toISOString(), currentBoardId, boards };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+  const a = document.createElement('a'); a.href=url; a.download=`小说白板备份_${stamp}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast(`已导出 ${boards.length} 个白板备份`);
+}
+function importBackup(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data;
+    try { data = JSON.parse(reader.result); }
+    catch(e){ showToast('文件解析失败，不是有效的 JSON', 'error'); return; }
+    const imported = Array.isArray(data) ? data : data.boards;
+    if (!Array.isArray(imported) || imported.length === 0) { showToast('备份中没有可导入的白板数据', 'error'); return; }
+    // basic normalization / validation
+    const clean = imported.filter(b => b && typeof b === 'object').map(b => ({
+      id: b.id || ('board_' + uid()),
+      name: b.name || '导入白板',
+      parentId: b.parentId || null,
+      cards: Array.isArray(b.cards) ? b.cards : [],
+      connections: Array.isArray(b.connections) ? b.connections : []
+    }));
+    if (!clean.length) { showToast('备份数据格式不正确', 'error'); return; }
+    if (!confirm(`将导入 ${clean.length} 个白板，并覆盖当前全部白板。\n建议先点击 💾 导出现有数据作为备份。确定继续吗？`)) return;
+    boards = clean;
+    currentBoardId = (data.currentBoardId && clean.some(b=>b.id===data.currentBoardId)) ? data.currentBoardId : clean[0].id;
+    const nb = boards.find(b => b.id === currentBoardId) || boards[0];
+    cards = nb.cards || []; connections = nb.connections || []; selected = [];
+    historyBoardId = null; ensureHistoryBoard();
+    centerBoard(); renderBoards(); render(); requestSave();
+    showToast(`已导入 ${clean.length} 个白板`);
+  };
+  reader.onerror = () => showToast('文件读取失败', 'error');
+  reader.readAsText(file);
+}
+const _btnBackup=$('#btnBackup'); if(_btnBackup) _btnBackup.addEventListener('click', exportBackup);
+const _btnImport=$('#btnImport'); if(_btnImport) _btnImport.addEventListener('click', ()=>$('#importFileInput').click());
+const _importInput=$('#importFileInput');
+if(_importInput) _importInput.addEventListener('change', (e)=>{ const f=e.target.files&&e.target.files[0]; if(f) importBackup(f); e.target.value=''; });
 
 async function initData(preserveTab = false) {
   try {
@@ -951,6 +1414,27 @@ function nudgeSelected(dx, dy){
   selected.forEach(id => { const c = cards.find(x => x.id===id); if(c){ c.x=(c.x||0)+dx; c.y=(c.y||0)+dy; } });
   render();
 }
+// One-click tidy layout: group cards into columns by type, stacked with estimated heights.
+function autoArrangeCards(){
+  if(!cards.length){ showToast('暂无卡片可整理','error'); return; }
+  const groups={};
+  cards.forEach(c=>{ (groups[c.type]=groups[c.type]||[]).push(c); });
+  const cols=Object.keys(CARD_TYPES).filter(t=>groups[t]);
+  Object.keys(groups).forEach(t=>{ if(!cols.includes(t)) cols.push(t); });
+  const COL_W=340, X0=80, Y0=80, GAP=36;
+  cols.forEach((t,ci)=>{
+    let y=Y0;
+    groups[t].forEach(c=>{
+      c.x=X0+ci*COL_W; c.y=y;
+      const descH=c.description?Math.min(120,Math.ceil((c.description.length||0)/22)*22+20):0;
+      const traitH=(c.traits&&c.traits.length)?28:0;
+      const childH=(c.expanded&&c.children&&c.children.length)?c.children.reduce((a,ch)=>a+Math.min(140,Math.ceil((ch.content||'').length/24)*22+40),0):0;
+      y += 96+descH+traitH+childH+GAP;
+    });
+  });
+  centerBoard(); render(); requestSave();
+  showToast('已按类型整理布局（Ctrl+Z 可撤销）');
+}
 
 /* ---------- Card search & locate ---------- */
 function searchCards(q){
@@ -975,15 +1459,27 @@ function focusCard(card){
   const el = document.querySelector(`.card[data-id="${card.id}"]`);
   if(el){ el.classList.add('search-focus'); setTimeout(()=>el.classList.remove('search-focus'), 1300); }
 }
+function showSearchResults(hits, q){
+  let box=$('#searchResults');
+  if(!box){ const wrap=$('.wb-search'); if(!wrap) return; box=document.createElement('div'); box.id='searchResults'; box.className='search-results'; wrap.appendChild(box); }
+  if(!q || !q.trim() || !hits.length){ box.style.display='none'; box.innerHTML=''; return; }
+  box.innerHTML = hits.slice(0,12).map(c=>{ const t=CARD_TYPES[c.type]||{icon:'❓',label:'?'}; return `<div class="search-result-item" data-id="${c.id}"><span class="sr-icon">${t.icon}</span><span class="sr-name">${escHtml(c.name||'(无名)')}</span><span class="sr-type">${escHtml(t.label)}</span></div>`; }).join('')
+    + (hits.length>12?`<div class="search-more">… 共 ${hits.length} 个匹配</div>`:'');
+  box.style.display='block';
+  box.querySelectorAll('.search-result-item').forEach(it=>it.addEventListener('mousedown',(e)=>{ e.preventDefault(); const c=cards.find(x=>x.id===it.dataset.id); if(c){ focusCard(c); box.style.display='none'; } }));
+}
+function hideSearchResults(){ const box=$('#searchResults'); if(box){ box.style.display='none'; } }
 (function wireSearch(){
   const input = $('#cardSearch'); if(!input) return;
-  input.addEventListener('input', () => searchCards(input.value));
+  input.addEventListener('input', () => { const hits=searchCards(input.value); showSearchResults(hits, input.value); });
+  input.addEventListener('focus', () => { if(input.value.trim()){ const hits=searchCards(input.value); showSearchResults(hits, input.value); } });
+  input.addEventListener('blur', () => { setTimeout(hideSearchResults, 150); });
   input.addEventListener('keydown', (e) => {
     if(e.key === 'Enter'){
       const hits = searchCards(input.value);
-      if(hits.length){ focusCard(hits[0]); showToast(`定位到「${hits[0].name||'卡片'}」· 共 ${hits.length} 个匹配`); }
+      if(hits.length){ focusCard(hits[0]); hideSearchResults(); showToast(`定位到「${hits[0].name||'卡片'}」· 共 ${hits.length} 个匹配`); }
       else if(input.value.trim()){ showToast('未找到匹配卡片','error'); }
-    } else if(e.key === 'Escape'){ input.value=''; searchCards(''); input.blur(); }
+    } else if(e.key === 'Escape'){ input.value=''; searchCards(''); hideSearchResults(); input.blur(); }
   });
 })();
 
@@ -1182,6 +1678,7 @@ function closeGraph(){ const p=$('#graphPanel'); if(p) p.style.display='none'; }
   const gr=$('#graphRelayout'); if(gr) gr.addEventListener('click', ()=>buildGraph(true));
   const bf=$('#btnFilter'); if(bf) bf.addEventListener('click', toggleFilterMenu);
   const bt=$('#btnTemplate'); if(bt) bt.addEventListener('click', toggleTemplateMenu);
+  const bar=$('#btnArrange'); if(bar) bar.addEventListener('click', autoArrangeCards);
   const svg=$('#graphSvg');
   if(svg){
     svg.addEventListener('mousedown',(e)=>{ const g=e.target.closest('.gnode'); if(!g) return; graphDrag=graphState.nodes.find(n=>n.id===g.dataset.node); e.preventDefault(); });
@@ -1215,11 +1712,36 @@ function computeStats(){
   return { chars, cardCount:cards.length, connCount:connections.length, byType };
 }
 function fmtNum(n){ return n>=1000 ? (n/1000).toFixed(1)+'k' : String(n); }
+function getWordGoal(){ return parseInt(localStorage.getItem('wb_word_goal')||'0')||0; }
 function updateWordStat(){
   const el=$('#wordStat'); if(!el) return;
   const s=computeStats();
-  el.textContent=`✍ ${fmtNum(s.chars)} 字 · ${s.cardCount} 卡`;
+  const goal=getWordGoal();
+  el.classList.add('clickable');
+  if(goal>0){
+    const pct=Math.min(100,Math.round(s.chars/goal*100));
+    const done=s.chars>=goal;
+    el.classList.toggle('goal-done',done);
+    el.innerHTML=`✍ ${fmtNum(s.chars)}/${fmtNum(goal)} 字 · <span class="goal-pct">${pct}%</span> · ${s.cardCount} 卡`;
+    el.title=done?`已达成写作目标 🎉（点击修改）`:'点击修改写作目标';
+  } else {
+    el.classList.remove('goal-done');
+    el.textContent=`✍ ${fmtNum(s.chars)} 字 · ${s.cardCount} 卡`;
+    el.title='点击设置写作目标字数';
+  }
 }
+(function wireWordGoal(){
+  const el=$('#wordStat'); if(!el) return;
+  el.addEventListener('click', ()=>{
+    const cur=getWordGoal()||'';
+    const v=prompt('设置写作目标字数（留空则取消目标）：', cur);
+    if(v===null) return;
+    const n=parseInt(v)||0;
+    if(n>0){ localStorage.setItem('wb_word_goal',String(n)); showToast(`已设写作目标 ${n} 字`); }
+    else { localStorage.removeItem('wb_word_goal'); showToast('已取消写作目标'); }
+    updateWordStat();
+  });
+})();
 function updateExportStats(){
   const el=$('#exportStats'); if(!el) return;
   const s=computeStats();
@@ -1294,8 +1816,7 @@ async function runAIAnalysis(kind){
   const btns=[$('#btnAnalyzeConflict'), $('#btnAnalyzePlot')];
   btns.forEach(b=>{ if(b) b.disabled=true; });
   showToast(label+' 中…');
-  try{ const text=await callAI(sys,usr); showAIResult({content:text, style:label}); }
-  catch(err){ showAIResult({content:'分析失败：'+(err.message||err), style:'错误'}); }
+  await streamResult(sys, usr, label, null);
   btns.forEach(b=>{ if(b) b.disabled=false; });
 }
 async function openAIPanelForAnalyze(){

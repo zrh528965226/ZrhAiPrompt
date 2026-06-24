@@ -4,27 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>全局管理</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>try{ if((localStorage.getItem('wb_theme')||'light')==='dark') document.documentElement.classList.add('dark'); }catch(e){}</script>
 <style>
 :root {
-  --bg: #f8fafc;
+  --bg: #f5f5f7;
   --card: #ffffff;
-  --accent: #111827;
-  --or: #f59e0b;
-  --or-hover: #d97706;
-  --t1: #1D1D1F;
-  --t2: #434345;
-  --t3: #86868B;
-  --bd: #e2e8f0;
-  --tg: #f1f5f9;
-  --tc: #64748b;
-  --red: #ef4444;
-  --green: #10b981;
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --or: #0071e3;
+  --or-hover: #0077ed;
+  --t1: #1d1d1f;
+  --t2: #6e6e73;
+  --t3: #86868b;
+  --bd: #e4e4e7;
+  --tg: #f0f0f3;
+  --tc: #86868b;
+  --red: #ff3b30;
+  --green: #34c759;
   --r: 18px;
-  --sh: 0 4px 24px rgba(0,0,0,0.04);
-  --shh: 0 12px 32px rgba(0,0,0,0.08);
-  --fd: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --fb: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --r-sm: 11px;
+  --sh: 0 1px 2px rgba(0,0,0,.04), 0 6px 22px rgba(0,0,0,.06);
+  --shh: 0 10px 44px rgba(0,0,0,.13);
+  --card-bd: rgba(0,0,0,.07);
+  --fd: -apple-system, BlinkMacSystemFont, 'SF Pro Display','SF Pro Text','Helvetica Neue','PingFang SC','Noto Sans SC', system-ui, sans-serif;
+  --fb: -apple-system, BlinkMacSystemFont, 'SF Pro Text','SF Pro Display','Helvetica Neue','PingFang SC','Noto Sans SC', system-ui, sans-serif;
   --bg-deep: var(--bg);
   --bg-card: var(--card);
   --bg-panel: var(--tg);
@@ -32,22 +35,33 @@
   --text-primary: var(--t1);
   --text-secondary: var(--t2);
   --text-muted: var(--t3);
-  --accent-dim: #f0f8ff;
+  --accent-dim: rgba(0,113,227,.10);
+}
+html.dark {
+  --bg:#1d1d1f; --card:#2c2c2e; --accent:#0a84ff; --accent-hover:#3a96ff; --or:#0a84ff; --or-hover:#3a96ff;
+  --t1:#f5f5f7; --t2:#aeaeb2; --t3:#8e8e93; --bd:#3a3a3c; --tg:#3a3a3c; --tc:#8e8e93;
+  --red:#ff453a; --green:#30d158; --card-bd:rgba(255,255,255,.09);
+  --accent-dim:rgba(10,132,255,.18);
+  --sh:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.5); --shh:0 16px 52px rgba(0,0,0,.62);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--fb);background:var(--bg-deep);color:var(--t1);padding:12px;min-height:100vh;}
+body{font-family:var(--fb);background:var(--bg-deep);color:var(--t1);padding:14px;min-height:100vh;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.01em}
 
-.btn{background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);padding:5px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-family:inherit;transition:all .2s;white-space:nowrap}
-.btn:hover{border-color:var(--t3);color:var(--text-primary)}.btn.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
-.btn.primary{background:linear-gradient(135deg,#F5C542,#E8A420);border:none;color:#fff;font-weight:700}
+.btn{background:var(--bg-card);border:1px solid var(--bd);color:var(--text-secondary);padding:6px 13px;border-radius:9px;cursor:pointer;font-size:12.5px;font-weight:500;font-family:inherit;transition:background .18s,color .18s,border-color .18s,transform .1s;white-space:nowrap;letter-spacing:-.01em}
+.btn:hover{background:var(--tg);color:var(--text-primary)}
+.btn:active{transform:scale(.97)}
+.btn.active{background:var(--accent-dim);border-color:transparent;color:var(--accent);font-weight:590}
+.btn.primary{background:var(--accent);border:1px solid transparent;color:#fff;font-weight:590}
+.btn.primary:hover{background:var(--accent-hover);color:#fff}
 
 .settings-container{max-width:none; margin:0; width:100%; display:flex; flex-direction: column;}
-.settings-section{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
-.settings-row{margin-bottom:14px}.settings-row label{display:block;font-size:12px;color:#8B7B7D;margin-bottom:4px}
-.settings-row input,.settings-row select{width:100%;background:var(--bg-panel);border:1px solid #D4B8BC;border-radius:8px;color:var(--text-primary);padding:10px 12px;font-size:13px;font-family:inherit}
-.settings-row input:focus,.settings-row select:focus{outline:none;border-color:var(--accent)}
-.settings-save{background:linear-gradient(135deg,#F5C542,#E8A420);border:none;color:#fff;padding:10px 28px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit}
-.settings-status{display:inline-block;margin-left:12px;font-size:13px;color:#2ED573;opacity:0;transition:opacity .3s}
+.settings-section{background:var(--bg-card);border:1px solid var(--card-bd);border-radius:var(--r);padding:18px;margin-bottom:16px}
+.settings-row{margin-bottom:14px}.settings-row label{display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;font-weight:500}
+.settings-row input,.settings-row select{width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:11px;color:var(--text-primary);padding:11px 13px;font-size:13px;font-family:inherit;transition:border-color .15s,box-shadow .15s;outline:none}
+.settings-row input:focus,.settings-row select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(0,113,227,.14)}
+.settings-save{background:var(--accent);border:none;color:#fff;padding:9px 22px;border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:590;font-family:inherit;transition:background .18s}
+.settings-save:hover{background:var(--accent-hover)}
+.settings-status{display:inline-block;margin-left:12px;font-size:13px;color:var(--green);opacity:0;transition:opacity .3s}
 
 .admin-tab-btn {
   display: block;
@@ -56,22 +70,24 @@ body{font-family:var(--fb);background:var(--bg-deep);color:var(--t1);padding:12p
   padding: 14px 20px;
   background: transparent;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 15px;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background .18s, color .18s, transform .1s;
   font-weight: 500;
+  letter-spacing: -.01em;
   margin-bottom: 8px;
 }
 .admin-tab-btn:hover {
-  background: var(--accent-dim);
+  background: var(--tg);
   color: var(--text-primary);
 }
+.admin-tab-btn:active { transform: scale(.98); }
 .admin-tab-btn.active {
   background: var(--accent);
   color: #fff;
-  box-shadow: 0 4px 12px rgba(245, 197, 66, 0.3);
+  font-weight: 590;
 }
 .admin-tab-content {
   display: none;
@@ -89,26 +105,31 @@ body{font-family:var(--fb);background:var(--bg-deep);color:var(--t1);padding:12p
   z-index: 100;
   display: flex;
   align-items: center;
-  gap: 12px;
-  background: var(--bg-card);
-  padding: 8px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  box-shadow: 0 4px 24px rgba(0,0,0,0.03);
-  margin-bottom: 12px;
+  gap: 8px;
+  background: rgba(255,255,255,.72);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--card-bd);
+  box-shadow: var(--sh);
+  margin-bottom: 14px;
 }
 .admin-top-nav h2 {
   margin: 0;
   padding: 0;
   font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -.02em;
   margin-right: 16px;
   border: none;
 }
 .admin-top-nav .admin-tab-btn {
   width: auto;
-  padding: 8px 16px;
+  padding: 7px 14px;
   margin: 0;
-  border-radius: 20px;
+  border-radius: 980px;
+  font-size: 13px;
 }
 
 .flow-row {
@@ -217,20 +238,23 @@ body{font-family:var(--fb);background:var(--bg-deep);color:var(--t1);padding:12p
 
 .toast {
   position: fixed;
-  top: 20px;
+  top: 22px;
   left: 50%;
   transform: translateX(-50%) translateY(-20px);
-  background: var(--bg-card);
+  background: rgba(255,255,255,.86);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
   color: var(--text-primary);
-  padding: 12px 24px;
-  border-radius: 8px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
-  border: 1px solid var(--border);
+  padding: 12px 22px;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.16);
+  border: 1px solid var(--card-bd);
   z-index: 9999;
-  font-size: 14px;
-  font-weight: bold;
+  font-size: 13.5px;
+  font-weight: 590;
+  letter-spacing: -.01em;
   opacity: 0;
-  transition: all 0.3s ease;
+  transition: transform .32s cubic-bezier(.32,.72,0,1), opacity .3s ease;
   pointer-events: none;
   display: flex;
   align-items: center;
@@ -240,17 +264,111 @@ body{font-family:var(--fb);background:var(--bg-deep);color:var(--t1);padding:12p
   transform: translateX(-50%) translateY(0);
   opacity: 1;
 }
-.toast.success { border-left: 4px solid #10b981; }
-.toast.error { border-left: 4px solid #ef4444; }
+.toast.success { border-left: 3px solid var(--green); }
+.toast.error { border-left: 3px solid var(--red); }
 
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:3000;display:flex;align-items:center;justify-content:center}
-.modal{background:var(--bg-card);border-radius:16px;padding:28px;width:640px;max-width:92vw;border:1px solid var(--border);box-shadow:0 16px 48px rgba(0,0,0,0.15)}
-.modal h3{font-size:16px;font-weight:700;margin-bottom:20px}
-.modal label{color:var(--text-muted);font-size:12px;display:block;margin-bottom:4px}
-.modal input,.modal textarea{width:100%;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);padding:10px 12px;font-size:13px;font-family:inherit;margin-bottom:14px;resize:vertical}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.32);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:3000;display:flex;align-items:center;justify-content:center}
+.modal{background:var(--bg-card);border-radius:22px;padding:30px;width:640px;max-width:92vw;border:1px solid var(--card-bd);box-shadow:0 20px 60px rgba(0,0,0,0.22)}
+.modal h3{font-size:17px;font-weight:600;margin-bottom:20px;letter-spacing:-.015em}
+.modal label{color:var(--text-muted);font-size:12px;display:block;margin-bottom:5px;font-weight:500}
+.modal input,.modal textarea{width:100%;background:var(--bg-panel);border:1px solid var(--border);border-radius:11px;color:var(--text-primary);padding:11px 13px;font-size:13px;font-family:inherit;margin-bottom:14px;resize:vertical;outline:none;transition:border-color .15s,box-shadow .15s}
+.modal input:focus,.modal textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(0,113,227,.14)}
 .modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
 
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+
+/* ===== Apple-ify the JS-generated rows + misc (override inline rose/amber) ===== */
+.ais-val,.ais-label,.ais-prompt,.rel-val,.rel-label,.ct-key,.ct-icon,.ct-label,.ct-cat,.ct-bw{
+  border:1px solid var(--border)!important; border-radius:8px!important; background:var(--bg-card)!important; color:var(--text-primary)!important; font-family:inherit; outline:none; transition:border-color .15s, box-shadow .15s; padding:7px 9px; font-size:12.5px;
+}
+.ais-val:focus,.ais-label:focus,.ais-prompt:focus,.rel-val:focus,.rel-label:focus,.ct-key:focus,.ct-icon:focus,.ct-label:focus,.ct-cat:focus,.ct-bw:focus{
+  border-color:var(--accent)!important; box-shadow:0 0 0 3px rgba(0,113,227,.14);
+}
+.card-type-row{ background:var(--bg-panel)!important; border:1px solid var(--card-bd)!important; border-radius:12px!important; }
+.category-header{ border-bottom:1px solid var(--border)!important; }
+/* AllApi quick-access button: drop the legacy amber tint */
+.admin-top-nav .btn[onclick*="AllApi"]{ background:var(--accent-dim)!important; border-color:transparent!important; color:var(--accent)!important; font-weight:590; }
+/* dark-mode frosted surfaces */
+html.dark .admin-top-nav{ background:rgba(29,29,31,.72); }
+html.dark .toast{ background:rgba(44,44,46,.86); }
+html.dark .modal-overlay{ background:rgba(0,0,0,.5); }
+
+/* ===== Compact / premium layout system ===== */
+.settings-container{ max-width:1240px; margin:0 auto; }
+.tab-toolbar{ display:flex; align-items:center; margin-bottom:16px; }
+.tab-toolbar .sp{ flex:1; }
+
+/* provider config cards */
+.cfg-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+@media (max-width:880px){ .cfg-grid{ grid-template-columns:1fr; } }
+.cfg-card{ background:var(--bg-panel); border:1px solid var(--card-bd); border-radius:14px; padding:16px 18px; }
+.cfg-card-head{ display:flex; align-items:center; gap:11px; margin-bottom:15px; }
+.cfg-card-icon{ width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:18px; background:var(--bg-card); border:1px solid var(--card-bd); flex-shrink:0; }
+.cfg-card-title{ font-size:14px; font-weight:600; letter-spacing:-.01em; }
+.cfg-badge{ margin-left:auto; font-size:10.5px; font-weight:590; padding:3px 10px; border-radius:980px; }
+.cfg-badge.on{ background:rgba(52,199,89,.16); color:var(--green); }
+.cfg-badge.off{ background:rgba(127,127,127,.14); color:var(--text-muted); }
+.cfg-fields{ display:flex; flex-direction:column; gap:12px; }
+.cfg-row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.cfg-field label{ display:block; font-size:11.5px; color:var(--text-muted); margin-bottom:6px; font-weight:500; }
+.cfg-field input, .cfg-field select{ width:100%; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; color:var(--text-primary); padding:9px 11px; font-size:13px; font-family:inherit; outline:none; transition:border-color .15s, box-shadow .15s; }
+.cfg-field input:focus, .cfg-field select:focus{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,113,227,.14); }
+
+/* password show/hide */
+.pw-wrap{ position:relative; }
+.pw-wrap input{ padding-right:38px; }
+.pw-eye{ position:absolute; right:7px; top:50%; transform:translateY(-50%); width:26px; height:26px; border:none; background:transparent; cursor:pointer; color:var(--text-muted); font-size:14px; display:flex; align-items:center; justify-content:center; border-radius:7px; }
+.pw-eye:hover{ background:var(--tg); color:var(--text-primary); }
+
+/* iOS-style switch */
+.ios-switch{ position:relative; display:inline-block; width:46px; height:28px; flex-shrink:0; }
+.ios-switch input{ opacity:0; width:0; height:0; position:absolute; }
+.ios-switch .track{ position:absolute; inset:0; background:rgba(120,120,128,.32); border-radius:980px; transition:background .25s; cursor:pointer; }
+.ios-switch .track::before{ content:''; position:absolute; height:24px; width:24px; left:2px; top:2px; background:#fff; border-radius:50%; transition:transform .25s; box-shadow:0 2px 5px rgba(0,0,0,.2); }
+.ios-switch input:checked + .track{ background:var(--green); }
+.ios-switch input:checked + .track::before{ transform:translateX(18px); }
+.cfg-toggle-row{ display:flex; align-items:center; gap:14px; }
+.cfg-toggle-row .lbl{ flex:1; font-size:13.5px; color:var(--text-primary); }
+
+/* item grids (ai styles / relations) */
+.item-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+@media (max-width:820px){ .item-grid{ grid-template-columns:1fr; } }
+.item-grid.rel-grid{ grid-template-columns:repeat(3,1fr); }
+@media (max-width:1040px){ .item-grid.rel-grid{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:680px){ .item-grid.rel-grid{ grid-template-columns:1fr; } }
+.item-card{ background:var(--bg-panel); border:1px solid var(--card-bd); border-radius:12px; padding:11px 13px; }
+.item-del{ width:26px; height:26px; border:none; background:transparent; color:var(--text-muted); border-radius:7px; cursor:pointer; font-size:13px; flex-shrink:0; transition:background .14s, color .14s; }
+.item-del:hover{ background:rgba(255,59,48,.12); color:var(--red); }
+.item-del:disabled{ opacity:.3; cursor:not-allowed; }
+
+/* ai style card */
+.ais-card{ display:flex; flex-direction:column; gap:9px; }
+.ais-card .head{ display:flex; align-items:center; gap:8px; }
+.ais-card .ais-label{ flex:1; }
+.ais-card .ais-val{ width:96px !important; flex-shrink:0; }
+.ais-card .ais-prompt{ width:100%; min-height:64px; resize:vertical; padding:9px 11px !important; font-size:12.5px !important; line-height:1.6; }
+
+/* relation card */
+.rel-card{ display:flex; align-items:center; gap:8px; }
+.rel-card .rel-color{ width:28px !important; height:28px !important; padding:0 !important; border:1px solid var(--card-bd) !important; border-radius:50% !important; background:none !important; cursor:pointer; flex-shrink:0; overflow:hidden; }
+.rel-card .rel-color::-webkit-color-swatch-wrapper{ padding:0; }
+.rel-card .rel-color::-webkit-color-swatch{ border:none; border-radius:50%; }
+.rel-card .rel-label{ flex:1; min-width:0; }
+.rel-card .rel-val{ width:84px !important; flex-shrink:0; }
+
+/* card-type mini cards */
+.ct-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:12px; margin-top:12px; }
+.card-type-row.ct-card{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:11px 12px !important; }
+.ct-preview{ width:40px; height:40px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; }
+.ct-card .ct-key{ width:74px !important; }
+.ct-card .ct-icon{ width:40px !important; text-align:center; }
+.ct-card .ct-label{ width:72px !important; }
+.ct-card .ct-bw{ width:44px !important; text-align:center; }
+.ct-card .ct-cat{ width:88px !important; }
+.ct-card .ct-swatches{ display:inline-flex; gap:4px; }
+.ct-card .ct-color, .ct-card .ct-border{ width:24px; height:24px; border:none; background:none; cursor:pointer; padding:0; border-radius:6px; }
+.ct-card .ct-px{ font-size:11px; color:var(--text-muted); }
+.ct-card .ct-actions{ display:inline-flex; gap:2px; margin-left:auto; }
 </style>
 </head>
 <body>
@@ -273,45 +391,59 @@ body{font-family:var(--fb);background:var(--bg-deep);color:var(--t1);padding:12p
 
   <div style="flex: 1; background: var(--bg-card); border-radius: 12px; padding: 16px; border: 1px solid var(--border); box-shadow: 0 4px 24px rgba(0,0,0,0.03);">
     <div id="admin-api" class="admin-tab-content active">
-      <div class="settings-section" style="margin:0; border:none; padding:0;">
-        <div style="display:flex; flex-direction:column; gap:16px;">
-          <div style="background:var(--bg-panel); padding:16px; border-radius:12px; border:1px solid var(--border)">
-            <h4 style="font-size:15px; margin-bottom:16px; color:var(--text-primary);">DeepSeek 配置</h4>
-            <div class="settings-row"><label>API Key</label><input id="cfgDsKey" type="password" placeholder="输入 DeepSeek API Key"></div>
-            <div class="settings-row"><label>Base URL</label><input id="cfgDsUrl" value="https://api.deepseek.com"></div>
-            <div class="settings-row"><label>模型</label><input id="cfgDsModel" value="deepseek-chat"></div>
+      <div class="cfg-grid">
+        <div class="cfg-card">
+          <div class="cfg-card-head"><div class="cfg-card-icon">🧠</div><div class="cfg-card-title">DeepSeek</div><span class="cfg-badge off" data-badge="cfgDsKey">未配置</span></div>
+          <div class="cfg-fields">
+            <div class="cfg-field"><label>API Key</label><div class="pw-wrap"><input id="cfgDsKey" type="password" placeholder="输入 DeepSeek API Key"><button type="button" class="pw-eye" data-pw="cfgDsKey" title="显示/隐藏">👁</button></div></div>
+            <div class="cfg-row2">
+              <div class="cfg-field"><label>Base URL</label><input id="cfgDsUrl" value="https://api.deepseek.com"></div>
+              <div class="cfg-field"><label>模型</label><input id="cfgDsModel" value="deepseek-chat"></div>
+            </div>
           </div>
-          <div style="background:var(--bg-panel); padding:16px; border-radius:12px; border:1px solid var(--border)">
-            <h4 style="font-size:15px; margin-bottom:16px; color:var(--text-primary);">MiniMax 配置</h4>
-            <div class="settings-row"><label>API Key</label><input id="cfgMmKey" type="password" placeholder="输入 MiniMax API Key"></div>
-            <div class="settings-row"><label>Group ID</label><input id="cfgMmGroup" value="2036015227660673311"></div>
-            <div class="settings-row"><label>模型</label><input id="cfgMmModel" value="MiniMax-M2.7"></div>
-            <div class="settings-row"><label>接口区域</label>
+        </div>
+        <div class="cfg-card">
+          <div class="cfg-card-head"><div class="cfg-card-icon">⚡</div><div class="cfg-card-title">MiniMax</div><span class="cfg-badge off" data-badge="cfgMmKey">未配置</span></div>
+          <div class="cfg-fields">
+            <div class="cfg-field"><label>API Key</label><div class="pw-wrap"><input id="cfgMmKey" type="password" placeholder="输入 MiniMax API Key"><button type="button" class="pw-eye" data-pw="cfgMmKey" title="显示/隐藏">👁</button></div></div>
+            <div class="cfg-row2">
+              <div class="cfg-field"><label>Group ID</label><input id="cfgMmGroup" value="2036015227660673311"></div>
+              <div class="cfg-field"><label>模型</label><input id="cfgMmModel" value="MiniMax-M2.7"></div>
+            </div>
+            <div class="cfg-field"><label>接口区域</label>
               <select id="cfgMmRegion">
                 <option value="https://api.minimaxi.com/v1/text/chatcompletion_v2">中国站 api.minimaxi.com</option>
                 <option value="https://api.minimax.chat/v1/text/chatcompletion_v2">国际站 api.minimax.chat</option>
               </select>
             </div>
           </div>
-          <div style="background:var(--bg-panel); padding:16px; border-radius:12px; border:1px solid var(--border)">
-            <h4 style="font-size:15px; margin-bottom:16px; color:var(--text-primary);">Ai 绘图 (点传) 配置</h4>
-            <div class="settings-row"><label>API Key</label><input id="cfgAiDrawKey" type="password" placeholder="输入 Ai 绘图 API Key"></div>
-            <div class="settings-row"><label>Base URL</label><input id="cfgAiDrawUrl" value="https://ggapi.timiai.cc"></div>
-            <div class="settings-row"><label>默认模型</label><input id="cfgAiDrawModel" value="nano-banana-pro"></div>
-          </div>
-          <div style="background:var(--bg-panel); padding:16px; border-radius:12px; border:1px solid var(--border)">
-            <h4 style="font-size:15px; margin-bottom:16px; color:var(--text-primary);">GPT2 绘图 (无限创客) 配置</h4>
-            <div class="settings-row"><label>API Key</label><input id="cfgGpt2Key" type="password" placeholder="输入 GPT2 API Key"></div>
-            <div class="settings-row"><label>Base URL</label><input id="cfgGpt2Url" value="https://api.lk888.ai"></div>
-            <div class="settings-row"><label>默认模型</label><input id="cfgGpt2Model" value="gpt-image-2"></div>
-          </div>
-          <div style="background:var(--bg-panel); padding:16px; border-radius:12px; border:1px solid var(--border)">
-            <h4 style="font-size:15px; margin-bottom:16px; color:var(--text-primary);">功能开关配置</h4>
-            <div class="settings-row" style="display:flex;align-items:center;gap:10px;">
-              <label style="margin:0;font-size:14px;color:var(--text-primary)">卡片详情页显示“局部蒙版”设置</label>
-              <input type="checkbox" id="cfgEnableLocalMask" style="width:20px;height:20px;margin:0;cursor:pointer;">
+        </div>
+        <div class="cfg-card">
+          <div class="cfg-card-head"><div class="cfg-card-icon">🎨</div><div class="cfg-card-title">Ai 绘图 (点传)</div><span class="cfg-badge off" data-badge="cfgAiDrawKey">未配置</span></div>
+          <div class="cfg-fields">
+            <div class="cfg-field"><label>API Key</label><div class="pw-wrap"><input id="cfgAiDrawKey" type="password" placeholder="输入 Ai 绘图 API Key"><button type="button" class="pw-eye" data-pw="cfgAiDrawKey" title="显示/隐藏">👁</button></div></div>
+            <div class="cfg-row2">
+              <div class="cfg-field"><label>Base URL</label><input id="cfgAiDrawUrl" value="https://ggapi.timiai.cc"></div>
+              <div class="cfg-field"><label>默认模型</label><input id="cfgAiDrawModel" value="nano-banana-pro"></div>
             </div>
           </div>
+        </div>
+        <div class="cfg-card">
+          <div class="cfg-card-head"><div class="cfg-card-icon">🖼️</div><div class="cfg-card-title">GPT2 绘图 (无限创客)</div><span class="cfg-badge off" data-badge="cfgGpt2Key">未配置</span></div>
+          <div class="cfg-fields">
+            <div class="cfg-field"><label>API Key</label><div class="pw-wrap"><input id="cfgGpt2Key" type="password" placeholder="输入 GPT2 API Key"><button type="button" class="pw-eye" data-pw="cfgGpt2Key" title="显示/隐藏">👁</button></div></div>
+            <div class="cfg-row2">
+              <div class="cfg-field"><label>Base URL</label><input id="cfgGpt2Url" value="https://api.lk888.ai"></div>
+              <div class="cfg-field"><label>默认模型</label><input id="cfgGpt2Model" value="gpt-image-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cfg-card" style="margin-top:16px;">
+        <div class="cfg-card-head"><div class="cfg-card-icon">🛠️</div><div class="cfg-card-title">功能开关</div></div>
+        <div class="cfg-toggle-row">
+          <span class="lbl">卡片详情页显示“局部蒙版”设置</span>
+          <label class="ios-switch"><input type="checkbox" id="cfgEnableLocalMask"><span class="track"></span></label>
         </div>
       </div>
     </div>
@@ -322,7 +454,7 @@ body{font-family:var(--fb);background:var(--bg-deep);color:var(--t1);padding:12p
           <span style="flex:1"></span>
           <button class="btn" id="btnAddAiStyle">➕ 新增改写方案</button>
         </div>
-        <div id="adminAiStylesList" style="display:flex;flex-direction:column;gap:12px;"></div>
+        <div id="adminAiStylesList" class="item-grid"></div>
       </div>
     </div>
 
@@ -343,7 +475,7 @@ body{font-family:var(--fb);background:var(--bg-deep);color:var(--t1);padding:12p
           <span style="flex:1"></span>
           <button class="btn" id="btnAddRelation">➕ 新增关系</button>
         </div>
-        <div id="adminRelationsList" style="display:flex;flex-direction:column;gap:12px;"></div>
+        <div id="adminRelationsList" class="item-grid rel-grid"></div>
       </div>
     </div>
 
@@ -456,17 +588,21 @@ async function loadConfig() {
 async function saveConfig(c) {
   try {
     const token = localStorage.getItem('auth_token') || '';
-    
-    // Save to settings API
-    const res = await fetch('/api/settings/ai_config', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify(c)
-    });
-    
+    const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+
+    // Save to settings API (AllApi 配置)
+    const res = await fetch('/api/settings/ai_config', { method: 'POST', headers, body: JSON.stringify(c) });
+
+    // ALSO sync to nw_cfg3 — the store the 小说白板首页实际读取卡片类型/分类/关系/风格的地方，
+    // 否则在管理页新增的卡片类型不会同步到首页。
+    fetch('/api/settings/nw_cfg3', { method: 'POST', headers, body: JSON.stringify(c) }).catch(()=>{});
+
     // ALSO save to localStorage for fallback and cross-page immediate access
     localStorage.setItem('zrh_ai_config', JSON.stringify(c));
-    
+
+    // 若本页是被首页以 iframe 方式嵌入（⚙️管理 标签页），通知首页立即刷新配置
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'wb-config-updated' }, '*'); } catch(_){}
+
     if(!res.ok) throw new Error('Network response was not ok');
   } catch(e) {
     console.error('Failed to save config to server:', e);
@@ -506,7 +642,29 @@ function populateSettings(){
   renderAdminCardTypes();
   renderAdminAiStyles();
   renderAdminAccountFlows();
+  updateProviderBadges();
 }
+
+// Provider config status badges (已配置 / 未配置)
+function updateProviderBadges(){
+  document.querySelectorAll('.cfg-badge[data-badge]').forEach(b=>{
+    const inp=document.getElementById(b.dataset.badge);
+    const on=inp && inp.value.trim().length>0;
+    b.classList.toggle('on', on); b.classList.toggle('off', !on);
+    b.textContent = on ? '已配置' : '未配置';
+  });
+}
+// Password show/hide + live badge updates (delegated, wired once)
+document.addEventListener('click', (e)=>{
+  const eye=e.target.closest('.pw-eye'); if(!eye) return;
+  const inp=document.getElementById(eye.dataset.pw); if(!inp) return;
+  const show = inp.type==='password';
+  inp.type = show ? 'text' : 'password';
+  eye.textContent = show ? '🙈' : '👁';
+});
+document.addEventListener('input', (e)=>{
+  if(e.target.closest('.cfg-card') && e.target.matches('input[type="password"], input[type="text"]')) updateProviderBadges();
+});
 
 function renderAdminAccountFlows() {
   const c = $('#adminAccountFlowsList');
@@ -571,14 +729,13 @@ function saveAccountFlowsToConfig() {
 
 function renderAdminAiStyles(){
   const c=$('#adminAiStylesList');
-  c.innerHTML=config.aiStyles.map((s,i)=>`<div style="display:flex;flex-direction:column;gap:6px;background:var(--bg-panel);padding:10px 14px;border-radius:8px;border:1px solid var(--border)">
-    <div style="display:flex;gap:10px;align-items:center;">
-      <input class="ais-val" value="${escHtml(s.value)}" placeholder="英文标识" style="width:100px;padding:4px 8px;border:1px solid #D4B8BC;border-radius:4px" ${i<6?'disabled':''}>
-      <input class="ais-label" value="${escHtml(s.label)}" placeholder="显示名称" style="width:120px;padding:4px 8px;border:1px solid #D4B8BC;border-radius:4px">
-      <span style="flex:1"></span>
-      <button class="btn" style="color:#FF4757;border-color:#FF4757;padding:4px 8px" onclick="deleteAiStyle(${i})" ${i<6?'disabled':''}>✕</button>
+  c.innerHTML=config.aiStyles.map((s,i)=>`<div class="item-card ais-card">
+    <div class="head">
+      <input class="ais-label" value="${escHtml(s.label)}" placeholder="显示名称">
+      <input class="ais-val" value="${escHtml(s.value)}" placeholder="标识" ${i<6?'disabled':''}>
+      <button class="item-del" onclick="deleteAiStyle(${i})" ${i<6?'disabled':''} title="删除">✕</button>
     </div>
-    <textarea class="ais-prompt" rows="2" placeholder="提示词规则..." style="width:100%;padding:6px 8px;border:1px solid #D4B8BC;border-radius:4px;font-size:12px;font-family:inherit;resize:vertical;background:var(--bg-card)">${escHtml(s.prompt)}</textarea>
+    <textarea class="ais-prompt" rows="3" placeholder="提示词规则...">${escHtml(s.prompt)}</textarea>
   </div>`).join('');
 }
 window.deleteAiStyle=(i)=>{if(i<6)return;config.aiStyles.splice(i,1);renderAdminAiStyles();};
@@ -589,12 +746,11 @@ $('#btnAddAiStyle').addEventListener('click',()=>{
 
 function renderAdminRelations(){
   const c=$('#adminRelationsList');
-  c.innerHTML=config.relations.map((r,i)=>`<div style="display:flex;gap:10px;align-items:center;background:var(--bg-panel);padding:10px 14px;border-radius:8px;border:1px solid var(--border)">
-    <input class="rel-val" value="${escHtml(r.value)}" placeholder="标识" style="width:100px;padding:4px 8px;border:1px solid #D4B8BC;border-radius:4px" ${i===0?'disabled':''}>
-    <input class="rel-label" value="${escHtml(r.label)}" placeholder="名称" style="width:100px;padding:4px 8px;border:1px solid #D4B8BC;border-radius:4px">
-    <input class="rel-color" type="color" value="${r.color}" style="border:none;background:none;width:30px;height:30px;cursor:pointer">
-    <span style="flex:1"></span>
-    <button class="btn" style="color:#FF4757;border-color:#FF4757;padding:4px 8px" onclick="deleteRelation(${i})" ${i===0?'disabled':''}>✕</button>
+  c.innerHTML=config.relations.map((r,i)=>`<div class="item-card rel-card">
+    <input class="rel-color" type="color" value="${r.color}" title="颜色">
+    <input class="rel-label" value="${escHtml(r.label)}" placeholder="名称">
+    <input class="rel-val" value="${escHtml(r.value)}" placeholder="标识" ${i===0?'disabled':''}>
+    <button class="item-del" onclick="deleteRelation(${i})" ${i===0?'disabled':''} title="删除">✕</button>
   </div>`).join('');
 }
 window.deleteRelation=(i)=>{if(i===0)return;config.relations.splice(i,1);renderAdminRelations();};
@@ -613,19 +769,24 @@ function renderAdminCardTypes(){
     if (typesInCat.length === 0) {
       html += `<div style="color:var(--text-muted); font-size:12px; padding: 10px;">暂无卡片类型</div>`;
     } else {
-      html += `<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px;">`;
+      html += `<div class="ct-grid">`;
       html += typesInCat.map(([k,t], idx)=> {
         const catOptions = config.cardCategories.map(cOpt => `<option value="${escHtml(cOpt)}" ${cOpt===cat?'selected':''}>${escHtml(cOpt)}</option>`).join('');
-        return `<div class="card-type-row" style="display:flex;gap:6px;align-items:center;background:var(--bg-panel);padding:10px 12px;border-radius:8px;border:1px solid var(--border);" data-key="${k}">
-          <input class="ct-key" value="${k}" style="width:70px;padding:4px 6px;border:1px solid #D4B8BC;border-radius:4px;font-size:12px;" ${k==='character'?'disabled':''}>
-          <input class="ct-icon" value="${escHtml(t.icon)}" style="width:40px;padding:4px;border:1px solid #D4B8BC;border-radius:4px;font-size:12px;text-align:center;">
-          <input class="ct-label" value="${escHtml(t.label)}" style="width:70px;padding:4px 6px;border:1px solid #D4B8BC;border-radius:4px;font-size:12px;">
-          <input class="ct-color" type="color" value="${t.color}" style="border:none;background:none;width:24px;height:24px;cursor:pointer;padding:0;">
-          <input class="ct-border" type="color" value="${t.border}" style="border:none;background:none;width:24px;height:24px;cursor:pointer;padding:0;">
-          <select class="ct-cat" style="width:80px;padding:4px; border:1px solid #D4B8BC; border-radius:4px; background:var(--bg-card);font-size:12px;" onchange="updateCardTypeCategory('${k}', this.value)">${catOptions}</select>
-          <span style="flex:1"></span>
-          <button class="btn" style="color:var(--text-secondary);border-color:var(--border);padding:4px;font-size:12px;" onclick="copyCardType('${k}')">📋</button>
-          <button class="btn" style="color:#FF4757;border-color:#FF4757;padding:4px;font-size:12px;" onclick="deleteCardType('${k}')" ${k==='character'?'disabled':''}>✕</button>
+        const bw = Math.min(20,Math.max(1,parseInt(t.borderWidth)||1));
+        return `<div class="card-type-row ct-card item-card" data-key="${k}">
+          <div class="ct-preview" style="background:${t.color}22;border:${bw}px solid ${t.border};color:${t.border}">${escHtml(t.icon)}</div>
+          <input class="ct-icon" value="${escHtml(t.icon)}" title="图标">
+          <input class="ct-key" value="${k}" title="标识" ${k==='character'?'disabled':''}>
+          <input class="ct-label" value="${escHtml(t.label)}" title="显示名称">
+          <span class="ct-swatches"><input class="ct-color" type="color" value="${t.color}" title="主色"><input class="ct-border" type="color" value="${t.border}" title="边框色"></span>
+          <span class="ct-bw-wrap" title="边框粗细 (px)，1–20" style="display:inline-flex;align-items:center;gap:3px;">
+            <input class="ct-bw" type="number" min="1" max="20" value="${bw}"><span class="ct-px">px</span>
+          </span>
+          <select class="ct-cat" onchange="updateCardTypeCategory('${k}', this.value)">${catOptions}</select>
+          <span class="ct-actions">
+            <button class="item-del" style="color:var(--text-secondary)" onclick="copyCardType('${k}')" title="复制">📋</button>
+            <button class="item-del" onclick="deleteCardType('${k}')" ${k==='character'?'disabled':''} title="删除">✕</button>
+          </span>
         </div>`;
       }).join('');
       html += `</div>`;
@@ -695,7 +856,7 @@ window.copyCardType=(k)=>{
   const t = config.cardTypes[k];
   if(t) {
     const newKey = 'type_' + uid();
-    config.cardTypes[newKey] = { label: t.label + ' (副本)', icon: t.icon, color: t.color, border: t.border, category: t.category || '默认分类' };
+    config.cardTypes[newKey] = { label: t.label + ' (副本)', icon: t.icon, color: t.color, border: t.border, borderWidth: t.borderWidth || 1, category: t.category || '默认分类' };
     renderAdminCardTypes();
     saveConfig(config);
   }
@@ -710,7 +871,7 @@ window.deleteCardType=(k)=>{
 
 $('#btnAddCardType').addEventListener('click',()=>{
   const firstCat = config.cardCategories[0] || '默认分类';
-  config.cardTypes['new_type_'+uid()]={label:'新类型',icon:'📄',color:'#cccccc',border:'#999999',category:firstCat};
+  config.cardTypes['new_type_'+uid()]={label:'新类型',icon:'📄',color:'#cccccc',border:'#999999',borderWidth:2,category:firstCat};
   renderAdminCardTypes();
   saveConfig(config);
 });
@@ -739,7 +900,7 @@ $('#btnSaveConfig').addEventListener('click',()=>{
     const cts={};
     Array.from(document.querySelectorAll('#adminCardTypesList .card-type-row')).forEach(el=>{
       const k=el.querySelector('.ct-key').value.trim();
-      if(k) cts[k]={ icon:el.querySelector('.ct-icon').value.trim(), label:el.querySelector('.ct-label').value.trim(), color:el.querySelector('.ct-color').value, border:el.querySelector('.ct-border').value, category:el.querySelector('.ct-cat').value };
+      if(k) cts[k]={ icon:el.querySelector('.ct-icon').value.trim(), label:el.querySelector('.ct-label').value.trim(), color:el.querySelector('.ct-color').value, border:el.querySelector('.ct-border').value, borderWidth:Math.min(20,Math.max(1,parseInt(el.querySelector('.ct-bw') && el.querySelector('.ct-bw').value)||1)), category:el.querySelector('.ct-cat').value };
     });
     if(Object.keys(cts).length) config.cardTypes=cts;
     const asts=[];

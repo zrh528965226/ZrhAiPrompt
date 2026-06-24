@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -7,7 +7,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
   // 基础登录守卫（服务端页面门禁 + nav-auth.js 也会再校验一次）
-  if (!localStorage.getItem('auth_token')) { window.location.href = 'login.html'; }
+  if (!localStorage.getItem('auth_token')) {
+    window.location.href = 'login.html';
+  } else {
+    let perms = [];
+    try {
+      perms = JSON.parse(localStorage.getItem('auth_permissions') || '[]');
+      if (!Array.isArray(perms)) perms = [];
+    } catch (_) {
+      perms = [];
+    }
+    const role = localStorage.getItem('auth_role') || 'user';
+    if (role !== 'admin' && !perms.includes('manage.html')) {
+      window.location.href = perms.length > 0 ? perms[0] : 'login.html';
+    }
+  }
 </script>
 <style>
   :root{

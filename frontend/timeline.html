@@ -10,43 +10,7 @@
     if (window.HOME_PUSH_EMBEDDED) {
         document.documentElement.classList.add('embedded-home-push');
     }
-    // #region debug-point C:auth-guard-entry
-    try {
-        fetch('http://127.0.0.1:7777/event', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            keepalive: true,
-            body: JSON.stringify({
-                sessionId: 'timeline-white-screen',
-                runId: 'pre-fix',
-                hypothesisId: 'C',
-                location: 'timeline.html:auth-guard',
-                msg: '[DEBUG] auth guard entry',
-                data: {
-                    hasToken: !!localStorage.getItem('auth_token'),
-                    authRole: localStorage.getItem('auth_role') || '',
-                    authPermissions: localStorage.getItem('auth_permissions') || '',
-                    href: window.location.href
-                },
-                ts: Date.now()
-            })
-        }).catch(() => {});
-    } catch (_) {}
-    // #endregion
     if (!localStorage.getItem('auth_token')) {
-        // #region debug-point C:auth-guard-redirect-login
-        try {
-            navigator.sendBeacon('http://127.0.0.1:7777/event', JSON.stringify({
-                sessionId: 'timeline-white-screen',
-                runId: 'pre-fix',
-                hypothesisId: 'C',
-                location: 'timeline.html:auth-guard:no-token',
-                msg: '[DEBUG] redirect to login because auth_token missing',
-                data: { href: window.location.href },
-                ts: Date.now()
-            }));
-        } catch (_) {}
-        // #endregion
         window.location.href = 'login.html';
     } else {
         let _permsStr = localStorage.getItem('auth_permissions');
@@ -57,34 +21,8 @@
         let currentPage = window.location.pathname.split('/').pop() || 'index.html';
         if (currentPage === '') currentPage = 'index.html';
         if (currentPage === 'users.html' && role !== 'admin' && !perms.includes('users.html') && !perms.includes('dashboard.html')) {
-            // #region debug-point C:auth-guard-redirect-users
-            try {
-                navigator.sendBeacon('http://127.0.0.1:7777/event', JSON.stringify({
-                    sessionId: 'timeline-white-screen',
-                    runId: 'pre-fix',
-                    hypothesisId: 'C',
-                    location: 'timeline.html:auth-guard:users',
-                    msg: '[DEBUG] redirect because users page permission missing',
-                    data: { role: role || '', currentPage, perms },
-                    ts: Date.now()
-                }));
-            } catch (_) {}
-            // #endregion
             window.location.href = perms.length > 0 ? perms[0] : 'login.html';
         } else if (currentPage !== 'users.html' && role !== 'admin' && !perms.includes(currentPage)) {
-            // #region debug-point C:auth-guard-redirect-page
-            try {
-                navigator.sendBeacon('http://127.0.0.1:7777/event', JSON.stringify({
-                    sessionId: 'timeline-white-screen',
-                    runId: 'pre-fix',
-                    hypothesisId: 'C',
-                    location: 'timeline.html:auth-guard:page',
-                    msg: '[DEBUG] redirect because current page permission missing',
-                    data: { role: role || '', currentPage, perms },
-                    ts: Date.now()
-                }));
-            } catch (_) {}
-            // #endregion
             window.location.href = perms.length > 0 ? perms[0] : 'login.html';
         }
     }
@@ -982,36 +920,7 @@ function buildIndexViewUrl(viewMode) {
 
 let currentView = 'timeline';
 
-// #region debug-point A:timeline-debug-helper
-function reportTimelineDebug(hypothesisId, location, msg, data = {}) {
-    fetch('http://127.0.0.1:7777/event', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            sessionId: 'timeline-white-screen',
-            runId: 'pre-fix',
-            hypothesisId,
-            location,
-            msg: `[DEBUG] ${msg}`,
-            data,
-            ts: Date.now()
-        })
-    }).catch(() => {});
-}
-window.addEventListener('error', (event) => {
-    reportTimelineDebug('D', 'window:error', 'runtime error', {
-        message: event?.message || '',
-        source: event?.filename || '',
-        line: event?.lineno || 0,
-        column: event?.colno || 0
-    });
-});
-window.addEventListener('unhandledrejection', (event) => {
-    reportTimelineDebug('D', 'window:unhandledrejection', 'promise rejection', {
-        reason: String(event?.reason || '')
-    });
-});
-// #endregion
+function reportTimelineDebug() {}
 
 function setView(v) {
     // #region debug-point C:setView

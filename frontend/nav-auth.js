@@ -38,8 +38,6 @@ const GLOBAL_VISIBLE_PAGE_DEFAULTS = [
     '260508BaiBan/storage.html',
     '260508BaiBan/admin.html',
     '260508BaiBan/pageB.html',
-    '260508BaiBan/pageC.html',
-    '260508BaiBan/pageD.html',
     'richen/schedule.html',
     'richen/index.html',
     'richen/year.html',
